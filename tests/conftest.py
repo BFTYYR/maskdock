@@ -27,11 +27,16 @@ def static_server_url():
 
 
 @pytest.fixture(scope="session")
-def playwright_browser():
+def playwright_instance():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        yield browser
-        browser.close()
+        yield p
+
+
+@pytest.fixture(scope="session")
+def playwright_browser(playwright_instance):
+    browser = playwright_instance.chromium.launch(headless=True)
+    yield browser
+    browser.close()
 
 
 @pytest.fixture()

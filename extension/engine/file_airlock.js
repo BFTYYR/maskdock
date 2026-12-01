@@ -1,6 +1,6 @@
 // Native-ZIP File Airlock for plaintext, .docx, .xlsx, and honest .pdf inspection
 
-import { redact } from "./redactor.js";
+import { redact, scanMatches } from "./redactor.js";
 import { readZip, writeZip } from "./zip_native.js";
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -48,6 +48,126 @@ function redactXmlTextNodes(xmlString, redactOptions, findingsOut) {
     findingsOut.push(...res.findings);
     return `>${escapeXml(res.maskedText)}<`;
   });
+}
+
+function formatTokenForState(tokenType, state, mode) {
+  const nextCount = (state.counters[tokenType] || 0) + 1;
+  state.counters[tokenType] = nextCount;
+  const padded = String(nextCount).padStart(2, "0");
+  const core = `MD_${tokenType}_${padded}`;
+  return mode === "code" ? core : `[[${core}]]`;
+}
+
+/**
+ * Redacts a single <w:p> paragraph across split <w:t> runs while preserving XML tags.
+ */
+function redactDocxParagraph(paraXml, redactOptions, findingsOut) {
+  const wtRe = /(<w:t(?:\s[^>]*)?>)([^<]*)(<\/w:t>)/g;
+  const segments = [];
+  let m;
+  let offset = 0;
+  let fullText = "";
+
+  while ((m = wtRe.exec(paraXml)) !== null) {
+    const decoded = unescapeXml(m[2]);
+    segments.push({
+      matchStart: m.index,
+      matchEnd: m.index + m[0].length,
+      openTag: m[1],
+      closeTag: m[3],
+      text: decoded,
+      charStart: offset,
+      charEnd: offset + decoded.length,
+    });
+    fullText += decoded;
+    offset += decoded.length;
+  }
+
+  if (segments.length === 0 || !fullText.trim()) return paraXml;
+
+  const matches = scanMatches(fullText, redactOptions);
+  if (matches.length === 0) return paraXml;
+
+  const state = redactOptions.sessionState;
+  const mode = redactOptions.mode === "code" ? "code" : "standard";
+
+  // Apply matches from right to left on segment text arrays
+  const segTexts = segments.map((s) => s.text);
+  for (let i = matches.length - 1; i >= 0; i--) {
+    const match = matches[i];
+    let token = state.valueToToken[match.value];
+    if (!token) {
+      token = formatTokenForState(match.tokenType, state, mode);
+      state.valueToToken[match.value] = token;
+      state.tokenToValue[token] = match.value;
+    }
+    findingsOut.push({
+      id: match.id,
+      tokenType: match.tokenType,
+      token,
+      confidence: match.confidence,
+      length: match.value.length,
+    });
+
+    let tokenInserted = false;
+    for (let sIdx = 0; sIdx < segments.length; sIdx++) {
+      const seg = segments[sIdx];
+      if (match.end <= seg.charStart || match.start >= seg.charEnd) continue;
+
+      const localStart = Math.max(0, match.start - seg.charStart);
+      const localEnd = Math.min(seg.text.length, match.end - seg.charStart);
+      const cur = segTexts[sIdx];
+
+      if (!tokenInserted) {
+        segTexts[sIdx] = cur.slice(0, localStart) + token + cur.slice(localEnd);
+        tokenInserted = true;
+      } else {
+        segTexts[sIdx] = cur.slice(0, localStart) + cur.slice(localEnd);
+      }
+    }
+  }
+
+  // Reassemble paragraph XML
+  let out = "";
+  let cursor = 0;
+  for (let sIdx = 0; sIdx < segments.length; sIdx++) {
+    const seg = segments[sIdx];
+    out += paraXml.slice(cursor, seg.matchStart);
+    out += `${seg.openTag}${escapeXml(segTexts[sIdx])}${seg.closeTag}`;
+    cursor = seg.matchEnd;
+  }
+  out += paraXml.slice(cursor);
+  return out;
+}
+
+function redactDocxXml(xmlString, redactOptions, findingsOut) {
+  return xmlString.replace(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g, (paraXml) =>
+    redactDocxParagraph(paraXml, redactOptions, findingsOut)
+  );
+}
+
+/**
+ * Redacts <is><t> inline strings and numeric <v> cells (converting sensitive <v> to inlineStr).
+ */
+function redactXlsxSheetXml(xmlString, redactOptions, findingsOut) {
+  // 1. Convert sensitive <v> cells inside <c> to t="inlineStr" <is><t>...</t></is>
+  const withCells = xmlString.replace(
+    /<c\b([^>]*)>([\s\S]*?)<v>([^<]+)<\/v>([\s\S]*?)<\/c>/g,
+    (full, attrs, beforeV, valText, afterV) => {
+      // Skip shared string index cells (t="s")
+      if (/\bt\s*=\s*["']s["']/i.test(attrs)) return full;
+      const decoded = unescapeXml(valText);
+      const res = redact(decoded, redactOptions);
+      if (res.findings.length === 0) return full;
+      findingsOut.push(...res.findings);
+      const cleanAttrs = /\bt\s*=\s*["'][^"']*["']/i.test(attrs)
+        ? attrs.replace(/\bt\s*=\s*["'][^"']*["']/i, 't="inlineStr"')
+        : `${attrs} t="inlineStr"`;
+      return `<c${cleanAttrs}>${beforeV}<is><t>${escapeXml(res.maskedText)}</t></is>${afterV}</c>`;
+    }
+  );
+  // 2. Redact any existing inline string <is><t>...</t></is> nodes
+  return redactXmlTextNodes(withCells, redactOptions, findingsOut);
 }
 
 function inspectPdf(bytes) {
@@ -163,7 +283,14 @@ export async function processFileBytes(inputBytes, fileName, options = {}) {
     const updatedEntries = entries.map((entry) => {
       if (!isTargetXml(entry.name)) return entry;
       const xmlStr = decoder.decode(entry.data);
-      const maskedXml = redactXmlTextNodes(xmlStr, redactOptions, allFindings);
+      let maskedXml;
+      if (ext === "docx") {
+        maskedXml = redactDocxXml(xmlStr, redactOptions, allFindings);
+      } else if (/^xl\/worksheets\/sheet\d+\.xml$/.test(entry.name)) {
+        maskedXml = redactXlsxSheetXml(xmlStr, redactOptions, allFindings);
+      } else {
+        maskedXml = redactXmlTextNodes(xmlStr, redactOptions, allFindings);
+      }
       return {
         name: entry.name,
         data: encoder.encode(maskedXml),

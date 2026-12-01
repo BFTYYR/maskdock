@@ -71,45 +71,44 @@ def _build_minimal_docx(paragraph_text: str) -> bytes:
 
 
 @pytest.fixture()
-def ext_page():
+def ext_page(playwright_instance):
     user_data_dir = tempfile.mkdtemp(prefix="maskdock_e2e_")
     captured_requests = []
 
-    with sync_playwright() as p:
-        context = p.chromium.launch_persistent_context(
-            user_data_dir,
-            channel="chromium",
-            headless=True,
-            args=[
-                f"--disable-extensions-except={EXT_DIR}",
-                f"--load-extension={EXT_DIR}",
-            ],
-            permissions=["clipboard-read", "clipboard-write"],
-        )
+    context = playwright_instance.chromium.launch_persistent_context(
+        user_data_dir,
+        channel="chromium",
+        headless=True,
+        args=[
+            f"--disable-extensions-except={EXT_DIR}",
+            f"--load-extension={EXT_DIR}",
+        ],
+        permissions=["clipboard-read", "clipboard-write"],
+    )
 
-        def handle_route(route):
-            url = route.request.url
-            if url == "https://chatgpt.com/mock-chat":
-                route.fulfill(status=200, content_type="text/html", body=MOCK_CHAT_HTML)
-            elif url == "https://chatgpt.com/api/chat":
-                body = route.request.post_data or ""
-                captured_requests.append(body)
-                parsed = json.loads(body) if body else {}
-                route.fulfill(
-                    status=200,
-                    content_type="application/json",
-                    body=json.dumps({"reply": f"AI_ACK: {parsed.get('prompt', '')}"}),
-                )
-            else:
-                route.abort()
+    def handle_route(route):
+        url = route.request.url
+        if url == "https://chatgpt.com/mock-chat":
+            route.fulfill(status=200, content_type="text/html", body=MOCK_CHAT_HTML)
+        elif url == "https://chatgpt.com/api/chat":
+            body = route.request.post_data or ""
+            captured_requests.append(body)
+            parsed = json.loads(body) if body else {}
+            route.fulfill(
+                status=200,
+                content_type="application/json",
+                body=json.dumps({"reply": f"AI_ACK: {parsed.get('prompt', '')}"}),
+            )
+        else:
+            route.abort()
 
-        context.route("https://chatgpt.com/**", handle_route)
-        page = context.pages[0] if context.pages else context.new_page()
-        page.goto("https://chatgpt.com/mock-chat", wait_until="domcontentloaded")
-        # Give MV3 content script a brief moment to initialize
-        page.wait_for_timeout(300)
-        yield page, captured_requests
-        context.close()
+    context.route("https://chatgpt.com/**", handle_route)
+    page = context.pages[0] if context.pages else context.new_page()
+    page.goto("https://chatgpt.com/mock-chat", wait_until="domcontentloaded")
+    # Give MV3 content script a brief moment to initialize
+    page.wait_for_timeout(300)
+    yield page, captured_requests
+    context.close()
 
     shutil.rmtree(user_data_dir, ignore_errors=True)
 
@@ -291,3 +290,58 @@ def test_zero_trust_vault_not_exposed_on_window(ext_page):
     assert leak_check["inBodyText"] is False
     # Only __maskdockAirlockInstalled is allowed on window (MAIN world guard), no vault keys
     assert all("vault" not in k.lower() for k in leak_check["winKeys"])
+
+
+def test_service_worker_reload_preserves_session_vault_rehydration(ext_page):
+    page, _ = ext_page
+    _dispatch_paste(page, "#prompt-textarea", "IBAN TR330006100519786457841326")
+    page.locator("#maskdock-shadow-host [data-action='mask']").click()
+
+    # Reload page (simulates fresh tab/SW wake-up relying on chrome.storage.session)
+    page.reload(wait_until="domcontentloaded")
+    page.wait_for_timeout(300)
+
+    page.evaluate(
+        "() => { document.getElementById('ai-reply').textContent = 'Restored: [[MD_IBAN_01]]'; }"
+    )
+    badge = page.locator("#ai-reply .maskdock-badge-host")
+    badge.wait_for(state="attached", timeout=4000)
+    badge.locator("[data-action='rehydrate']").click()
+    page.wait_for_function(
+        "() => document.getElementById('ai-reply').textContent.includes('TR330006100519786457841326')"
+    )
+
+
+def test_main_world_blocks_fetch_request_object_and_xhr(ext_page):
+    page, captured = ext_page
+    req_err = page.evaluate(
+        """async () => {
+            try {
+                const req = new Request('https://chatgpt.com/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: 'AKIAIOSFODNN7EXAMPLE' }),
+                });
+                await fetch(req);
+                return null;
+            } catch (e) {
+                return e.name;
+            }
+        }"""
+    )
+    assert req_err == "AbortError"
+
+    xhr_err = page.evaluate(
+        """() => {
+            try {
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', 'https://chatgpt.com/api/chat');
+                xhr.send(JSON.stringify({ prompt: 'sk_live_51TestStripeKey1234567890' }));
+                return null;
+            } catch (e) {
+                return e.name;
+            }
+        }"""
+    )
+    assert xhr_err == "AbortError"
+    assert len(captured) == 0

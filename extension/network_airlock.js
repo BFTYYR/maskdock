@@ -1,4 +1,4 @@
-// MAIN world last-millisecond fetch airlock (~90 lines, zero external dependencies)
+// MAIN world last-millisecond fetch (Request/URLSearchParams/FormData) & XHR airlock
 (() => {
   if (window.__maskdockAirlockInstalled) return;
   window.__maskdockAirlockInstalled = true;
@@ -68,6 +68,40 @@
     return found;
   }
 
+  function extractSyncBodyText(body) {
+    if (!body) return "";
+    if (typeof body === "string") return body;
+    if (body instanceof URLSearchParams) return body.toString();
+    if (body instanceof FormData) {
+      const parts = [];
+      for (const [k, v] of body.entries()) {
+        if (typeof v === "string") parts.push(`${k}=${v}`);
+      }
+      return parts.join("\n");
+    }
+    return "";
+  }
+
+  function checkAndBlockSync(bodyText, url) {
+    if (!bodyText) return;
+    const payloadHash = hashPayload(bodyText);
+    if (allowOnceHashes.has(payloadHash)) {
+      allowOnceHashes.delete(payloadHash);
+      return;
+    }
+    const findings = scanOutgoing(bodyText);
+    if (findings.length > 0) {
+      window.postMessage({
+        source: "MASKDOCK_MAIN",
+        type: "AIRLOCK_BLOCKED",
+        findings,
+        payloadHash,
+        url: url || "",
+      }, "*");
+      throw new DOMException("Blocked by MaskDock Network Airlock", "AbortError");
+    }
+  }
+
   window.addEventListener("message", (ev) => {
     if (ev.source === window && ev.data?.source === "MASKDOCK_ISOLATED" && ev.data.type === "ALLOW_ONCE_HASH") {
       if (ev.data.hash) allowOnceHashes.add(String(ev.data.hash));
@@ -75,29 +109,37 @@
   });
 
   const origFetch = window.fetch;
-  if (typeof origFetch !== "function") return;
-
-  window.fetch = async function maskdockFetch(input, init) {
-    const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
-    const body = init?.body;
-    if ((method === "POST" || method === "PUT" || method === "PATCH") && typeof body === "string" && body.length > 0) {
-      const payloadHash = hashPayload(body);
-      if (allowOnceHashes.has(payloadHash)) {
-        allowOnceHashes.delete(payloadHash);
-      } else {
-        const findings = scanOutgoing(body);
-        if (findings.length > 0) {
-          window.postMessage({
-            source: "MASKDOCK_MAIN",
-            type: "AIRLOCK_BLOCKED",
-            findings,
-            payloadHash,
-            url: typeof input === "string" ? input : (input?.url || ""),
-          }, "*");
-          throw new DOMException("Blocked by MaskDock Network Airlock", "AbortError");
+  if (typeof origFetch === "function") {
+    window.fetch = async function maskdockFetch(input, init) {
+      const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
+      if (method === "POST" || method === "PUT" || method === "PATCH") {
+        const url = typeof input === "string" ? input : (input?.url || "");
+        let bodyText = extractSyncBodyText(init?.body);
+        if (!bodyText && input instanceof Request && input.body !== null) {
+          try {
+            bodyText = await input.clone().text();
+          } catch {
+            bodyText = "";
+          }
         }
+        checkAndBlockSync(bodyText, url);
       }
+      return origFetch.apply(this, arguments);
+    };
+  }
+
+  const origXhrOpen = XMLHttpRequest.prototype.open;
+  const origXhrSend = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function maskdockXhrOpen(method, url) {
+    this._mdMethod = String(method || "GET").toUpperCase();
+    this._mdUrl = String(url || "");
+    return origXhrOpen.apply(this, arguments);
+  };
+  XMLHttpRequest.prototype.send = function maskdockXhrSend(body) {
+    if (this._mdMethod === "POST" || this._mdMethod === "PUT" || this._mdMethod === "PATCH") {
+      const bodyText = extractSyncBodyText(body);
+      checkAndBlockSync(bodyText, this._mdUrl);
     }
-    return origFetch.apply(this, arguments);
+    return origXhrSend.apply(this, arguments);
   };
 })();

@@ -155,3 +155,83 @@ def test_text_pdf_warning_with_secret_detection(engine_page):
     assert res["status"] == "PDF_TEXT_WARNING"
     assert res["safeToUpload"] is False
     assert len(res["findings"]) >= 1
+
+
+def test_docx_split_wt_runs_and_header_redacted(engine_page):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(
+            "[Content_Types].xml",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="xml" ContentType="application/xml"/></Types>',
+        )
+        zf.writestr(
+            "word/document.xml",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            "<w:body><w:p>"
+            "<w:r><w:t>Stripe: </w:t></w:r>"
+            "<w:r><w:t>sk_live_</w:t></w:r>"
+            "<w:r><w:t>51TestStripeKey1234567890</w:t></w:r>"
+            "</w:p></w:body></w:document>",
+        )
+        zf.writestr(
+            "word/header1.xml",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            "<w:p><w:r><w:t>Header IBAN TR330006100519786457841326</w:t></w:r></w:p>"
+            "</w:hdr>",
+        )
+
+    res = _run_file_airlock(engine_page, buf.getvalue(), "split_runs.docx")
+    assert res["status"] == "REDACTED"
+    assert res["safeToUpload"] is True
+
+    with zipfile.ZipFile(io.BytesIO(bytes(res["cleanBytes"])), "r") as zf:
+        doc_root = ET.fromstring(zf.read("word/document.xml"))
+        hdr_root = ET.fromstring(zf.read("word/header1.xml"))
+
+    doc_text = "".join(doc_root.itertext())
+    hdr_text = "".join(hdr_root.itertext())
+    assert "sk_live_51TestStripeKey1234567890" not in doc_text
+    assert "[[MD_STRIPE_KEY_01]]" in doc_text
+    assert "TR330006100519786457841326" not in hdr_text
+    assert "[[MD_IBAN_01]]" in hdr_text
+
+
+def test_xlsx_sheet_xml_numeric_card_and_inlinestr_redacted(engine_page):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(
+            "[Content_Types].xml",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="xml" ContentType="application/xml"/></Types>',
+        )
+        zf.writestr(
+            "xl/worksheets/sheet1.xml",
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            "<sheetData><row r=\"1\">"
+            '<c r="A1"><v>4111111111111111</v></c>'
+            '<c r="B1" t="inlineStr"><is><t>Key AKIAIOSFODNN7EXAMPLE</t></is></c>'
+            '<c r="C1"><v>42</v></c>'
+            "</row></sheetData></worksheet>",
+        )
+
+    res = _run_file_airlock(engine_page, buf.getvalue(), "cards.xlsx")
+    assert res["status"] == "REDACTED"
+    assert res["safeToUpload"] is True
+
+    with zipfile.ZipFile(io.BytesIO(bytes(res["cleanBytes"])), "r") as zf:
+        sheet_xml = zf.read("xl/worksheets/sheet1.xml")
+
+    root = ET.fromstring(sheet_xml)
+    text_all = "".join(root.itertext())
+    assert "4111111111111111" not in text_all
+    assert "AKIAIOSFODNN7EXAMPLE" not in text_all
+    assert "[[MD_CARD_01]]" in text_all
+    assert "[[MD_AWS_KEY_01]]" in text_all
+    assert "42" in text_all
+    assert 'r="A1" t="inlineStr"' in sheet_xml.decode("utf-8")
