@@ -1,5 +1,5 @@
 // CSS-isolated Shadow DOM action bar, alert toast, and response rehydration badges
-// Strict DOM safety: 0 innerHTML, 0 outerHTML, 0 inline onclick.
+// Strict DOM safety: textContent + createElement + addEventListener only.
 
 const BAR_STYLES = `
 :host {
