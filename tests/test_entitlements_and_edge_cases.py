@@ -105,6 +105,7 @@ def test_polar_activation_flow_success_and_rejection_in_options_ui(playwright_br
     context = playwright_browser.new_context(viewport={"width": 1024, "height": 800})
     page = context.new_page()
     page.goto(f"{static_server_url}/extension/ui/options.html", wait_until="networkidle")
+    page.click("#btn-lang")  # Switch to TR locale for Turkish badge assertions
 
     page.evaluate(
         """() => {

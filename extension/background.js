@@ -13,6 +13,12 @@ if (chrome.storage?.session?.setAccessLevel) {
   chrome.storage.session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" }).catch(() => {});
 }
 
+chrome.runtime?.onInstalled?.addListener((details) => {
+  if (details?.reason === "install" && chrome.tabs?.create) {
+    chrome.tabs.create({ url: chrome.runtime.getURL("ui/onboarding.html"), active: false }).catch(() => {});
+  }
+});
+
 async function getEntitlements() {
   if (!chrome.storage?.local) {
     return await resolveEntitlements({});

@@ -7,17 +7,20 @@ import {
   checkFeatureGate,
   resolveEntitlements,
 } from "../engine/entitlements.js";
+import { t, resolveLang } from "../engine/i18n.js";
+import { buildPrivacyReceipt, renderPrivacyReceiptHtml } from "../engine/receipt.js";
 
 const hasChromeStorage = typeof chrome !== "undefined" && Boolean(chrome.storage?.local);
 
 const PROFILE_PRESETS = {
-  default: { api: true, finance: true, pii: true, infra: true, custom: true },
-  developer: { api: true, finance: false, pii: false, infra: true, custom: true },
-  accounting: { api: false, finance: true, pii: true, infra: false, custom: true },
+  default: { api: true, finance: true, pii: true, infra: true, crypto: true, custom: true },
+  developer: { api: true, finance: false, pii: false, infra: true, crypto: true, custom: true },
+  accounting: { api: false, finance: true, pii: true, infra: false, crypto: false, custom: true },
 };
 
 const DEFAULT_OPTIONS = {
-  theme: "auto",
+  theme: "dark",
+  lang: "en",
   profile: "default",
   categories: { ...PROFILE_PRESETS.default },
   customTerms: [],
@@ -67,7 +70,7 @@ function renderChipList(containerId, items, onRemove) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = "×";
-    btn.setAttribute("aria-label", `${item} sil`);
+    btn.setAttribute("aria-label", `Remove ${item}`);
     btn.addEventListener("click", () => onRemove(idx));
     chip.appendChild(span);
     chip.appendChild(btn);
@@ -94,16 +97,36 @@ async function computePolicySignature(policy) {
   return sha256Hex(`maskdock.policy.sig.v1|${canonical}`);
 }
 
+function downloadBlob(content, mimeType, fileName) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const state = await loadOptions();
-  applyTheme(state.theme);
+  let lang = resolveLang(state.lang || "en");
+  applyTheme(state.theme || "dark");
 
-  const selProfile = document.getElementById("sel-profile");
-  const catApi = document.getElementById("cat-api");
-  const catFinance = document.getElementById("cat-finance");
-  const catPii = document.getElementById("cat-pii");
-  const catInfra = document.getElementById("cat-infra");
-  const catCustom = document.getElementById("cat-custom");
+  const catSwitches = {
+    api: document.getElementById("sw-cat-api"),
+    finance: document.getElementById("sw-cat-finance"),
+    pii: document.getElementById("sw-cat-pii"),
+    infra: document.getElementById("sw-cat-infra"),
+    crypto: document.getElementById("sw-cat-crypto"),
+    custom: document.getElementById("sw-cat-custom"),
+  };
+
+  const profBtns = [
+    document.getElementById("prof-default"),
+    document.getElementById("prof-developer"),
+    document.getElementById("prof-accounting"),
+  ];
+
   const inpTerm = document.getElementById("inp-custom-term");
   const btnAddTerm = document.getElementById("btn-add-term");
   const msgCustomTerm = document.getElementById("msg-custom-term");
@@ -111,11 +134,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   const inpDomain = document.getElementById("inp-custom-domain");
   const btnAddDomain = document.getElementById("btn-add-domain");
   const msgDomain = document.getElementById("msg-domain");
+  const btnLang = document.getElementById("btn-lang");
   const btnTheme = document.getElementById("btn-theme");
   const btnExport = document.getElementById("btn-export-policy");
   const btnImport = document.getElementById("btn-import-policy");
   const fileImport = document.getElementById("file-import-policy");
   const msgPolicy = document.getElementById("msg-policy");
+  const btnReceiptJson = document.getElementById("btn-receipt-json");
+  const btnReceiptHtml = document.getElementById("btn-receipt-html");
+  const msgReceipt = document.getElementById("msg-receipt");
   const txtLicense = document.getElementById("txt-license");
   const btnVerifyLicense = document.getElementById("btn-verify-license");
   const inpPolarKey = document.getElementById("inp-polar-key");
@@ -125,13 +152,56 @@ document.addEventListener("DOMContentLoaded", async () => {
   const badgeLicense = document.getElementById("badge-license");
   const msgLicense = document.getElementById("msg-license");
 
-  if (lnkUpgradePro) {
-    lnkUpgradePro.href = CHECKOUT_URL;
-  }
+  if (lnkUpgradePro) lnkUpgradePro.href = CHECKOUT_URL;
 
   let currentEntitlements = await resolveEntitlements({
     proLicense: state.proLicense || (state.licenseToken ? { source: "ecdsa", token: state.licenseToken } : null),
   });
+
+  function applyI18n() {
+    document.documentElement.lang = lang;
+    btnLang.textContent = lang.toUpperCase();
+    document.getElementById("opt-title").textContent = t("optTitle", {}, lang);
+    document.getElementById("opt-subtitle").textContent = t("optSubtitle", {}, lang);
+    document.getElementById("nav-rules").textContent = t("navRules", {}, lang);
+    document.getElementById("nav-profiles").textContent = t("navProfiles", {}, lang);
+    document.getElementById("nav-sites").textContent = t("navSites", {}, lang);
+    document.getElementById("nav-receipt").textContent = t("navReceipt", {}, lang);
+    document.getElementById("nav-license").textContent = t("navLicense", {}, lang);
+    document.getElementById("sec-rules-title").textContent = t("secRulesTitle", {}, lang);
+    document.getElementById("lbl-rule-api").textContent = t("ruleApi", {}, lang);
+    document.getElementById("lbl-rule-finance").textContent = t("ruleFinance", {}, lang);
+    document.getElementById("lbl-rule-pii").textContent = t("rulePii", {}, lang);
+    document.getElementById("lbl-rule-infra").textContent = t("ruleInfra", {}, lang);
+    document.getElementById("lbl-rule-crypto").textContent = t("ruleCrypto", {}, lang);
+    document.getElementById("lbl-rule-custom").textContent = t("ruleCustom", {}, lang);
+    document.getElementById("sec-profiles-title").textContent = t("secProfilesTitle", {}, lang);
+    document.getElementById("prof-default").textContent = t("profDefault", {}, lang);
+    document.getElementById("prof-developer").textContent = t("profDeveloper", {}, lang);
+    document.getElementById("prof-accounting").textContent = t("profAccounting", {}, lang);
+    btnExport.textContent = t("btnExportPolicy", {}, lang);
+    btnImport.textContent = t("btnImportPolicy", {}, lang);
+    document.getElementById("sec-dict-title").textContent = t("secDictTitle", {}, lang);
+    inpTerm.placeholder = t("phCustomTerm", {}, lang);
+    btnAddTerm.textContent = t("btnAdd", {}, lang);
+    document.getElementById("sec-sites-title").textContent = t("secSitesTitle", {}, lang);
+    document.getElementById("sec-sites-desc").textContent = t("secSitesDesc", {}, lang);
+    inpDomain.placeholder = t("phCustomDomain", {}, lang);
+    btnAddDomain.textContent = t("btnAddDomain", {}, lang);
+    document.getElementById("sec-receipt-title").textContent = t("secReceiptTitle", {}, lang);
+    document.getElementById("sec-receipt-desc").textContent = t("secReceiptDesc", {}, lang);
+    btnReceiptJson.textContent = t("btnReceiptJson", {}, lang);
+    btnReceiptHtml.textContent = t("btnReceiptHtml", {}, lang);
+    document.getElementById("sec-license-title").textContent = t("secLicenseTitle", {}, lang);
+    document.getElementById("sec-license-desc").textContent = t("secLicenseDesc", {}, lang);
+    inpPolarKey.placeholder = t("phPolarKey", {}, lang);
+    inpPolarOrg.placeholder = t("phPolarOrg", {}, lang);
+    btnActivatePolar.textContent = t("btnActivatePolar", {}, lang);
+    txtLicense.placeholder = t("phEcdsaToken", {}, lang);
+    btnVerifyLicense.textContent = t("btnVerifyEcdsa", {}, lang);
+    lnkUpgradePro.textContent = t("btnUpgradePro", {}, lang);
+    document.getElementById("footer-trust").textContent = t("footerTrust", {}, lang);
+  }
 
   async function refreshEntitlementsUI() {
     const proLicense = state.proLicense || (state.licenseToken ? { source: "ecdsa", token: state.licenseToken } : null);
@@ -139,32 +209,32 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (currentEntitlements.isPro) {
       badgeLicense.className = "md-pill";
-      badgeLicense.textContent = `Pro Aktif (${currentEntitlements.source})`;
+      badgeLicense.textContent = t("badgeProActive", { source: currentEntitlements.source }, lang);
       if (lnkUpgradePro) lnkUpgradePro.hidden = true;
     } else {
       badgeLicense.className = "md-pill warn";
-      badgeLicense.textContent = "Ücretsiz Sürüm";
+      badgeLicense.textContent = t("badgeFree", {}, lang);
       if (lnkUpgradePro) lnkUpgradePro.hidden = false;
     }
 
     if (badgeDictLimit) {
       if (currentEntitlements.isPro) {
         badgeDictLimit.className = "md-pill";
-        badgeDictLimit.textContent = `${state.customTerms.length} kelime (Sınırsız Pro)`;
+        badgeDictLimit.textContent = `${state.customTerms.length} (Pro Unlimited)`;
       } else {
         badgeDictLimit.className = state.customTerms.length >= FREE_CUSTOM_TERMS_LIMIT ? "md-pill warn" : "md-pill";
-        badgeDictLimit.textContent = `${state.customTerms.length} / ${FREE_CUSTOM_TERMS_LIMIT} (Ücretsiz)`;
+        badgeDictLimit.textContent = `${state.customTerms.length} / ${FREE_CUSTOM_TERMS_LIMIT} (Free)`;
       }
     }
   }
 
   function syncInputs() {
-    selProfile.value = state.profile;
-    catApi.checked = Boolean(state.categories.api);
-    catFinance.checked = Boolean(state.categories.finance);
-    catPii.checked = Boolean(state.categories.pii);
-    catInfra.checked = Boolean(state.categories.infra);
-    catCustom.checked = Boolean(state.categories.custom);
+    for (const [key, sw] of Object.entries(catSwitches)) {
+      if (sw) sw.setAttribute("aria-checked", state.categories[key] ? "true" : "false");
+    }
+    for (const b of profBtns) {
+      b.setAttribute("aria-pressed", b.dataset.profile === state.profile ? "true" : "false");
+    }
     txtLicense.value = state.licenseToken || "";
 
     renderChipList("list-custom-terms", state.customTerms, async (idx) => {
@@ -184,47 +254,54 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  applyI18n();
   syncInputs();
   await refreshEntitlementsUI();
 
+  btnLang.addEventListener("click", async () => {
+    lang = lang === "en" ? "tr" : "en";
+    state.lang = lang;
+    await saveOptions(state);
+    applyI18n();
+    await refreshEntitlementsUI();
+  });
+
   btnTheme.addEventListener("click", async () => {
     const cur = document.documentElement.getAttribute("data-theme");
-    const next = cur === "dark" ? "light" : "dark";
+    const next = cur === "light" ? "dark" : "light";
     state.theme = next;
     applyTheme(next);
     await saveOptions(state);
   });
 
-  selProfile.addEventListener("change", async () => {
-    if (selProfile.value !== "default") {
-      const gate = checkFeatureGate(currentEntitlements, "profiles");
-      if (!gate.allowed) {
-        selProfile.value = state.profile;
-        msgPolicy.hidden = false;
-        msgPolicy.textContent = `${gate.reason} (${CHECKOUT_URL})`;
-        return;
-      }
-    }
-    state.profile = selProfile.value;
-    if (PROFILE_PRESETS[state.profile]) {
-      state.categories = { ...PROFILE_PRESETS[state.profile] };
-    }
-    await saveOptions(state);
-    syncInputs();
-  });
-
-  for (const [el, key] of [
-    [catApi, "api"],
-    [catFinance, "finance"],
-    [catPii, "pii"],
-    [catInfra, "infra"],
-    [catCustom, "custom"],
-  ]) {
-    el.addEventListener("change", async () => {
-      state.categories[key] = el.checked;
+  for (const [key, sw] of Object.entries(catSwitches)) {
+    sw?.addEventListener("click", async () => {
+      state.categories[key] = !state.categories[key];
       await saveOptions(state);
+      syncInputs();
     });
   }
+
+  profBtns.forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const nextProf = btn.dataset.profile;
+      if (nextProf !== "default") {
+        const gate = checkFeatureGate(currentEntitlements, "profiles");
+        if (!gate.allowed) {
+          msgPolicy.hidden = false;
+          msgPolicy.textContent = `${gate.reason} (${CHECKOUT_URL})`;
+          return;
+        }
+      }
+      state.profile = nextProf;
+      if (PROFILE_PRESETS[state.profile]) {
+        state.categories = { ...PROFILE_PRESETS[state.profile] };
+      }
+      msgPolicy.hidden = true;
+      await saveOptions(state);
+      syncInputs();
+    });
+  });
 
   btnAddTerm.addEventListener("click", async () => {
     const term = inpTerm.value.trim();
@@ -245,41 +322,39 @@ document.addEventListener("DOMContentLoaded", async () => {
     await refreshEntitlementsUI();
   });
 
-  if (btnAddDomain) {
-    btnAddDomain.addEventListener("click", async () => {
-      const gate = checkFeatureGate(currentEntitlements, "universal_site_mode");
-      if (!gate.allowed) {
-        msgDomain.hidden = false;
-        msgDomain.textContent = `${gate.reason} (${CHECKOUT_URL})`;
-        return;
-      }
-
-      const raw = (inpDomain.value || "").trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
-      if (!raw || !raw.includes(".")) {
-        msgDomain.hidden = false;
-        msgDomain.textContent = "Geçerli bir alan adı girin (örn: chat.internal.corp).";
-        return;
-      }
-      const originPattern = `${"https:" + "//"}${raw}/*`;
-      if (typeof chrome !== "undefined" && chrome.permissions?.request) {
-        const granted = await chrome.permissions.request({ origins: [originPattern] });
-        if (!granted) {
-          msgDomain.hidden = false;
-          msgDomain.textContent = "Tarayıcı alan adı izni verilmedi.";
-          return;
-        }
-      }
-      state.customDomains = state.customDomains || [];
-      if (!state.customDomains.includes(originPattern)) {
-        state.customDomains.push(originPattern);
-      }
-      inpDomain.value = "";
+  btnAddDomain.addEventListener("click", async () => {
+    const gate = checkFeatureGate(currentEntitlements, "universal_site_mode");
+    if (!gate.allowed) {
       msgDomain.hidden = false;
-      msgDomain.textContent = `${originPattern} eklendi.`;
-      await saveOptions(state);
-      syncInputs();
-    });
-  }
+      msgDomain.textContent = `${gate.reason} (${CHECKOUT_URL})`;
+      return;
+    }
+
+    const raw = (inpDomain.value || "").trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
+    if (!raw || !raw.includes(".")) {
+      msgDomain.hidden = false;
+      msgDomain.textContent = lang === "tr" ? "Geçerli bir alan adı girin." : "Enter a valid domain (e.g., chat.internal.corp).";
+      return;
+    }
+    const originPattern = `${"https:" + "//"}${raw}/*`;
+    if (typeof chrome !== "undefined" && chrome.permissions?.request) {
+      const granted = await chrome.permissions.request({ origins: [originPattern] });
+      if (!granted) {
+        msgDomain.hidden = false;
+        msgDomain.textContent = lang === "tr" ? "Tarayıcı alan adı izni verilmedi." : "Browser domain permission was not granted.";
+        return;
+      }
+    }
+    state.customDomains = state.customDomains || [];
+    if (!state.customDomains.includes(originPattern)) {
+      state.customDomains.push(originPattern);
+    }
+    inpDomain.value = "";
+    msgDomain.hidden = false;
+    msgDomain.textContent = `${originPattern} added.`;
+    await saveOptions(state);
+    syncInputs();
+  });
 
   btnExport.addEventListener("click", async () => {
     const gate = checkFeatureGate(currentEntitlements, "policy_export_import");
@@ -296,15 +371,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       exportedAt: new Date().toISOString(),
     };
     policy.signature = await computePolicySignature(policy);
-    const blob = new Blob([JSON.stringify(policy, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "maskdock-policy.json";
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(JSON.stringify(policy, null, 2), "application/json", "maskdock-policy.json");
     msgPolicy.hidden = false;
-    msgPolicy.textContent = "İmzalı politika JSON olarak dışa aktarıldı.";
+    msgPolicy.textContent = lang === "tr" ? "İmzalı politika JSON olarak dışa aktarıldı." : "Signed policy exported as JSON.";
   });
 
   btnImport.addEventListener("click", () => {
@@ -322,10 +391,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!f) return;
     try {
       const parsed = JSON.parse(await f.text());
-      if (parsed.schema !== "maskdock.policy.v1") throw new Error("Geçersiz şema");
+      if (parsed.schema !== "maskdock.policy.v1") throw new Error("Invalid schema");
       if (parsed.signature) {
         const expected = await computePolicySignature(parsed);
-        if (expected !== parsed.signature) throw new Error("Politika imzası doğrulanamadı");
+        if (expected !== parsed.signature) throw new Error("Signature verification failed");
       }
       state.profile = parsed.profile || "default";
       state.categories = { ...DEFAULT_OPTIONS.categories, ...(parsed.categories || {}) };
@@ -334,11 +403,36 @@ document.addEventListener("DOMContentLoaded", async () => {
       syncInputs();
       await refreshEntitlementsUI();
       msgPolicy.hidden = false;
-      msgPolicy.textContent = "İmzalı politika başarıyla içe aktarıldı.";
+      msgPolicy.textContent = lang === "tr" ? "İmzalı politika içe aktarıldı." : "Signed policy imported.";
     } catch (err) {
       msgPolicy.hidden = false;
-      msgPolicy.textContent = `İçe aktarma hatası: ${err.message}`;
+      msgPolicy.textContent = `Import error: ${err.message}`;
     }
+  });
+
+  async function buildCurrentReceipt() {
+    let data = { categoryCounts: {}, blockedCount: 0, tokenCount: 0 };
+    if (typeof chrome !== "undefined" && chrome.runtime?.sendMessage) {
+      const res = await new Promise((resolve) => {
+        chrome.runtime.sendMessage({ type: "GET_RECEIPT_DATA" }, (r) => resolve(r));
+      });
+      if (res?.ok) data = res;
+    }
+    return buildPrivacyReceipt(data);
+  }
+
+  btnReceiptJson.addEventListener("click", async () => {
+    const receipt = await buildCurrentReceipt();
+    downloadBlob(JSON.stringify(receipt, null, 2), "application/json", "maskdock-privacy-receipt.json");
+    msgReceipt.hidden = false;
+    msgReceipt.textContent = "maskdock-privacy-receipt.json exported (0 raw secrets).";
+  });
+
+  btnReceiptHtml.addEventListener("click", async () => {
+    const receipt = await buildCurrentReceipt();
+    downloadBlob(renderPrivacyReceiptHtml(receipt), "text/html", "maskdock-privacy-receipt.html");
+    msgReceipt.hidden = false;
+    msgReceipt.textContent = "maskdock-privacy-receipt.html exported (0 raw secrets).";
   });
 
   btnVerifyLicense.addEventListener("click", async () => {
@@ -349,46 +443,44 @@ document.addEventListener("DOMContentLoaded", async () => {
     await refreshEntitlementsUI();
 
     if (!token) {
-      msgLicense.textContent = "Lisans temizlendi (Ücretsiz Sürüm).";
+      msgLicense.textContent = lang === "tr" ? "Lisans temizlendi." : "License cleared (Free Tier).";
     } else if (currentEntitlements.isPro) {
-      msgLicense.textContent = "Çevrimdışı ECDSA P-256 Pro lisansı etkinleştirildi.";
+      msgLicense.textContent = lang === "tr" ? "Çevrimdışı ECDSA P-256 Pro lisansı etkinleştirildi." : "Offline ECDSA P-256 Pro license activated.";
     } else {
       badgeLicense.className = "md-pill crit";
-      badgeLicense.textContent = "Geçersiz Lisans";
-      msgLicense.textContent = "ECDSA P-256 doğrulaması başarısız veya süresi dolmuş.";
+      badgeLicense.textContent = t("badgeInvalidLicense", {}, lang);
+      msgLicense.textContent = lang === "tr" ? "ECDSA P-256 doğrulaması başarısız." : "ECDSA P-256 verification failed or expired.";
     }
   });
 
-  if (btnActivatePolar) {
-    btnActivatePolar.addEventListener("click", async () => {
-      const key = (inpPolarKey?.value || "").trim();
-      const org = (inpPolarOrg?.value || "").trim();
-      if (!key) {
-        msgLicense.textContent = "Lütfen Polar.sh lisans anahtarını girin.";
+  btnActivatePolar.addEventListener("click", async () => {
+    const key = (inpPolarKey?.value || "").trim();
+    const org = (inpPolarOrg?.value || "").trim();
+    if (!key) {
+      msgLicense.textContent = lang === "tr" ? "Polar.sh lisans anahtarını girin." : "Enter your Polar.sh license key.";
+      return;
+    }
+
+    if (typeof chrome !== "undefined" && chrome.permissions?.request) {
+      const granted = await chrome.permissions.request({ origins: [POLAR_ORIGIN_PATTERN] });
+      if (!granted) {
+        msgLicense.textContent = lang === "tr" ? "Polar.sh izni verilmedi." : "One-time Polar.sh permission was not granted.";
         return;
       }
+    }
 
-      if (typeof chrome !== "undefined" && chrome.permissions?.request) {
-        const granted = await chrome.permissions.request({ origins: [POLAR_ORIGIN_PATTERN] });
-        if (!granted) {
-          msgLicense.textContent = "Polar.sh doğrulaması için tek seferlik izin verilmedi.";
-          return;
-        }
-      }
+    const fetchImpl = window.__maskdockFetchImpl || fetch;
+    const res = await activatePolarLicense({ key, organizationId: org, fetchImpl });
+    if (!res.ok) {
+      badgeLicense.className = "md-pill crit";
+      badgeLicense.textContent = t("badgePolarRejected", {}, lang);
+      msgLicense.textContent = res.reason;
+      return;
+    }
 
-      const fetchImpl = window.__maskdockFetchImpl || fetch;
-      const res = await activatePolarLicense({ key, organizationId: org, fetchImpl });
-      if (!res.ok) {
-        badgeLicense.className = "md-pill crit";
-        badgeLicense.textContent = "Polar Reddedildi";
-        msgLicense.textContent = res.reason;
-        return;
-      }
-
-      state.proLicense = res.record;
-      await saveOptions(state);
-      await refreshEntitlementsUI();
-      msgLicense.textContent = "Polar.sh Pro lisansı yerel olarak etkinleştirildi.";
-    });
-  }
+    state.proLicense = res.record;
+    await saveOptions(state);
+    await refreshEntitlementsUI();
+    msgLicense.textContent = lang === "tr" ? "Polar.sh Pro lisansı yerel olarak etkinleştirildi." : "Polar.sh Pro license activated locally.";
+  });
 });

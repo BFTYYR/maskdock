@@ -1,97 +1,154 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MaskDock — Ayarlar &amp; Profiller</title>
+  <title>MaskDock — Settings &amp; Profiles</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="md-page">
-  <main class="md-stack">
+  <main class="md-stack" style="gap: 16px;">
     <header class="md-row">
-      <div>
-        <h1 class="md-title">MaskDock Ayarları</h1>
-        <p class="md-subtitle">Kategoriler, Özel Sözlük, Ekip Profilleri ve Çevrimdışı Lisans</p>
+      <div class="md-row-tight">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2L4 5.5V11.5C4 16.5 7.4 20.9 12 22C16.6 20.9 20 16.5 20 11.5V5.5L12 2Z" stroke="#34D399" stroke-width="2" fill="#0F172A"/>
+          <rect x="8.5" y="10" width="7" height="5.5" rx="1.5" fill="#2563EB"/>
+          <path d="M10 10V8.5C10 7.4 10.9 6.5 12 6.5C13.1 6.5 14 7.4 14 8.5V10" stroke="#F8FAFC" stroke-width="1.5"/>
+        </svg>
+        <div>
+          <h1 id="opt-title" class="md-title">MaskDock Settings</h1>
+          <p id="opt-subtitle" class="md-subtitle">Detection Rules, Profiles, Universal Sites, Privacy Receipt &amp; Offline License</p>
+        </div>
       </div>
-      <button type="button" id="btn-theme" class="md-btn md-btn-ghost">Tema Değiştir</button>
+      <div class="md-row-tight">
+        <button type="button" id="btn-lang" class="md-btn md-btn-ghost md-btn-sm">EN</button>
+        <button type="button" id="btn-theme" class="md-btn md-btn-ghost md-btn-sm">Theme</button>
+      </div>
     </header>
 
-    <section class="md-card md-stack">
-      <h2 class="md-title">Çalışma Profili</h2>
-      <div class="md-row">
-        <select id="sel-profile" class="md-select" style="max-width: 280px;">
-          <option value="default">Default (Dengeli)</option>
-          <option value="developer">Developer (Kod &amp; API Odaklı)</option>
-          <option value="accounting">Accounting / Legal (Finans &amp; PII)</option>
-        </select>
-        <div class="md-row">
-          <button type="button" id="btn-export-policy" class="md-btn md-btn-ghost">Politikayı Dışa Aktar</button>
-          <button type="button" id="btn-import-policy" class="md-btn md-btn-ghost">Politikayı İçe Aktar</button>
-          <input type="file" id="file-import-policy" accept=".json" hidden>
-        </div>
-      </div>
-      <p id="msg-policy" class="md-subtitle" hidden></p>
-    </section>
+    <div class="md-cockpit">
+      <aside class="md-sidebar" aria-label="Settings Navigation">
+        <a id="nav-rules" class="md-nav-link active" href="#sec-rules">Detection Rules</a>
+        <a id="nav-profiles" class="md-nav-link" href="#sec-profiles">Profiles &amp; Dictionary</a>
+        <a id="nav-sites" class="md-nav-link" href="#sec-sites">Universal Sites</a>
+        <a id="nav-receipt" class="md-nav-link" href="#sec-receipt">Privacy Receipt</a>
+        <a id="nav-license" class="md-nav-link" href="#sec-license">Pro License</a>
+      </aside>
 
-    <section class="md-card md-stack">
-      <h2 class="md-title">Algılama Kategorileri</h2>
-      <label class="md-toggle-label"><span>API Anahtarları &amp; Sırlar (AWS, OpenAI, GitHub, PEM)</span><input type="checkbox" id="cat-api" checked></label>
-      <label class="md-toggle-label"><span>Finans (Kredi Kartı Luhn, IBAN Mod-97)</span><input type="checkbox" id="cat-finance" checked></label>
-      <label class="md-toggle-label"><span>Kimlik &amp; PII (TCKN, SSN, E-posta, Telefon)</span><input type="checkbox" id="cat-pii" checked></label>
-      <label class="md-toggle-label"><span>Altyapı &amp; Ağ (Özel IPv4, DB URI)</span><input type="checkbox" id="cat-infra" checked></label>
-      <label class="md-toggle-label"><span>Özel Şirket / Müşteri Sözlüğü</span><input type="checkbox" id="cat-custom" checked></label>
-    </section>
+      <div class="md-stack" style="gap: 14px;">
+        <!-- 1. Detection Rules -->
+        <section id="sec-rules" class="md-card md-stack">
+          <h2 id="sec-rules-title" class="md-title">Detection Rules</h2>
+          <div class="md-toggle-row">
+            <span id="lbl-rule-api">API Keys &amp; Secrets (AWS, OpenAI, GitLab, GCP, PEM)</span>
+            <button type="button" id="sw-cat-api" class="md-switch" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="md-toggle-row">
+            <span id="lbl-rule-finance">Financial (Card Luhn, IBAN Mod-97, ABA 3-7-1, EU VAT)</span>
+            <button type="button" id="sw-cat-finance" class="md-switch" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="md-toggle-row">
+            <span id="lbl-rule-pii">Identity &amp; PII (TCKN, SSN, UK NINO, Email, Phone)</span>
+            <button type="button" id="sw-cat-pii" class="md-switch" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="md-toggle-row">
+            <span id="lbl-rule-infra">Infrastructure &amp; Private IPs (DB URI, RFC1918)</span>
+            <button type="button" id="sw-cat-infra" class="md-switch" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="md-toggle-row">
+            <span id="lbl-rule-crypto">Crypto Seed Phrases (BIP-39 12/24 Words)</span>
+            <button type="button" id="sw-cat-crypto" class="md-switch" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="md-toggle-row">
+            <span id="lbl-rule-custom">Custom Company / Client Dictionary</span>
+            <button type="button" id="sw-cat-custom" class="md-switch" role="switch" aria-checked="true"></button>
+          </div>
+        </section>
 
-    <section class="md-card md-stack">
-      <div class="md-row">
-        <h2 class="md-title">Özel Şirket / Müşteri Sözlüğü</h2>
-        <span id="badge-dict-limit" class="md-pill">0 / 5 (Ücretsiz)</span>
-      </div>
-      <div class="md-row">
-        <input type="text" id="inp-custom-term" class="md-input" style="flex: 1; min-width: 180px;" placeholder="Örn: Acme Holding A.Ş. veya Project Falcon">
-        <button type="button" id="btn-add-term" class="md-btn">Ekle</button>
-      </div>
-      <p id="msg-custom-term" class="md-subtitle" hidden></p>
-      <div id="list-custom-terms" class="md-chip-list"></div>
-    </section>
+        <!-- 2. Profiles & Custom Dictionary -->
+        <section id="sec-profiles" class="md-card md-stack">
+          <div class="md-row">
+            <h2 id="sec-profiles-title" class="md-title">Work Profiles &amp; Signed Policy</h2>
+            <div class="md-row-tight">
+              <button type="button" id="btn-export-policy" class="md-btn md-btn-ghost md-btn-sm">Export Signed Policy</button>
+              <button type="button" id="btn-import-policy" class="md-btn md-btn-ghost md-btn-sm">Import Policy JSON</button>
+              <input type="file" id="file-import-policy" class="md-file-input-hidden" accept=".json">
+            </div>
+          </div>
 
-    <section class="md-card md-stack">
-      <div class="md-row">
-        <h2 class="md-title">Evrensel Site Modu (Pro)</h2>
-        <span class="md-pill warn">İsteğe Bağlı İzin</span>
-      </div>
-      <p class="md-subtitle">6 varsayılan AI sitesi dışında özel şirket içi AI alan adları ekleyin (yalnız tıkladığınızda tek seferlik tarayıcı izni istenir).</p>
-      <div class="md-row">
-        <input type="text" id="inp-custom-domain" class="md-input" style="flex: 1; min-width: 180px;" placeholder="Örn: chat.internal.corp">
-        <button type="button" id="btn-add-domain" class="md-btn md-btn-ghost">Alan Adı Ekle</button>
-      </div>
-      <p id="msg-domain" class="md-subtitle" hidden></p>
-      <div id="list-custom-domains" class="md-chip-list"></div>
-    </section>
+          <div class="md-segmented" role="group" aria-label="Work Profile">
+            <button type="button" id="prof-default" class="md-seg-btn" aria-pressed="true" data-profile="default">Default</button>
+            <button type="button" id="prof-developer" class="md-seg-btn" aria-pressed="false" data-profile="developer">Developer</button>
+            <button type="button" id="prof-accounting" class="md-seg-btn" aria-pressed="false" data-profile="accounting">Accounting &amp; Legal</button>
+          </div>
+          <p id="msg-policy" class="md-subtitle" hidden></p>
 
-    <section class="md-card md-stack">
-      <div class="md-row">
-        <h2 class="md-title">Pro Lisans &amp; Aktivasyon</h2>
-        <span id="badge-license" class="md-pill warn">Ücretsiz Sürüm</span>
-      </div>
-      <p class="md-subtitle">İki yollu çevrimdışı-öncelikli aktivasyon: (1) Çevrimdışı ECDSA P-256 token (0 ağ), veya (2) Polar.sh lisans anahtarı (yalnız tıkladığınızda tek seferlik api.polar.sh izni ister).</p>
-      <div class="md-row">
-        <input type="text" id="inp-polar-key" class="md-input" style="flex: 2; min-width: 180px;" placeholder="Polar.sh Lisans Anahtarı...">
-        <input type="text" id="inp-polar-org" class="md-input" style="flex: 1; min-width: 140px;" placeholder="Organization ID (isteğe bağlı)">
-        <button type="button" id="btn-activate-polar" class="md-btn">Polar Anahtarıyla Etkinleştir</button>
-      </div>
-      <textarea id="txt-license" class="md-textarea" placeholder="Çevrimdışı ECDSA P-256 token yapıştırın (base64urlPayload.base64urlSig)..."></textarea>
-      <div class="md-row">
-        <div class="md-row">
-          <button type="button" id="btn-verify-license" class="md-btn md-btn-ghost">Çevrimdışı Token Doğrula</button>
-          <a id="lnk-upgrade-pro" class="md-btn md-btn-safe" target="_blank" rel="noopener noreferrer">Pro'ya Yükselt ($14 Lansman)</a>
-        </div>
-        <span id="msg-license" class="md-subtitle"></span>
-      </div>
-    </section>
+          <hr style="border: none; border-top: 1px solid var(--md-border); width: 100%; margin: 4px 0;">
 
-    <footer class="md-footer-trust">
-      Harici Sunucu İzni: 0 • Tüm Ayarlar Yalnız Yerel Tarayıcı Depolamasında
+          <div class="md-row">
+            <h3 id="sec-dict-title" class="md-title">Custom Dictionary</h3>
+            <span id="badge-dict-limit" class="md-pill">0 / 5 (Free)</span>
+          </div>
+          <div class="md-row">
+            <input type="text" id="inp-custom-term" class="md-input" style="flex: 1; min-width: 180px;" placeholder="e.g., Acme Holding Inc. or Project Falcon">
+            <button type="button" id="btn-add-term" class="md-btn">Add</button>
+          </div>
+          <p id="msg-custom-term" class="md-subtitle" hidden></p>
+          <div id="list-custom-terms" class="md-chip-list"></div>
+        </section>
+
+        <!-- 3. Universal Sites -->
+        <section id="sec-sites" class="md-card md-stack">
+          <div class="md-row">
+            <h2 id="sec-sites-title" class="md-title">Universal Site Mode (Pro)</h2>
+            <span class="md-pill warn">Optional Permission</span>
+          </div>
+          <p id="sec-sites-desc" class="md-subtitle">Add custom internal AI or SaaS domains (requests one-time browser permission only when you click Add).</p>
+          <div class="md-row">
+            <input type="text" id="inp-custom-domain" class="md-input" style="flex: 1; min-width: 180px;" placeholder="e.g., chat.internal.corp">
+            <button type="button" id="btn-add-domain" class="md-btn md-btn-ghost">Add Domain</button>
+          </div>
+          <p id="msg-domain" class="md-subtitle" hidden></p>
+          <div id="list-custom-domains" class="md-chip-list"></div>
+        </section>
+
+        <!-- 4. Privacy Receipt -->
+        <section id="sec-receipt" class="md-card md-stack">
+          <h2 id="sec-receipt-title" class="md-title">Local Privacy Receipt &amp; Audit</h2>
+          <p id="sec-receipt-desc" class="md-subtitle">Export a zero-secret session certificate (JSON or printable HTML) proving zero raw secrets were stored or transmitted.</p>
+          <div class="md-row-tight">
+            <button type="button" id="btn-receipt-json" class="md-btn md-btn-ghost">Download Receipt JSON</button>
+            <button type="button" id="btn-receipt-html" class="md-btn md-btn-ghost">Download Printable HTML</button>
+          </div>
+          <p id="msg-receipt" class="md-subtitle" hidden></p>
+        </section>
+
+        <!-- 5. Pro License -->
+        <section id="sec-license" class="md-card md-stack">
+          <div class="md-row">
+            <h2 id="sec-license-title" class="md-title">Pro License &amp; Activation</h2>
+            <span id="badge-license" class="md-pill warn">Free Tier</span>
+          </div>
+          <p id="sec-license-desc" class="md-subtitle">Two-path offline-first activation: (1) Offline ECDSA P-256 token (0 network), or (2) Polar.sh license key (requests one-time api.polar.sh permission only on click).</p>
+          <div class="md-row">
+            <input type="text" id="inp-polar-key" class="md-input" style="flex: 2; min-width: 180px;" placeholder="Polar.sh License Key...">
+            <input type="text" id="inp-polar-org" class="md-input" style="flex: 1; min-width: 140px;" placeholder="Organization ID (optional)">
+            <button type="button" id="btn-activate-polar" class="md-btn">Activate with Polar Key</button>
+          </div>
+          <textarea id="txt-license" class="md-textarea" placeholder="Paste offline ECDSA P-256 token (base64urlPayload.base64urlSig)..."></textarea>
+          <div class="md-row">
+            <div class="md-row-tight">
+              <button type="button" id="btn-verify-license" class="md-btn md-btn-ghost">Verify Offline Token</button>
+              <a id="lnk-upgrade-pro" class="md-btn md-btn-safe" target="_blank" rel="noopener noreferrer">Upgrade to Pro ($14 Launch)</a>
+            </div>
+            <span id="msg-license" class="md-subtitle"></span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer id="footer-trust" class="md-footer-trust">
+      Zero External Permissions · 100% Local RAM
     </footer>
   </main>
   <script type="module" src="options.js"></script>
