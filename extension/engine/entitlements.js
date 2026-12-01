@@ -16,6 +16,11 @@ export const PRO_FEATURES = Object.freeze([
   "code_token_mode",
   "universal_site_mode",
   "policy_export_import",
+  "synthetic_mode",
+  "screenshot_redactor",
+  "pdf_text_airlock",
+  "privacy_receipt",
+  "code_block_copy",
 ]);
 
 async function sha256Hex(str) {
@@ -78,6 +83,11 @@ export async function resolveEntitlements(storageData = {}, options = {}) {
       code_token_mode: isPro,
       universal_site_mode: isPro,
       policy_export_import: isPro,
+      synthetic_mode: isPro,
+      screenshot_redactor: isPro,
+      pdf_text_airlock: isPro,
+      privacy_receipt: isPro,
+      code_block_copy: isPro,
     },
   };
 }

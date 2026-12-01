@@ -2,6 +2,7 @@
 
 import { redact, scanMatches } from "./redactor.js";
 import { readZip, writeZip } from "./zip_native.js";
+import { inspectPdfNative } from "./pdf_native.js";
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 
@@ -326,7 +327,7 @@ export async function processFileBytes(inputBytes, fileName, options = {}) {
   }
 
   if (ext === "pdf") {
-    return inspectPdf(bytes);
+    return await inspectPdfNative(bytes, redactOptions);
   }
 
   return {
