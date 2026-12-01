@@ -1,4 +1,5 @@
 // Shadow DOM Canvas Screenshot Redactor with 100% EXIF/GPS metadata stripping via canvas.toBlob("image/png")
+import { t } from "../engine/i18n.js";
 
 function applyRedactionRegion(ctx, canvas, region, mode) {
   const x = Math.max(0, Math.round(Math.min(region.x, region.x + region.w)));
@@ -107,7 +108,8 @@ canvas { max-width: 100%; height: auto; cursor: crosshair; display: block; borde
  * Opens the interactive Shadow DOM Canvas Redactor modal.
  * Resolves with `{ action: "apply", file }` | `{ action: "original", file }` | `{ action: "cancel" }`.
  */
-export function openCanvasRedactor(file) {
+export function openCanvasRedactor(file, options = {}) {
+  const lang = options.lang;
   return new Promise(async (resolve) => {
     const img = await loadFileToBitmapOrImage(file);
     const hostId = "maskdock-canvas-host";
@@ -133,10 +135,10 @@ export function openCanvasRedactor(file) {
     const titleWrap = document.createElement("div");
     const title = document.createElement("div");
     title.className = "md-title";
-    title.textContent = "MaskDock Screenshot Airlock (EXIF Stripped)";
+    title.textContent = t("canvasTitle", {}, lang);
     const sub = document.createElement("div");
     sub.className = "md-sub";
-    sub.textContent = "Drag over sensitive areas to redact. Exporting strips all EXIF/GPS metadata.";
+    sub.textContent = t("canvasSub", {}, lang);
     titleWrap.appendChild(title);
     titleWrap.appendChild(sub);
     top.appendChild(titleWrap);
@@ -219,25 +221,25 @@ export function openCanvasRedactor(file) {
     btnSolid.type = "button";
     btnSolid.className = "md-btn active";
     btnSolid.dataset.action = "mode-solid";
-    btnSolid.textContent = "Solid Black";
+    btnSolid.textContent = t("canvasSolid", {}, lang);
 
     const btnBlur = document.createElement("button");
     btnBlur.type = "button";
     btnBlur.className = "md-btn";
     btnBlur.dataset.action = "mode-blur";
-    btnBlur.textContent = "Pixelate Blur";
+    btnBlur.textContent = t("canvasBlur", {}, lang);
 
     const btnUndo = document.createElement("button");
     btnUndo.type = "button";
     btnUndo.className = "md-btn";
     btnUndo.dataset.action = "undo";
-    btnUndo.textContent = "Undo";
+    btnUndo.textContent = t("canvasUndo", {}, lang);
 
     const btnClear = document.createElement("button");
     btnClear.type = "button";
     btnClear.className = "md-btn";
     btnClear.dataset.action = "clear";
-    btnClear.textContent = "Clear";
+    btnClear.textContent = t("canvasClear", {}, lang);
 
     btnSolid.addEventListener("click", () => {
       mode = "solid";
@@ -267,19 +269,19 @@ export function openCanvasRedactor(file) {
     btnApply.type = "button";
     btnApply.className = "md-btn md-btn-primary";
     btnApply.dataset.action = "apply";
-    btnApply.textContent = "Apply & Attach Clean PNG";
+    btnApply.textContent = t("canvasApply", {}, lang);
 
     const btnOriginal = document.createElement("button");
     btnOriginal.type = "button";
     btnOriginal.className = "md-btn md-btn-warn";
     btnOriginal.dataset.action = "original";
-    btnOriginal.textContent = "Send Original Once";
+    btnOriginal.textContent = t("canvasOriginal", {}, lang);
 
     const btnCancel = document.createElement("button");
     btnCancel.type = "button";
     btnCancel.className = "md-btn";
     btnCancel.dataset.action = "cancel";
-    btnCancel.textContent = "Cancel";
+    btnCancel.textContent = t("btnCancel", {}, lang);
 
     btnApply.addEventListener("click", async () => {
       redraw();

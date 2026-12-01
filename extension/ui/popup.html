@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,60 +9,100 @@
 <body class="md-popup">
   <main class="md-stack">
     <header class="md-row">
-      <div>
-        <h1 class="md-title">MaskDock</h1>
-        <p class="md-subtitle">Sıfır-Bulut AI Gizlilik Kalkanı</p>
+      <div class="md-row-tight">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2L4 5.5V11.5C4 16.5 7.4 20.9 12 22C16.6 20.9 20 16.5 20 11.5V5.5L12 2Z" stroke="#34D399" stroke-width="2" fill="#0F172A"/>
+          <rect x="8.5" y="10" width="7" height="5.5" rx="1.5" fill="#2563EB"/>
+          <path d="M10 10V8.5C10 7.4 10.9 6.5 12 6.5C13.1 6.5 14 7.4 14 8.5V10" stroke="#F8FAFC" stroke-width="1.5"/>
+        </svg>
+        <strong class="md-title">MaskDock</strong>
+        <span id="badge-plan" class="md-pill">FREE</span>
       </div>
-      <div class="md-row">
-        <button type="button" id="btn-theme" class="md-btn md-btn-ghost" aria-label="Tema Değiştir">Tema</button>
-        <button type="button" id="btn-options" class="md-btn md-btn-ghost">Ayarlar</button>
+      <div class="md-row-tight">
+        <button type="button" id="btn-lang" class="md-btn md-btn-ghost md-btn-sm" aria-label="Switch Language">EN</button>
+        <button type="button" id="btn-theme" class="md-btn md-btn-ghost md-btn-sm" aria-label="Toggle Theme">Theme</button>
+        <button type="button" id="btn-options" class="md-btn md-btn-ghost md-btn-icon" aria-label="Settings" title="Settings">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
       </div>
     </header>
 
-    <section class="md-card md-stack">
-      <label class="md-toggle-label">
-        <span>Ana Kalkan</span>
-        <input type="checkbox" id="chk-shield" checked>
-      </label>
-      <div class="md-row">
-        <label for="sel-action-mode" class="md-subtitle">Çalışma Modu</label>
-        <select id="sel-action-mode" class="md-select" style="width: 170px;">
-          <option value="review">İncele (Önerilen)</option>
-          <option value="auto">Otomatik Maskele</option>
-        </select>
+    <section class="md-card md-row">
+      <div class="md-row-tight">
+        <span id="pulse-dot" class="md-pulse-dot"></span>
+        <span id="status-site" class="md-subtitle">Protected Sites: 6 AI Hosts</span>
       </div>
-      <div class="md-row">
-        <label for="sel-token-mode" class="md-subtitle">Token Modu</label>
-        <select id="sel-token-mode" class="md-select" style="width: 170px;">
-          <option value="standard">Standart [[MD_...]]</option>
-          <option value="code">Kod-Güvenli MD_...</option>
-        </select>
-      </div>
+      <button type="button" id="btn-shield-switch" class="md-switch" role="switch" aria-checked="true" aria-label="Master Shield"></button>
     </section>
 
-    <section class="md-card md-stack">
+    <nav class="md-segmented" role="tablist" aria-label="MaskDock Views">
+      <button type="button" id="tab-btn-shield" class="md-seg-btn" role="tab" aria-selected="true" aria-controls="panel-shield">Shield</button>
+      <button type="button" id="tab-btn-vault" class="md-seg-btn" role="tab" aria-selected="false" aria-controls="panel-vault">Vault</button>
+      <button type="button" id="tab-btn-quick" class="md-seg-btn" role="tab" aria-selected="false" aria-controls="panel-quick">Quick Scan</button>
+    </nav>
+
+    <!-- Tab 1: Shield -->
+    <section id="panel-shield" class="md-card md-stack" role="tabpanel" aria-labelledby="tab-btn-shield">
+      <div class="md-stack" style="gap: 6px;">
+        <span id="lbl-action-mode" class="md-subtitle">Action Mode</span>
+        <div class="md-segmented" role="group" aria-label="Action Mode">
+          <button type="button" id="seg-action-review" class="md-seg-btn" aria-pressed="true" data-action-mode="review">Review</button>
+          <button type="button" id="seg-action-auto" class="md-seg-btn" aria-pressed="false" data-action-mode="auto">Auto-Shield</button>
+        </div>
+      </div>
+
+      <div class="md-stack" style="gap: 6px;">
+        <span id="lbl-token-mode" class="md-subtitle">Token Format</span>
+        <div class="md-segmented" role="group" aria-label="Token Format">
+          <button type="button" id="seg-tok-standard" class="md-seg-btn" aria-pressed="true" data-token-mode="standard">[[Bracket]]</button>
+          <button type="button" id="seg-tok-code" class="md-seg-btn" aria-pressed="false" data-token-mode="code">Code-Safe</button>
+          <button type="button" id="seg-tok-synthetic" class="md-seg-btn" aria-pressed="false" data-token-mode="synthetic">Synthetic ★</button>
+        </div>
+      </div>
+
       <div class="md-stats-grid">
         <div class="md-stat-box">
           <div id="stat-blocked" class="md-stat-num">0</div>
-          <div class="md-stat-label">Korunan Sızıntı</div>
+          <div id="lbl-stat-blocked" class="md-stat-label">Leaks Blocked</div>
         </div>
         <div class="md-stat-box">
           <div id="stat-vault" class="md-stat-num">0</div>
-          <div class="md-stat-label">RAM Kasa Öğesi</div>
+          <div id="lbl-stat-vault" class="md-stat-label">RAM Vault Items</div>
         </div>
       </div>
-      <button type="button" id="btn-clear-vault" class="md-btn md-btn-danger">Kasayı Temizle</button>
+      <div id="lbl-layers-summary" class="md-subtitle" style="text-align: center;">55+ Rules · Office Airlock · Canvas EXIF</div>
     </section>
 
-    <section class="md-card md-stack">
-      <label for="txt-quick-test" class="md-subtitle">Hızlı Metin Test Et (Yerel)</label>
-      <textarea id="txt-quick-test" class="md-textarea" placeholder="API anahtarı, IBAN veya kart yapıştırıp test edin..."></textarea>
-      <button type="button" id="btn-quick-test" class="md-btn">Tara &amp; Maskele</button>
+    <!-- Tab 2: Vault -->
+    <section id="panel-vault" class="md-card md-stack" role="tabpanel" aria-labelledby="tab-btn-vault" hidden>
+      <div id="vault-list" class="md-vault-list"></div>
+      <p id="vault-empty" class="md-subtitle" style="text-align: center; padding: 12px 0;">No active tokens in this tab's RAM vault.</p>
+      <div class="md-row">
+        <button type="button" id="btn-export-receipt" class="md-btn md-btn-ghost md-btn-sm" style="flex: 1;">Export Privacy Receipt</button>
+        <button type="button" id="btn-clear-vault" class="md-btn md-btn-danger md-btn-sm">Wipe RAM Vault</button>
+      </div>
+    </section>
+
+    <!-- Tab 3: Quick Scan -->
+    <section id="panel-quick" class="md-card md-stack" role="tabpanel" aria-labelledby="tab-btn-quick" hidden>
+      <textarea id="txt-quick-test" class="md-textarea" placeholder="Paste API keys, IBANs, credit cards, or .env lines to test locally..."></textarea>
+      <div class="md-row">
+        <button type="button" id="btn-quick-test" class="md-btn" style="flex: 1;">Scan &amp; Mask</button>
+        <button type="button" id="btn-copy-masked" class="md-btn md-btn-ghost" hidden>Copy Masked</button>
+      </div>
+      <div id="quick-badges" class="md-chip-list" hidden></div>
       <pre id="out-quick-test" class="md-pre" hidden></pre>
     </section>
 
     <footer class="md-footer-trust">
-      Harici Sunucu İzni: 0 • Tüm İşlem Yalnız Yerel RAM Kasasında
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="3" y="11" width="18" height="11" rx="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      <span id="footer-trust">Zero External Permissions · 100% Local RAM</span>
     </footer>
   </main>
   <script type="module" src="popup.js"></script>

@@ -1,4 +1,5 @@
 // CSS-isolated Shadow DOM action bar, alert toast, and response rehydration badges
+import { t } from "../engine/i18n.js";
 // Strict DOM safety: textContent + createElement + addEventListener only.
 
 const BAR_STYLES = `
@@ -124,13 +125,13 @@ export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllo
 
   const header = document.createElement("div");
   header.className = "md-header";
-  header.textContent = `${count} hassas öğe tespit edildi`;
+  header.textContent = t("airlockBlockedCount", { count });
   bar.appendChild(header);
 
   const detail = document.createElement("div");
   detail.className = "md-detail";
   const uniqueTypes = [...new Set(types)].join(", ");
-  detail.textContent = subtitle || (uniqueTypes ? `Türler: ${uniqueTypes}` : "Veri dışarı çıkmadan önce yerel olarak maskelenebilir.");
+  detail.textContent = subtitle || (uniqueTypes ? t("airlockTypesPrefix", { types: uniqueTypes }) : t("airlockDefaultSubtitle"));
   bar.appendChild(detail);
 
   const actions = document.createElement("div");
@@ -141,7 +142,7 @@ export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllo
     btnMask.type = "button";
     btnMask.className = "md-btn md-btn-primary";
     btnMask.dataset.action = "mask";
-    btnMask.textContent = "Maskele & Devam Et";
+    btnMask.textContent = t("btnMaskContinue");
     btnMask.addEventListener("click", () => {
       dismissPromptBar();
       onMask();
@@ -154,7 +155,7 @@ export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllo
     btnAllow.type = "button";
     btnAllow.className = "md-btn md-btn-warn";
     btnAllow.dataset.action = "allow-once";
-    btnAllow.textContent = "1 Kez İzin Ver";
+    btnAllow.textContent = t("btnAllowOnce");
     btnAllow.addEventListener("click", () => {
       dismissPromptBar();
       onAllowOnce();
@@ -167,7 +168,7 @@ export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllo
     btnIgnore.type = "button";
     btnIgnore.className = "md-btn md-btn-ghost";
     btnIgnore.dataset.action = "ignore-session";
-    btnIgnore.textContent = "Ignore for session";
+    btnIgnore.textContent = t("btnIgnoreSession");
     btnIgnore.addEventListener("click", () => {
       dismissPromptBar();
       onIgnoreSession();
@@ -179,7 +180,7 @@ export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllo
   btnCancel.type = "button";
   btnCancel.className = "md-btn md-btn-ghost";
   btnCancel.dataset.action = "cancel";
-  btnCancel.textContent = "İptal";
+  btnCancel.textContent = t("btnCancel");
   btnCancel.addEventListener("click", () => {
     dismissPromptBar();
     if (typeof onCancel === "function") onCancel();
@@ -209,7 +210,7 @@ export function showAlertToast(message, isWarning = true) {
 
   const header = document.createElement("div");
   header.className = "md-header";
-  header.textContent = isWarning ? "MaskDock Güvenlik Uyarısı" : "MaskDock Hava Kilidi";
+  header.textContent = isWarning ? t("airlockAlertWarn") : t("airlockAlertOk");
   bar.appendChild(header);
 
   const detail = document.createElement("div");
@@ -223,7 +224,7 @@ export function showAlertToast(message, isWarning = true) {
   btnClose.type = "button";
   btnClose.className = "md-btn md-btn-ghost";
   btnClose.dataset.action = "close";
-  btnClose.textContent = "Tamam";
+  btnClose.textContent = t("btnOk");
   btnClose.addEventListener("click", () => dismissPromptBar());
   actions.appendChild(btnClose);
 
@@ -254,7 +255,7 @@ export function attachResponseBadge(containerEl, { onRehydrate, onCopyOriginal }
   btnRehydrate.type = "button";
   btnRehydrate.className = "md-badge-btn";
   btnRehydrate.dataset.action = "rehydrate";
-  btnRehydrate.textContent = "Yerel Geri Aç";
+  btnRehydrate.textContent = t("btnRehydrate");
   btnRehydrate.addEventListener("click", () => {
     if (typeof onRehydrate === "function") onRehydrate(containerEl, btnRehydrate);
   });
@@ -264,7 +265,7 @@ export function attachResponseBadge(containerEl, { onRehydrate, onCopyOriginal }
   btnCopy.type = "button";
   btnCopy.className = "md-badge-btn secondary";
   btnCopy.dataset.action = "copy-original";
-  btnCopy.textContent = "Gerçek Değerle Kopyala";
+  btnCopy.textContent = t("btnCopyOriginal");
   btnCopy.addEventListener("click", () => {
     if (typeof onCopyOriginal === "function") onCopyOriginal(containerEl, btnCopy);
   });
