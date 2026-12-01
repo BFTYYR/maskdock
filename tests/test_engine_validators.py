@@ -70,7 +70,7 @@ def test_shannon_entropy_and_false_positive_filter(engine_page):
 
 def test_detect_aws_openai_anthropic_github_stripe(engine_page):
     sample = "\n".join([
-        "AWS=AKIAIOSFODNN7EXAMPLE",
+        "AWS=AKIA9X7K2M4P8Q1R5T3V",
         "OAI=sk-proj-TestKey1234567890abcdefghij",
         "ANT=sk-ant-api03-TestKey1234567890abcdefghij",
         "GH=ghp_1234567890abcdef1234567890abcdef1234",
@@ -79,7 +79,7 @@ def test_detect_aws_openai_anthropic_github_stripe(engine_page):
     res = _eval_engine(engine_page, "return redactor.redact(arg);", sample)
     assert res["stats"]["totalFindings"] == 5
     for secret in [
-        "AKIAIOSFODNN7EXAMPLE",
+        "AKIA9X7K2M4P8Q1R5T3V",
         "sk-proj-TestKey1234567890abcdefghij",
         "sk-ant-api03-TestKey1234567890abcdefghij",
         "ghp_1234567890abcdef1234567890abcdef1234",
@@ -155,13 +155,13 @@ def test_normal_code_and_prose_zero_false_positives(engine_page):
 def test_code_safe_token_mode(engine_page):
     res = _eval_engine(
         engine_page,
-        "return redactor.redact('const k = \"AKIAIOSFODNN7EXAMPLE\";', { mode: 'code' });",
+        "return redactor.redact('const k = \"AKIA9X7K2M4P8Q1R5T3V\";', { mode: 'code' });",
     )
     assert res["maskedText"] == 'const k = "MD_AWS_KEY_01";'
 
 
 def test_consistent_session_token_reuse(engine_page):
-    text = "First: AKIAIOSFODNN7EXAMPLE and Second: AKIAIOSFODNN7EXAMPLE"
+    text = "First: AKIA9X7K2M4P8Q1R5T3V and Second: AKIA9X7K2M4P8Q1R5T3V"
     res = _eval_engine(engine_page, "return redactor.redact(arg);", text)
     assert res["maskedText"] == "First: [[MD_AWS_KEY_01]] and Second: [[MD_AWS_KEY_01]]"
     assert len(res["vaultEntries"]) == 1
@@ -169,7 +169,7 @@ def test_consistent_session_token_reuse(engine_page):
 
 def test_redact_rehydrate_round_trip(engine_page):
     original = (
-        "Send to TR330006100519786457841326 with key AKIAIOSFODNN7EXAMPLE "
+        "Send to TR330006100519786457841326 with key AKIA9X7K2M4P8Q1R5T3V "
         "and email dev@acme.io."
     )
     restored = _eval_engine(
@@ -205,7 +205,7 @@ def test_rehydrate_code_mode_no_prefix_collision(engine_page):
 def test_100kb_performance_sla_under_80ms(engine_page):
     block = (
         "2026-12-01 INFO User alice@acme.com connected from 10.0.1.42 "
-        "with key AKIAIOSFODNN7EXAMPLE and normal log message payload.\n"
+        "with key AKIA9X7K2M4P8Q1R5T3V and normal log message payload.\n"
     )
     payload = block * 850  # ~104 KB
     assert len(payload) >= 100 * 1024

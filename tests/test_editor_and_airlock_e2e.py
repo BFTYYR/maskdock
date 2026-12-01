@@ -133,7 +133,7 @@ def _dispatch_paste(page, selector: str, text: str):
 
 def test_paste_aws_and_iban_opens_shadow_bar_and_blocks_raw_paste(ext_page):
     page, _ = ext_page
-    _dispatch_paste(page, "#prompt-textarea", "Key AKIAIOSFODNN7EXAMPLE IBAN TR330006100519786457841326")
+    _dispatch_paste(page, "#prompt-textarea", "Key AKIA9X7K2M4P8Q1R5T3V IBAN TR330006100519786457841326")
     bar = page.locator("#maskdock-shadow-host")
     bar.wait_for(state="attached", timeout=4000)
 
@@ -144,11 +144,11 @@ def test_paste_aws_and_iban_opens_shadow_bar_and_blocks_raw_paste(ext_page):
 
 def test_mask_and_continue_sends_only_tokens_over_fetch(ext_page):
     page, captured = ext_page
-    _dispatch_paste(page, "#prompt-textarea", "Key AKIAIOSFODNN7EXAMPLE IBAN TR330006100519786457841326")
+    _dispatch_paste(page, "#prompt-textarea", "Key AKIA9X7K2M4P8Q1R5T3V IBAN TR330006100519786457841326")
     page.locator("#maskdock-shadow-host [data-action='mask']").click()
 
     val = page.locator("#prompt-textarea").input_value()
-    assert "AKIAIOSFODNN7EXAMPLE" not in val
+    assert "AKIA9X7K2M4P8Q1R5T3V" not in val
     assert "TR330006100519786457841326" not in val
     assert "[[MD_AWS_KEY_01]]" in val
     assert "[[MD_IBAN_01]]" in val
@@ -157,7 +157,7 @@ def test_mask_and_continue_sends_only_tokens_over_fetch(ext_page):
     page.wait_for_function("() => document.getElementById('ai-reply').textContent.includes('AI_ACK:')")
 
     assert len(captured) == 1
-    assert "AKIAIOSFODNN7EXAMPLE" not in captured[0]
+    assert "AKIA9X7K2M4P8Q1R5T3V" not in captured[0]
     assert "TR330006100519786457841326" not in captured[0]
     assert "[[MD_AWS_KEY_01]]" in captured[0]
     assert "[[MD_IBAN_01]]" in captured[0]
@@ -204,7 +204,7 @@ def test_main_world_network_airlock_blocks_when_dom_selector_broken(ext_page):
                 await fetch('https://chatgpt.com/api/chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ prompt: 'Leak AKIAIOSFODNN7EXAMPLE' }),
+                    body: JSON.stringify({ prompt: 'Leak AKIA9X7K2M4P8Q1R5T3V' }),
                 });
                 return null;
             } catch (e) {
@@ -219,7 +219,7 @@ def test_main_world_network_airlock_blocks_when_dom_selector_broken(ext_page):
 
 def test_main_world_airlock_allow_once_permits_single_send(ext_page):
     page, captured = ext_page
-    payload = json.dumps({"prompt": "Bypass AKIAIOSFODNN7EXAMPLE"})
+    payload = json.dumps({"prompt": "Bypass AKIA9X7K2M4P8Q1R5T3V"})
     page.evaluate(
         """async (body) => {
             try {
@@ -240,7 +240,7 @@ def test_main_world_airlock_allow_once_permits_single_send(ext_page):
     )
     assert status == 200
     assert len(captured) == 1
-    assert "AKIAIOSFODNN7EXAMPLE" in captured[0]
+    assert "AKIA9X7K2M4P8Q1R5T3V" in captured[0]
 
 
 def test_file_airlock_env_and_docx_upload_sanitized(ext_page, tmp_path):
@@ -287,7 +287,7 @@ def test_file_airlock_env_and_docx_upload_sanitized(ext_page, tmp_path):
 
 def test_zero_trust_vault_not_exposed_on_window(ext_page):
     page, _ = ext_page
-    secret = "AKIAIOSFODNN7EXAMPLE"
+    secret = "AKIA9X7K2M4P8Q1R5T3V"
     _dispatch_paste(page, "#prompt-textarea", f"Secret {secret}")
     page.locator("#maskdock-shadow-host [data-action='mask']").click()
 
@@ -340,7 +340,7 @@ def test_main_world_blocks_fetch_request_object_and_xhr(ext_page):
                 const req = new Request('https://chatgpt.com/api/chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ prompt: 'AKIAIOSFODNN7EXAMPLE' }),
+                    body: JSON.stringify({ prompt: 'AKIA9X7K2M4P8Q1R5T3V' }),
                 });
                 await fetch(req);
                 return null;

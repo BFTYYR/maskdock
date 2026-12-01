@@ -1,0 +1,57 @@
+{
+  "extName": {
+    "message": "MaskDock — Yerel AI Gizlilik Hava Kilidi",
+    "description": "Eklenti görünen adı"
+  },
+  "extDesc": {
+    "message": "Sıfır-bulut çift yönlü AI veri sızıntısı kalkanı ve yerel dosya hava kilidi.",
+    "description": "Eklenti kısa açıklaması"
+  },
+  "airlockTitle": {
+    "message": "MaskDock Hava Kilidi",
+    "description": "Shadow DOM şerit başlığı"
+  },
+  "airlockBlockedCount": {
+    "message": "Yerel olarak $COUNT$ hassas öğe saptandı",
+    "description": "Bulgu sayısı etiketi",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "btnMaskContinue": {
+    "message": "Maskele & Devam Et",
+    "description": "Ana maskeleme düğmesi"
+  },
+  "btnAllowOnce": {
+    "message": "Bir Kez İzin Ver",
+    "description": "Bir kez izin düğmesi"
+  },
+  "btnIgnoreSession": {
+    "message": "Bu Oturum Yoksay",
+    "description": "Oturumluk yoksay düğmesi"
+  },
+  "btnCancel": {
+    "message": "İptal",
+    "description": "İptal düğmesi"
+  },
+  "btnRehydrate": {
+    "message": "Yerel Geri Aç",
+    "description": "Yanıtı geri aç düğmesi"
+  },
+  "btnCopyOriginal": {
+    "message": "Gerçek Değerle Kopyala",
+    "description": "Orijinal değeri kopyala düğmesi"
+  },
+  "btnCopied": {
+    "message": "Kopyalandı",
+    "description": "Kopyalandı onayı"
+  },
+  "btnRehydrated": {
+    "message": "Geri Açıldı",
+    "description": "Geri açıldı onayı"
+  },
+  "proRequiredMsg": {
+    "message": "Bu özellik MaskDock Pro gerektirir.",
+    "description": "Yükseltme uyarısı"
+  }
+}

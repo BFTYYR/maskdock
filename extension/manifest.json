@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "MaskDock — Local AI Privacy Airlock",
+  "default_locale": "en",
+  "name": "__MSG_extName__",
   "version": "0.2.0",
-  "description": "Zero-cloud bidirectional AI data-leakage shield & native file airlock.",
+  "description": "__MSG_extDesc__",
   "permissions": [
     "storage",
     "activeTab"

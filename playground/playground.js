@@ -3,7 +3,7 @@ import { processBrowserFile } from "../extension/engine/file_airlock.js";
 
 const SAMPLE_LEAK = [
   "Müşteri: Acme Holding A.Ş.",
-  "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE",
+  "AWS_ACCESS_KEY_ID=AKIA9X7K2M4P8Q1R5T3V",
   "OPENAI_API_KEY=sk-proj-TestKey1234567890abcdefghij",
   "IBAN: TR330006100519786457841326",
   "Kart: 4111 1111 1111 1111",

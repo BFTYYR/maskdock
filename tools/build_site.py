@@ -360,7 +360,7 @@ import { processBrowserFile } from "./engine/file_airlock.js";
 
 const SAMPLE_LEAK = [
   "Customer: Acme Holding Inc.",
-  "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE",
+  "AWS_ACCESS_KEY_ID=AKIA9X7K2M4P8Q1R5T3V",
   "OPENAI_API_KEY=sk-proj-TestKey1234567890abcdefghij",
   "IBAN: TR330006100519786457841326",
   "Card: 4111 1111 1111 1111",

@@ -166,12 +166,12 @@ def test_dist_site_live_playground_and_docx_airlock(dist_site_server, playwright
 
     page.click("#btn-sample")
     masked = page.locator("#out-masked").text_content()
-    assert "AKIAIOSFODNN7EXAMPLE" not in masked
+    assert "AKIA9X7K2M4P8Q1R5T3V" not in masked
     assert "[[MD_AWS_KEY_01]]" in masked
 
     page.click("#btn-rehydrate")
     restored = page.locator("#out-rehydrated").text_content()
-    assert "AKIAIOSFODNN7EXAMPLE" in restored
+    assert "AKIA9X7K2M4P8Q1R5T3V" in restored
     assert "TR330006100519786457841326" in restored
 
     docx_path = tmp_path / "site_test.docx"

@@ -1,0 +1,57 @@
+{
+  "extName": {
+    "message": "MaskDock — Local AI Privacy Airlock",
+    "description": "Extension display name"
+  },
+  "extDesc": {
+    "message": "Zero-cloud bidirectional AI data-leakage shield & native file airlock.",
+    "description": "Extension short description"
+  },
+  "airlockTitle": {
+    "message": "MaskDock Airlock",
+    "description": "Shadow DOM bar title"
+  },
+  "airlockBlockedCount": {
+    "message": "$COUNT$ sensitive item(s) detected locally",
+    "description": "Findings count label",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "btnMaskContinue": {
+    "message": "Mask & Continue",
+    "description": "Primary mask button"
+  },
+  "btnAllowOnce": {
+    "message": "Allow Once",
+    "description": "Allow once button"
+  },
+  "btnIgnoreSession": {
+    "message": "Ignore for Session",
+    "description": "Ignore value for session button"
+  },
+  "btnCancel": {
+    "message": "Cancel",
+    "description": "Cancel button"
+  },
+  "btnRehydrate": {
+    "message": "Rehydrate Locally",
+    "description": "Rehydrate response button"
+  },
+  "btnCopyOriginal": {
+    "message": "Copy Original",
+    "description": "Copy original values button"
+  },
+  "btnCopied": {
+    "message": "Copied",
+    "description": "Copied confirmation"
+  },
+  "btnRehydrated": {
+    "message": "Rehydrated",
+    "description": "Rehydrated confirmation"
+  },
+  "proRequiredMsg": {
+    "message": "This feature requires MaskDock Pro.",
+    "description": "Upgrade prompt"
+  }
+}

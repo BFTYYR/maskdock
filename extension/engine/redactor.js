@@ -1,14 +1,110 @@
-// Overlap-free, format-preserving redactor and bidirectional rehydrator
+// Overlap-free, format-preserving redactor (bracket, code, synthetic) and bidirectional rehydrator
 
 import { SECRET_PATTERNS, buildCustomTermPatterns } from "./patterns.js";
 
 export const MAX_CHUNK_CHARS = 250 * 1024; // 250 KB per chunk cap
 
-/**
- * Finds all non-overlapping matches in `text`.
- */
+export function hashValueSync(str) {
+  let h1 = 2166136261;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 16777619);
+    h2 ^= c + i;
+    h2 = Math.imul(h2, 2246822507);
+  }
+  return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+}
+
+function buildSyntheticIban(indexNum) {
+  const bban = "0006100519786457" + String(indexNum).padStart(6, "0"); // 22 digits
+  const rearranged = bban + "TR00";
+  let rem = 0;
+  for (let i = 0; i < rearranged.length; i++) {
+    const code = rearranged.charCodeAt(i);
+    if (code >= 48 && code <= 57) {
+      rem = (rem * 10 + (code - 48)) % 97;
+    } else {
+      const val = code - 55;
+      rem = (rem * 10 + Math.floor(val / 10)) % 97;
+      rem = (rem * 10 + (val % 10)) % 97;
+    }
+  }
+  const checkDigits = String(98 - rem).padStart(2, "0");
+  return `TR${checkDigits}${bban}`;
+}
+
+function buildSyntheticCard(indexNum) {
+  const prefix = "411111" + String(indexNum).padStart(9, "0"); // 15 digits
+  let sum = 0;
+  let alt = true; // rightmost digit of 15-digit prefix is doubled for 16-digit Luhn
+  for (let i = prefix.length - 1; i >= 0; i--) {
+    let n = prefix.charCodeAt(i) - 48;
+    if (alt) {
+      n *= 2;
+      if (n > 9) n -= 9;
+    }
+    sum += n;
+    alt = !alt;
+  }
+  const checkDigit = (10 - (sum % 10)) % 10;
+  return `${prefix}${checkDigit}`;
+}
+
+function buildSyntheticTckn(indexNum) {
+  const base = String(100000000 + indexNum); // 9 digits
+  const d = base.split("").map((c) => c.charCodeAt(0) - 48);
+  const oddSum = d[0] + d[2] + d[4] + d[6] + d[8];
+  const evenSum = d[1] + d[3] + d[5] + d[7];
+  const d10 = (((oddSum * 7 - evenSum) % 10) + 10) % 10;
+  d.push(d10);
+  const d11 = d.reduce((a, b) => a + b, 0) % 10;
+  return `${base}${d10}${d11}`;
+}
+
+function buildSyntheticAba(indexNum) {
+  const base8 = "011000" + String(indexNum % 100).padStart(2, "0");
+  const d = base8.split("").map((c) => c.charCodeAt(0) - 48);
+  const partial = 3 * (d[0] + d[3] + d[6]) + 7 * (d[1] + d[4] + d[7]) + d[2] + d[5];
+  const d8 = (10 - (partial % 10)) % 10;
+  return `${base8}${d8}`;
+}
+
+function formatToken(tokenType, indexNum, mode) {
+  const padded = String(indexNum).padStart(2, "0");
+  if (mode === "synthetic") {
+    switch (tokenType) {
+      case "IBAN":
+        return buildSyntheticIban(indexNum);
+      case "CARD":
+        return buildSyntheticCard(indexNum);
+      case "EMAIL":
+        return `redacted.${padded}@maskdock.invalid`;
+      case "PRIVATE_IP":
+        return `10.255.${Math.floor(indexNum / 254)}.${(indexNum % 254) + 1}`;
+      case "PHONE":
+        return `+1555010${String(indexNum).padStart(4, "0")}`;
+      case "TCKN":
+        return buildSyntheticTckn(indexNum);
+      case "SSN":
+        return `078-05-${String(1000 + (indexNum % 8999)).padStart(4, "0")}`;
+      case "ABA_ROUTING":
+        return buildSyntheticAba(indexNum);
+      default:
+        return `sk_test_maskdock_${String(indexNum).padStart(6, "0")}`;
+    }
+  }
+  const core = `MD_${tokenType}_${padded}`;
+  return mode === "code" ? core : `[[${core}]]`;
+}
+
 export function scanMatches(text, options = {}) {
   if (typeof text !== "string" || text.length === 0) return [];
+
+  const ignoredSet = options.ignoredHashes instanceof Set
+    ? options.ignoredHashes
+    : new Set(Array.isArray(options.ignoredHashes) ? options.ignoredHashes : []);
 
   const customPatterns = buildCustomTermPatterns(options.customTerms);
   const allPatterns = customPatterns.length > 0
@@ -40,6 +136,10 @@ export function scanMatches(text, options = {}) {
         start = m.index + relIdx;
       }
 
+      if (ignoredSet.size > 0 && ignoredSet.has(hashValueSync(matchText))) {
+        continue;
+      }
+
       const end = start + matchText.length;
       if (pat.validate && !pat.validate(matchText, text)) {
         continue;
@@ -47,6 +147,7 @@ export function scanMatches(text, options = {}) {
 
       candidates.push({
         id: pat.id,
+        category: pat.category || "api",
         tokenType: pat.tokenType,
         priority: pat.priority,
         confidence: pat.confidence,
@@ -57,7 +158,6 @@ export function scanMatches(text, options = {}) {
     }
   }
 
-  // Sort: highest priority first, then longest match, then earliest start
   candidates.sort((a, b) => {
     if (b.priority !== a.priority) return b.priority - a.priority;
     const lenDiff = (b.end - b.start) - (a.end - a.start);
@@ -85,19 +185,16 @@ export function scanMatches(text, options = {}) {
   return accepted;
 }
 
-function formatToken(tokenType, indexNum, mode) {
-  const padded = String(indexNum).padStart(2, "0");
-  const core = `MD_${tokenType}_${padded}`;
-  return mode === "code" ? core : `[[${core}]]`;
-}
-
-function redactSingleChunk(text, options, state) {
+function redactSingleChunk(text, options, state, baseOffset = 0) {
   const matches = scanMatches(text, options);
   if (matches.length === 0) {
     return { maskedText: text, findings: [] };
   }
 
-  const mode = options.mode === "code" ? "code" : "standard";
+  const mode = options.mode === "code"
+    ? "code"
+    : (options.mode === "synthetic" ? "synthetic" : "standard");
+
   let out = "";
   let cursor = 0;
   const findings = [];
@@ -108,8 +205,9 @@ function redactSingleChunk(text, options, state) {
 
     let token = state.valueToToken[m.value];
     if (!token) {
-      const nextCount = (state.counters[m.tokenType] || 0) + 1;
-      state.counters[m.tokenType] = nextCount;
+      const counterKey = mode === "synthetic" ? `SYN_${m.tokenType}` : m.tokenType;
+      const nextCount = (state.counters[counterKey] || 0) + 1;
+      state.counters[counterKey] = nextCount;
       token = formatToken(m.tokenType, nextCount, mode);
       state.valueToToken[m.value] = token;
       state.tokenToValue[token] = m.value;
@@ -119,9 +217,13 @@ function redactSingleChunk(text, options, state) {
     cursor = m.end;
     findings.push({
       id: m.id,
+      ruleId: m.id,
+      category: m.category || "api",
       tokenType: m.tokenType,
       token,
       confidence: m.confidence,
+      start: baseOffset + m.start,
+      end: baseOffset + m.end,
       length: m.value.length,
     });
   }
@@ -130,10 +232,6 @@ function redactSingleChunk(text, options, state) {
   return { maskedText: out, findings };
 }
 
-/**
- * Redacts sensitive data in `text`, splitting safely if > 250 KB.
- * Returns { maskedText, findings, vaultEntries, stats }.
- */
 export function redact(text, options = {}) {
   const t0 = performance.now();
   if (typeof text !== "string" || text.length === 0) {
@@ -156,7 +254,7 @@ export function redact(text, options = {}) {
   const allFindings = [];
 
   if (text.length <= MAX_CHUNK_CHARS) {
-    const res = redactSingleChunk(text, options, state);
+    const res = redactSingleChunk(text, options, state, 0);
     maskedText = res.maskedText;
     allFindings.push(...res.findings);
   } else {
@@ -171,7 +269,7 @@ export function redact(text, options = {}) {
         }
       }
       const chunk = text.slice(offset, end);
-      const res = redactSingleChunk(chunk, options, state);
+      const res = redactSingleChunk(chunk, options, state, offset);
       maskedText += res.maskedText;
       allFindings.push(...res.findings);
       offset = end;
@@ -191,9 +289,6 @@ export function redact(text, options = {}) {
   };
 }
 
-/**
- * Single-pass bidirectional rehydration: restores tokens in `text` back to original values.
- */
 export function rehydrate(text, vaultMap) {
   if (typeof text !== "string" || !vaultMap || typeof vaultMap !== "object") {
     return text;
@@ -201,7 +296,6 @@ export function rehydrate(text, vaultMap) {
   const tokens = Object.keys(vaultMap);
   if (tokens.length === 0) return text;
 
-  // Sort longest first to avoid prefix collisions in code mode (e.g. MD_KEY_1 vs MD_KEY_10)
   tokens.sort((a, b) => b.length - a.length);
   const escaped = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const re = new RegExp(escaped.join("|"), "g");

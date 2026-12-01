@@ -11,7 +11,11 @@ def test_manifest_mv3_schema_and_minimal_permissions():
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     assert data["manifest_version"] == 3
-    assert data["name"] == "MaskDock — Local AI Privacy Airlock"
+    name = data["name"]
+    if name == "__MSG_extName__":
+        en_messages = json.loads((EXT_DIR / "_locales" / "en" / "messages.json").read_text(encoding="utf-8"))
+        name = en_messages["extName"]["message"]
+    assert name == "MaskDock — Local AI Privacy Airlock"
     assert set(data["permissions"]) == {"storage", "activeTab"}
 
     forbidden_perms = {"<all_urls>", "tabs", "cookies", "history", "webRequest", "declarativeNetRequest"}

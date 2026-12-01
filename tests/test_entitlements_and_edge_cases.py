@@ -200,7 +200,7 @@ def test_network_airlock_blocks_blob_and_uint8array_fetch_bodies(engine_page):
             try {
                 await fetch('https://chatgpt.com/api/chat', {
                     method: 'POST',
-                    body: new Blob([JSON.stringify({ key: 'AKIAIOSFODNN7EXAMPLE' })], { type: 'application/json' }),
+                    body: new Blob([JSON.stringify({ key: 'AKIA9X7K2M4P8Q1R5T3V' })], { type: 'application/json' }),
                 });
                 results.blobBlocked = false;
             } catch (err) {
@@ -253,7 +253,7 @@ def test_multi_paste_preserves_existing_clean_text_in_textarea_and_prosemirror(p
                 ta.focus();
                 ta.setSelectionRange(8, 8);
                 const dt = new DataTransfer();
-                dt.setData('text/plain', 'AKIAIOSFODNN7EXAMPLE');
+                dt.setData('text/plain', 'AKIA9X7K2M4P8Q1R5T3V');
                 ta.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }));
             }"""
         )
@@ -303,7 +303,7 @@ def test_e2e_free_mode_blocks_docx_upload_with_pro_toast(playwright_instance, tm
     docx_path = tmp_path / "blocked.docx"
     with zipfile.ZipFile(docx_path, "w") as zf:
         zf.writestr("[Content_Types].xml", '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>')
-        zf.writestr("word/document.xml", "<w:document><w:body><w:p><w:r><w:t>AKIAIOSFODNN7EXAMPLE</w:t></w:r></w:p></w:body></w:document>")
+        zf.writestr("word/document.xml", "<w:document><w:body><w:p><w:r><w:t>AKIA9X7K2M4P8Q1R5T3V</w:t></w:r></w:p></w:body></w:document>")
 
     context = playwright_instance.chromium.launch_persistent_context(
         user_data_dir,
