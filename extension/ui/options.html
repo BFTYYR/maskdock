@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MaskDock — Ayarlar &amp; Profiller</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="md-page">
+  <main class="md-stack">
+    <header class="md-row">
+      <div>
+        <h1 class="md-title">MaskDock Ayarları</h1>
+        <p class="md-subtitle">Kategoriler, Özel Sözlük, Ekip Profilleri ve Çevrimdışı Lisans</p>
+      </div>
+      <button type="button" id="btn-theme" class="md-btn md-btn-ghost">Tema Değiştir</button>
+    </header>
+
+    <section class="md-card md-stack">
+      <h2 class="md-title">Çalışma Profili</h2>
+      <div class="md-row">
+        <select id="sel-profile" class="md-select" style="max-width: 280px;">
+          <option value="default">Default (Dengeli)</option>
+          <option value="developer">Developer (Kod &amp; API Odaklı)</option>
+          <option value="accounting">Accounting / Legal (Finans &amp; PII)</option>
+        </select>
+        <div class="md-row">
+          <button type="button" id="btn-export-policy" class="md-btn md-btn-ghost">Politikayı Dışa Aktar</button>
+          <button type="button" id="btn-import-policy" class="md-btn md-btn-ghost">Politikayı İçe Aktar</button>
+          <input type="file" id="file-import-policy" accept=".json" hidden>
+        </div>
+      </div>
+      <p id="msg-policy" class="md-subtitle" hidden></p>
+    </section>
+
+    <section class="md-card md-stack">
+      <h2 class="md-title">Algılama Kategorileri</h2>
+      <label class="md-toggle-label"><span>API Anahtarları &amp; Sırlar (AWS, OpenAI, GitHub, PEM)</span><input type="checkbox" id="cat-api" checked></label>
+      <label class="md-toggle-label"><span>Finans (Kredi Kartı Luhn, IBAN Mod-97)</span><input type="checkbox" id="cat-finance" checked></label>
+      <label class="md-toggle-label"><span>Kimlik &amp; PII (TCKN, SSN, E-posta, Telefon)</span><input type="checkbox" id="cat-pii" checked></label>
+      <label class="md-toggle-label"><span>Altyapı &amp; Ağ (Özel IPv4, DB URI)</span><input type="checkbox" id="cat-infra" checked></label>
+      <label class="md-toggle-label"><span>Özel Şirket / Müşteri Sözlüğü</span><input type="checkbox" id="cat-custom" checked></label>
+    </section>
+
+    <section class="md-card md-stack">
+      <h2 class="md-title">Özel Şirket / Müşteri Sözlüğü</h2>
+      <div class="md-row">
+        <input type="text" id="inp-custom-term" class="md-input" style="flex: 1; min-width: 180px;" placeholder="Örn: Acme Holding A.Ş. veya Project Falcon">
+        <button type="button" id="btn-add-term" class="md-btn">Ekle</button>
+      </div>
+      <div id="list-custom-terms" class="md-chip-list"></div>
+    </section>
+
+    <section class="md-card md-stack">
+      <div class="md-row">
+        <h2 class="md-title">Pro Lisans (Çevrimdışı ECDSA P-256)</h2>
+        <span id="badge-license" class="md-pill warn">Ücretsiz Sürüm</span>
+      </div>
+      <p class="md-subtitle">Polar.sh lisans anahtarınız (payload.signature) %100 çevrimdışı WebCrypto ile doğrulanır.</p>
+      <textarea id="txt-license" class="md-textarea" placeholder="Lisans tokenını yapıştırın (base64urlPayload.base64urlSig)..."></textarea>
+      <div class="md-row">
+        <button type="button" id="btn-verify-license" class="md-btn">Lisansı Doğrula</button>
+        <span id="msg-license" class="md-subtitle"></span>
+      </div>
+    </section>
+
+    <footer class="md-footer-trust">
+      Harici Sunucu İzni: 0 • Tüm Ayarlar Yalnız Yerel Tarayıcı Depolamasında
+    </footer>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

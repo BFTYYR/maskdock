@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MaskDock — AI Privacy Airlock</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="md-popup">
+  <main class="md-stack">
+    <header class="md-row">
+      <div>
+        <h1 class="md-title">MaskDock</h1>
+        <p class="md-subtitle">Sıfır-Bulut AI Gizlilik Kalkanı</p>
+      </div>
+      <div class="md-row">
+        <button type="button" id="btn-theme" class="md-btn md-btn-ghost" aria-label="Tema Değiştir">Tema</button>
+        <button type="button" id="btn-options" class="md-btn md-btn-ghost">Ayarlar</button>
+      </div>
+    </header>
+
+    <section class="md-card md-stack">
+      <label class="md-toggle-label">
+        <span>Ana Kalkan</span>
+        <input type="checkbox" id="chk-shield" checked>
+      </label>
+      <div class="md-row">
+        <label for="sel-action-mode" class="md-subtitle">Çalışma Modu</label>
+        <select id="sel-action-mode" class="md-select" style="width: 170px;">
+          <option value="review">İncele (Önerilen)</option>
+          <option value="auto">Otomatik Maskele</option>
+        </select>
+      </div>
+      <div class="md-row">
+        <label for="sel-token-mode" class="md-subtitle">Token Modu</label>
+        <select id="sel-token-mode" class="md-select" style="width: 170px;">
+          <option value="standard">Standart [[MD_...]]</option>
+          <option value="code">Kod-Güvenli MD_...</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="md-card md-stack">
+      <div class="md-stats-grid">
+        <div class="md-stat-box">
+          <div id="stat-blocked" class="md-stat-num">0</div>
+          <div class="md-stat-label">Korunan Sızıntı</div>
+        </div>
+        <div class="md-stat-box">
+          <div id="stat-vault" class="md-stat-num">0</div>
+          <div class="md-stat-label">RAM Kasa Öğesi</div>
+        </div>
+      </div>
+      <button type="button" id="btn-clear-vault" class="md-btn md-btn-danger">Kasayı Temizle</button>
+    </section>
+
+    <section class="md-card md-stack">
+      <label for="txt-quick-test" class="md-subtitle">Hızlı Metin Test Et (Yerel)</label>
+      <textarea id="txt-quick-test" class="md-textarea" placeholder="API anahtarı, IBAN veya kart yapıştırıp test edin..."></textarea>
+      <button type="button" id="btn-quick-test" class="md-btn">Tara &amp; Maskele</button>
+      <pre id="out-quick-test" class="md-pre" hidden></pre>
+    </section>
+
+    <footer class="md-footer-trust">
+      Harici Sunucu İzni: 0 • Tüm İşlem Yalnız Yerel RAM Kasasında
+    </footer>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

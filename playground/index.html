@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MaskDock — Sıfır-Sunucu Web Playground</title>
+  <link rel="stylesheet" href="../extension/ui/styles.css">
+</head>
+<body class="md-page">
+  <main class="md-stack">
+    <header class="md-row">
+      <div>
+        <h1 class="md-title">MaskDock Web Playground</h1>
+        <p class="md-subtitle">Kurulumsuz, 0 CDN, 0 Sunucu — Tüm Tarama Tarayıcınızda</p>
+      </div>
+      <div class="md-row">
+        <button type="button" id="btn-theme" class="md-btn md-btn-ghost">Tema</button>
+        <button type="button" id="btn-sample" class="md-btn md-btn-safe">Gerçekçi Sızıntı Yükle</button>
+      </div>
+    </header>
+
+    <section class="md-card md-stack">
+      <div class="md-row">
+        <label for="txt-input" class="md-title">1. Ham Girdi</label>
+        <select id="sel-mode" class="md-select" style="max-width: 200px;">
+          <option value="standard">Standart [[MD_...]]</option>
+          <option value="code">Kod-Güvenli MD_...</option>
+        </select>
+      </div>
+      <textarea id="txt-input" class="md-textarea" rows="5" placeholder="Buraya API anahtarı, IBAN, kredi kartı, TCKN veya .env yapıştırın..."></textarea>
+      <div class="md-row">
+        <button type="button" id="btn-mask" class="md-btn">Yerel Maskele</button>
+        <span id="stat-summary" class="md-pill">Hazır</span>
+      </div>
+    </section>
+
+    <section class="md-card md-stack">
+      <div class="md-row">
+        <h2 class="md-title">2. Maskelenmiş Çıktı (AI'ya Giden)</h2>
+        <button type="button" id="btn-rehydrate" class="md-btn md-btn-ghost">AI Yanıtı Simüle Et &amp; Geri Aç</button>
+      </div>
+      <pre id="out-masked" class="md-pre">Henüz çıktı yok.</pre>
+      <pre id="out-rehydrated" class="md-pre" hidden></pre>
+    </section>
+
+    <section class="md-card md-stack">
+      <h2 class="md-title">3. Dosya Hava Kilidi (.env, .csv, .docx, .xlsx, .pdf)</h2>
+      <div id="dropzone" class="md-dropzone">
+        <p class="md-subtitle">Dosyayı buraya sürükleyin veya seçin (Maks 5 MB)</p>
+        <input type="file" id="inp-file" accept=".env,.txt,.csv,.json,.yaml,.yml,.sql,.md,.xml,.docx,.xlsx,.pdf">
+      </div>
+      <pre id="out-file" class="md-pre" hidden></pre>
+      <a id="lnk-download" class="md-btn md-btn-safe" hidden>Temiz Dosyayı İndir</a>
+    </section>
+
+    <footer class="md-footer-trust">
+      Harici Sunucu İzni: 0 • Tüm İşlem Tarayıcınızın Yerel Belleğinde Gerçekleşir
+    </footer>
+  </main>
+  <script type="module" src="playground.js"></script>
+</body>
+</html>
