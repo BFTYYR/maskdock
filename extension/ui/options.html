@@ -43,23 +43,49 @@
     </section>
 
     <section class="md-card md-stack">
-      <h2 class="md-title">Özel Şirket / Müşteri Sözlüğü</h2>
+      <div class="md-row">
+        <h2 class="md-title">Özel Şirket / Müşteri Sözlüğü</h2>
+        <span id="badge-dict-limit" class="md-pill">0 / 5 (Ücretsiz)</span>
+      </div>
       <div class="md-row">
         <input type="text" id="inp-custom-term" class="md-input" style="flex: 1; min-width: 180px;" placeholder="Örn: Acme Holding A.Ş. veya Project Falcon">
         <button type="button" id="btn-add-term" class="md-btn">Ekle</button>
       </div>
+      <p id="msg-custom-term" class="md-subtitle" hidden></p>
       <div id="list-custom-terms" class="md-chip-list"></div>
     </section>
 
     <section class="md-card md-stack">
       <div class="md-row">
-        <h2 class="md-title">Pro Lisans (Çevrimdışı ECDSA P-256)</h2>
+        <h2 class="md-title">Evrensel Site Modu (Pro)</h2>
+        <span class="md-pill warn">İsteğe Bağlı İzin</span>
+      </div>
+      <p class="md-subtitle">6 varsayılan AI sitesi dışında özel şirket içi AI alan adları ekleyin (yalnız tıkladığınızda tek seferlik tarayıcı izni istenir).</p>
+      <div class="md-row">
+        <input type="text" id="inp-custom-domain" class="md-input" style="flex: 1; min-width: 180px;" placeholder="Örn: chat.internal.corp">
+        <button type="button" id="btn-add-domain" class="md-btn md-btn-ghost">Alan Adı Ekle</button>
+      </div>
+      <p id="msg-domain" class="md-subtitle" hidden></p>
+      <div id="list-custom-domains" class="md-chip-list"></div>
+    </section>
+
+    <section class="md-card md-stack">
+      <div class="md-row">
+        <h2 class="md-title">Pro Lisans &amp; Aktivasyon</h2>
         <span id="badge-license" class="md-pill warn">Ücretsiz Sürüm</span>
       </div>
-      <p class="md-subtitle">Polar.sh lisans anahtarınız (payload.signature) %100 çevrimdışı WebCrypto ile doğrulanır.</p>
-      <textarea id="txt-license" class="md-textarea" placeholder="Lisans tokenını yapıştırın (base64urlPayload.base64urlSig)..."></textarea>
+      <p class="md-subtitle">İki yollu çevrimdışı-öncelikli aktivasyon: (1) Çevrimdışı ECDSA P-256 token (0 ağ), veya (2) Polar.sh lisans anahtarı (yalnız tıkladığınızda tek seferlik api.polar.sh izni ister).</p>
       <div class="md-row">
-        <button type="button" id="btn-verify-license" class="md-btn">Lisansı Doğrula</button>
+        <input type="text" id="inp-polar-key" class="md-input" style="flex: 2; min-width: 180px;" placeholder="Polar.sh Lisans Anahtarı...">
+        <input type="text" id="inp-polar-org" class="md-input" style="flex: 1; min-width: 140px;" placeholder="Organization ID (isteğe bağlı)">
+        <button type="button" id="btn-activate-polar" class="md-btn">Polar Anahtarıyla Etkinleştir</button>
+      </div>
+      <textarea id="txt-license" class="md-textarea" placeholder="Çevrimdışı ECDSA P-256 token yapıştırın (base64urlPayload.base64urlSig)..."></textarea>
+      <div class="md-row">
+        <div class="md-row">
+          <button type="button" id="btn-verify-license" class="md-btn md-btn-ghost">Çevrimdışı Token Doğrula</button>
+          <a id="lnk-upgrade-pro" class="md-btn md-btn-safe" target="_blank" rel="noopener noreferrer">Pro'ya Yükselt ($14 Lansman)</a>
+        </div>
         <span id="msg-license" class="md-subtitle"></span>
       </div>
     </section>

@@ -14,7 +14,7 @@
   const [
     { scanMatches },
     { getSiteAdapter, findResponseContainers },
-    { resolveEditorTarget, readEditorText, writeEditorText, injectCleanFiles },
+    { resolveEditorTarget, readEditorText, writeEditorText, injectCleanFiles, captureSelectionSnapshot, spliceSnapshotText },
     { showPromptBar, showAlertToast, attachResponseBadge },
   ] = await Promise.all([
     import(getUrl("engine/redactor.js")),
@@ -71,12 +71,12 @@
     ev.preventDefault();
     ev.stopImmediatePropagation();
 
+    const snapshot = captureSelectionSnapshot(editor);
     const res = await sendToBackground({ type: "MASK_TEXT", text: pasted });
     if (!res?.ok) return;
 
-    const current = readEditorText(editor);
-    const combinedMasked = current ? `${current}\n${res.maskedText}` : res.maskedText;
-    const combinedRaw = current ? `${current}\n${pasted}` : pasted;
+    const combinedMasked = spliceSnapshotText(snapshot, res.maskedText);
+    const combinedRaw = spliceSnapshotText(snapshot, pasted);
 
     showPromptBar({
       count: res.findings.length,

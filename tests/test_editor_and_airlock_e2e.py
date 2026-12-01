@@ -254,6 +254,26 @@ def test_file_airlock_env_and_docx_upload_sanitized(ext_page, tmp_path):
     assert "sk-proj-TestKey1234567890abcdefghij" not in uploaded_env
     assert "[[MD_OPENAI_KEY_01]]" in uploaded_env
 
+    # Activate Pro entitlement for Office (.docx/.xlsx) Airlock
+    import hashlib, time
+    validated_at = int(time.time())
+    key = "MD-E2E-PRO"
+    integrity_hash = hashlib.sha256(f"maskdock.polar.v1|{key}||{validated_at}".encode("utf-8")).hexdigest()
+    sw = page.context.service_workers[0]
+    sw.evaluate(
+        "(rec) => chrome.storage.local.set({ proLicense: rec })",
+        {
+            "source": "polar",
+            "key": key,
+            "organizationId": "",
+            "validatedAt": validated_at,
+            "status": "granted",
+            "tier": "pro",
+            "seats": 1,
+            "integrityHash": integrity_hash,
+        },
+    )
+
     docx_file = tmp_path / "secret.docx"
     docx_file.write_bytes(_build_minimal_docx("IBAN TR330006100519786457841326"))
     page.set_input_files("#file-upload", str(docx_file))

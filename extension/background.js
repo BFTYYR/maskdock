@@ -2,9 +2,32 @@
 
 import { redact, rehydrate } from "./engine/redactor.js";
 import { processFileBytes } from "./engine/file_airlock.js";
+import {
+  CHECKOUT_URL,
+  activatePolarLicense,
+  checkFeatureGate,
+  resolveEntitlements,
+} from "./engine/entitlements.js";
 
 if (chrome.storage?.session?.setAccessLevel) {
   chrome.storage.session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" }).catch(() => {});
+}
+
+async function getEntitlements() {
+  if (!chrome.storage?.local) {
+    return await resolveEntitlements({});
+  }
+  const stored = await chrome.storage.local.get(["proLicense", "licenseToken"]);
+  const proLicense = stored.proLicense || (
+    stored.licenseToken ? { source: "ecdsa", token: stored.licenseToken } : null
+  );
+  return await resolveEntitlements({ proLicense });
+}
+
+function getFileExtensionLower(fileName) {
+  const base = (fileName || "").split(/[\\/]/).pop() || "";
+  const dot = base.toLowerCase().lastIndexOf(".");
+  return dot > 0 ? base.toLowerCase().slice(dot + 1) : "";
 }
 
 function vaultKey(tabId) {
@@ -51,9 +74,35 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     switch (message?.type) {
       case "MASK_TEXT": {
+        const ent = await getEntitlements();
+        const reqMode = message.mode || "standard";
+        if (reqMode === "code") {
+          const gate = checkFeatureGate(ent, "code_token_mode");
+          if (!gate.allowed) {
+            return {
+              ok: false,
+              upgradeRequired: true,
+              checkoutUrl: CHECKOUT_URL,
+              error: gate.reason,
+            };
+          }
+        }
+        const rawTerms = Array.isArray(message.customTerms) ? message.customTerms : [];
+        if (message.strictEntitlements && rawTerms.length > ent.maxCustomTerms) {
+          return {
+            ok: false,
+            upgradeRequired: true,
+            checkoutUrl: CHECKOUT_URL,
+            error: `Ücretsiz sürümde en fazla ${ent.maxCustomTerms} özel sözlük kelimesi kullanılabilir.`,
+          };
+        }
+        const cappedTerms = Number.isFinite(ent.maxCustomTerms)
+          ? rawTerms.slice(0, ent.maxCustomTerms)
+          : rawTerms;
+
         const res = redact(message.text || "", {
-          mode: message.mode || "standard",
-          customTerms: message.customTerms || [],
+          mode: reqMode,
+          customTerms: cappedTerms,
           sessionState,
         });
         if (res.findings.length > 0) {
@@ -70,10 +119,31 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
 
       case "MASK_FILE": {
+        const ent = await getEntitlements();
+        const ext = getFileExtensionLower(message.fileName || "file.txt");
+        if (ext === "docx" || ext === "xlsx") {
+          const gate = checkFeatureGate(ent, "docx_xlsx_airlock");
+          if (!gate.allowed) {
+            return {
+              ok: false,
+              status: "PRO_REQUIRED",
+              safeToUpload: false,
+              upgradeRequired: true,
+              checkoutUrl: CHECKOUT_URL,
+              findings: [],
+              message: gate.reason,
+              cleanBytes: null,
+            };
+          }
+        }
+        const rawTerms = Array.isArray(message.customTerms) ? message.customTerms : [];
+        const cappedTerms = Number.isFinite(ent.maxCustomTerms)
+          ? rawTerms.slice(0, ent.maxCustomTerms)
+          : rawTerms;
         const bytes = new Uint8Array(message.bytes || []);
         const res = await processFileBytes(bytes, message.fileName || "file.txt", {
           mode: message.mode || "standard",
-          customTerms: message.customTerms || [],
+          customTerms: cappedTerms,
           sessionState,
         });
         if (res.findings.length > 0) {
@@ -89,6 +159,36 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           mimeType: res.mimeType || "application/octet-stream",
           cleanBytes: res.cleanBytes ? Array.from(res.cleanBytes) : null,
         };
+      }
+
+      case "GET_ENTITLEMENTS": {
+        const ent = await getEntitlements();
+        return { ok: true, entitlements: ent };
+      }
+
+      case "ACTIVATE_POLAR_LICENSE": {
+        const res = await activatePolarLicense({
+          key: message.key,
+          organizationId: message.organizationId || "",
+        });
+        if (!res.ok) {
+          return { ok: false, reason: res.reason };
+        }
+        await chrome.storage.local.set({ proLicense: res.record });
+        return { ok: true, entitlements: await getEntitlements(), record: res.record };
+      }
+
+      case "SAVE_ECDSA_LICENSE": {
+        const token = String(message.token || "").trim();
+        const ent = await resolveEntitlements({ proLicense: { source: "ecdsa", token } });
+        if (!ent.isPro) {
+          return { ok: false, reason: "Geçersiz veya süresi dolmuş ECDSA P-256 lisans tokenı." };
+        }
+        await chrome.storage.local.set({
+          proLicense: { source: "ecdsa", token },
+          licenseToken: token,
+        });
+        return { ok: true, entitlements: ent };
       }
 
       case "REHYDRATE_TEXT": {

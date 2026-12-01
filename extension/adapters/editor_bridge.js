@@ -24,6 +24,53 @@ export function readEditorText(el) {
 }
 
 /**
+ * Captures the current editor text and selection offsets before async masking.
+ */
+export function captureSelectionSnapshot(el) {
+  const value = readEditorText(el);
+  if (!el) return { start: 0, end: 0, value: "" };
+
+  if (el.tagName === "TEXTAREA" || el.tagName === "INPUT") {
+    const start = typeof el.selectionStart === "number" ? el.selectionStart : value.length;
+    const end = typeof el.selectionEnd === "number" ? el.selectionEnd : start;
+    return { start, end, value };
+  }
+
+  if (el.isContentEditable && typeof window !== "undefined" && window.getSelection) {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && el.contains(sel.anchorNode)) {
+      try {
+        const r = sel.getRangeAt(0);
+        const preStart = document.createRange();
+        preStart.selectNodeContents(el);
+        preStart.setEnd(r.startContainer, r.startOffset);
+        const start = preStart.toString().length;
+
+        const preEnd = document.createRange();
+        preEnd.selectNodeContents(el);
+        preEnd.setEnd(r.endContainer, r.endOffset);
+        const end = preEnd.toString().length;
+        return {
+          start: Math.min(start, value.length),
+          end: Math.min(Math.max(end, start), value.length),
+          value,
+        };
+      } catch {
+        // Fallback to end of editor
+      }
+    }
+  }
+  return { start: value.length, end: value.length, value };
+}
+
+export function spliceSnapshotText(snapshot, insertedText) {
+  const val = snapshot?.value || "";
+  const start = Math.max(0, Math.min(snapshot?.start ?? val.length, val.length));
+  const end = Math.max(start, Math.min(snapshot?.end ?? start, val.length));
+  return val.slice(0, start) + insertedText + val.slice(end);
+}
+
+/**
  * Updates <textarea>, <input>, or ProseMirror/Quill [contenteditable]
  * while triggering React/framework state synchronization events.
  */

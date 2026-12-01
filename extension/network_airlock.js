@@ -68,6 +68,22 @@
     return found;
   }
 
+  const MAX_AIRLOCK_BODY_BYTES = 512 * 1024;
+
+  function decodeBinarySlice(bufOrView) {
+    try {
+      const view = bufOrView instanceof ArrayBuffer
+        ? new Uint8Array(bufOrView)
+        : new Uint8Array(bufOrView.buffer, bufOrView.byteOffset, bufOrView.byteLength);
+      const sliced = view.byteLength > MAX_AIRLOCK_BODY_BYTES
+        ? view.subarray(0, MAX_AIRLOCK_BODY_BYTES)
+        : view;
+      return new TextDecoder("utf-8").decode(sliced);
+    } catch {
+      return "";
+    }
+  }
+
   function extractSyncBodyText(body) {
     if (!body) return "";
     if (typeof body === "string") return body;
@@ -78,6 +94,29 @@
         if (typeof v === "string") parts.push(`${k}=${v}`);
       }
       return parts.join("\n");
+    }
+    if (body instanceof ArrayBuffer || ArrayBuffer.isView(body)) {
+      return decodeBinarySlice(body);
+    }
+    return "";
+  }
+
+  async function extractAsyncBodyText(body) {
+    const syncText = extractSyncBodyText(body);
+    if (syncText) return syncText;
+    if (typeof Blob !== "undefined" && body instanceof Blob) {
+      if (body.size <= MAX_AIRLOCK_BODY_BYTES) {
+        try {
+          return await body.text();
+        } catch {
+          return "";
+        }
+      }
+      try {
+        return await body.slice(0, MAX_AIRLOCK_BODY_BYTES).text();
+      } catch {
+        return "";
+      }
     }
     return "";
   }
@@ -114,7 +153,7 @@
       const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
       if (method === "POST" || method === "PUT" || method === "PATCH") {
         const url = typeof input === "string" ? input : (input?.url || "");
-        let bodyText = extractSyncBodyText(init?.body);
+        let bodyText = await extractAsyncBodyText(init?.body);
         if (!bodyText && input instanceof Request && input.body !== null) {
           try {
             bodyText = await input.clone().text();

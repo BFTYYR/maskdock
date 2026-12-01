@@ -150,20 +150,32 @@ function redactDocxXml(xmlString, redactOptions, findingsOut) {
  * Redacts <is><t> inline strings and numeric <v> cells (converting sensitive <v> to inlineStr).
  */
 function redactXlsxSheetXml(xmlString, redactOptions, findingsOut) {
-  // 1. Convert sensitive <v> cells inside <c> to t="inlineStr" <is><t>...</t></is>
+  // 1. Inspect each <c ...>...</c> cell individually (never crossing </c> boundaries)
+  //    and convert sensitive <v> cells to t="inlineStr" <is><t>...</t></is>.
   const withCells = xmlString.replace(
-    /<c\b([^>]*)>([\s\S]*?)<v>([^<]+)<\/v>([\s\S]*?)<\/c>/g,
-    (full, attrs, beforeV, valText, afterV) => {
+    /<c\b([^>]*)>((?:(?!<\/c>)[\s\S])*?)<\/c>/g,
+    (full, attrs, inner) => {
       // Skip shared string index cells (t="s")
       if (/\bt\s*=\s*["']s["']/i.test(attrs)) return full;
-      const decoded = unescapeXml(valText);
+      const vMatch = /<v>([^<]+)<\/v>/.exec(inner);
+      if (!vMatch) return full;
+
+      const decoded = unescapeXml(vMatch[1]);
       const res = redact(decoded, redactOptions);
       if (res.findings.length === 0) return full;
       findingsOut.push(...res.findings);
+
       const cleanAttrs = /\bt\s*=\s*["'][^"']*["']/i.test(attrs)
         ? attrs.replace(/\bt\s*=\s*["'][^"']*["']/i, 't="inlineStr"')
         : `${attrs} t="inlineStr"`;
-      return `<c${cleanAttrs}>${beforeV}<is><t>${escapeXml(res.maskedText)}</t></is>${afterV}</c>`;
+
+      const beforeV = inner.slice(0, vMatch.index);
+      const afterV = inner.slice(vMatch.index + vMatch[0].length);
+      const stripFormula = (s) => s
+        .replace(/<f(?:\s[^>]*)?>[\s\S]*?<\/f>/gi, "")
+        .replace(/<f\b[^>]*\/>/gi, "");
+
+      return `<c${cleanAttrs}>${stripFormula(beforeV)}<is><t>${escapeXml(res.maskedText)}</t></is>${stripFormula(afterV)}</c>`;
     }
   );
   // 2. Redact any existing inline string <is><t>...</t></is> nodes

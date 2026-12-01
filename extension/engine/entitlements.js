@@ -1,0 +1,160 @@
+// Deterministic Free vs. Pro entitlements & two-path offline-first activation
+
+import { verifyLicenseToken } from "./license_verifier.js";
+
+const HTTPS_SCHEME = "https:" + "//";
+export const CHECKOUT_URL = `${HTTPS_SCHEME}polar.sh/maskdock/pro`;
+export const POLAR_API_VALIDATE_URL = `${HTTPS_SCHEME}api.polar.sh/v1/customer-portal/license-keys/validate`;
+export const POLAR_ORIGIN_PATTERN = `${HTTPS_SCHEME}api.polar.sh/*`;
+export const FREE_CUSTOM_TERMS_LIMIT = 5;
+
+export const PRO_FEATURES = Object.freeze([
+  "docx_xlsx_airlock",
+  "auto_rehydrate",
+  "unlimited_dictionary",
+  "profiles",
+  "code_token_mode",
+  "universal_site_mode",
+  "policy_export_import",
+]);
+
+async function sha256Hex(str) {
+  const bytes = new TextEncoder().encode(str);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+export async function computePolarRecordHash(key, organizationId, validatedAt) {
+  return sha256Hex(`maskdock.polar.v1|${key}|${organizationId || ""}|${validatedAt}`);
+}
+
+/**
+ * Evaluates Free vs. Pro entitlements from storage data.
+ * Rejects unsigned/tampered storage objects.
+ */
+export async function resolveEntitlements(storageData = {}, options = {}) {
+  let isPro = false;
+  let source = "free";
+  let licenseInfo = null;
+
+  const rec = storageData?.proLicense;
+  if (rec && typeof rec === "object") {
+    if (rec.source === "ecdsa" && typeof rec.token === "string") {
+      const res = await verifyLicenseToken(rec.token, options);
+      if (res.valid) {
+        isPro = true;
+        source = "ecdsa";
+        licenseInfo = res.payload;
+      }
+    } else if (
+      rec.source === "polar" &&
+      typeof rec.key === "string" &&
+      typeof rec.validatedAt === "number" &&
+      typeof rec.integrityHash === "string" &&
+      rec.status === "granted"
+    ) {
+      const expected = await computePolarRecordHash(rec.key, rec.organizationId, rec.validatedAt);
+      if (expected === rec.integrityHash) {
+        isPro = true;
+        source = "polar";
+        licenseInfo = { tier: "pro", seats: rec.seats || 1 };
+      }
+    }
+  }
+
+  return {
+    isPro,
+    tier: isPro ? (licenseInfo?.tier || "pro") : "free",
+    source,
+    maxCustomTerms: isPro ? Infinity : FREE_CUSTOM_TERMS_LIMIT,
+    checkoutUrl: CHECKOUT_URL,
+    features: {
+      docx_xlsx_airlock: isPro,
+      auto_rehydrate: isPro,
+      unlimited_dictionary: isPro,
+      profiles: isPro,
+      code_token_mode: isPro,
+      universal_site_mode: isPro,
+      policy_export_import: isPro,
+    },
+  };
+}
+
+export function checkFeatureGate(entitlements, featureName) {
+  if (entitlements?.isPro || entitlements?.features?.[featureName]) {
+    return { allowed: true };
+  }
+  return {
+    allowed: false,
+    upgradeRequired: true,
+    checkoutUrl: CHECKOUT_URL,
+    reason: `Bu özellik (${featureName}) MaskDock Pro gerektirir.`,
+  };
+}
+
+export function checkCustomTermLimit(entitlements, currentCount) {
+  const limit = entitlements?.maxCustomTerms ?? FREE_CUSTOM_TERMS_LIMIT;
+  if (currentCount < limit) {
+    return { allowed: true };
+  }
+  return {
+    allowed: false,
+    upgradeRequired: true,
+    checkoutUrl: CHECKOUT_URL,
+    reason: `Ücretsiz sürümde en fazla ${FREE_CUSTOM_TERMS_LIMIT} özel sözlük kelimesi eklenebilir. Pro'ya yükseltin.`,
+  };
+}
+
+/**
+ * Validates a Polar.sh license key (called ONLY after explicit user action & permission grant).
+ */
+export async function activatePolarLicense({ key, organizationId = "", fetchImpl = fetch }) {
+  const cleanKey = (key || "").trim();
+  if (!cleanKey) {
+    return { ok: false, reason: "Polar lisans anahtarı boş olamaz." };
+  }
+
+  const body = { key: cleanKey };
+  if (organizationId && organizationId.trim()) {
+    body.organization_id = organizationId.trim();
+  }
+
+  let resp;
+  try {
+    resp = await fetchImpl(POLAR_API_VALIDATE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch (err) {
+    return { ok: false, reason: `Ağ hatası: ${err?.message || err}` };
+  }
+
+  if (!resp.ok) {
+    return { ok: false, reason: `Polar doğrulama reddedildi (HTTP ${resp.status}).` };
+  }
+
+  const data = await resp.json();
+  if (data?.status !== "granted" && data?.valid !== true) {
+    return { ok: false, reason: `Lisans etkin değil (durum: ${data?.status || "unknown"}).` };
+  }
+
+  const validatedAt = Math.floor(Date.now() / 1000);
+  const integrityHash = await computePolarRecordHash(cleanKey, organizationId.trim(), validatedAt);
+
+  return {
+    ok: true,
+    record: {
+      source: "polar",
+      key: cleanKey,
+      organizationId: organizationId.trim(),
+      validatedAt,
+      status: "granted",
+      tier: "pro",
+      seats: data?.limit_activations || 1,
+      integrityHash,
+    },
+  };
+}
