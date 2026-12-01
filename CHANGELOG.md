@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.0] - Tur 3 (Commercialization, Static Site & Store Packaging)
+- **Entitlements & Polar.sh Bridge (`extension/engine/entitlements.js`, `background.js`, `options.js`)**: Deterministic Free vs. Pro (`$14 Launch / $19`) feature gate (Free: 6 AI sites, plaintext file airlock, 5 custom terms; Pro: `.docx`/`.xlsx` Office airlock, unlimited dictionary, work profiles, code-safe token mode, Universal Site Mode via `optional_host_permissions`, signed policy JSON). Two-path offline-first activation: zero-network ECDSA P-256 or explicit user-triggered one-time `api.polar.sh` permission request.
+- **Field Edge-Case Hardening**: OpenXML-safe `.xlsx` `<c>` cell sanitization (strips conflicting `<f>` formulas and prevents cross-cell regex bleed; verified with `openpyxl`), `Blob` (`<= 512 KB`) & `Uint8Array`/`ArrayBuffer` `fetch` airlock coverage, and selection-preserving multi-paste in `editor_bridge.js` & `content.js`.
+- **Publishable Static Site (`tools/build_site.py` -> `dist/site/`)**: Standalone landing page, pricing table, live zero-server Web Playground, and HTTPS `privacy.html` with 0 404s and WCAG AA (`>= 4.5:1`) contrast verified in Light & Dark modes.
+- **Store Showcase & Release (`tools/generate_store_assets.py`, `docs/STORE_LISTING.md`)**: Generated 4 Chrome Web Store / Edge Add-ons showcase PNGs in `artifacts/store/`, complete store listing & permission justifications, and `dist/maskdock-v0.2.0.zip`.
+
 ## [0.1.0] - Tur 1 & Tur 2
 - **Engine (`extension/engine/`)**: Deterministic Layer-1 validators (Luhn, ISO 13616 Mod-97 IBAN, TCKN, US SSN, Shannon entropy + false-positive filter), 30+ linear-time (ReDoS-safe) secret/PII/context patterns, overlap-free format-preserving `redact`/`rehydrate` with `< 80 ms` 100 KB SLA.
 - **Native-ZIP File Airlock (`zip_native.js`, `file_airlock.js`)**: Zero-dependency ZIP reader/writer using Web Streams `deflate-raw` + CRC32; sanitizes plaintext (`.env`, `.csv`, `.json`, etc.), `.docx` (including split `<w:t>` runs and headers/footers/comments), and `.xlsx` (`sharedStrings.xml` + `sheet*.xml` inlineStr and numeric cells); honest `SCANNED_PDF_UNSAFE` / `PDF_TEXT_WARNING` inspection; 5 MB cap.

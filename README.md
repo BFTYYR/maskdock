@@ -13,8 +13,10 @@ MaskDock is a zero-cloud, zero-dependency Manifest V3 browser extension (Chrome 
 1. Open `chrome://extensions` and enable **Developer mode**.
 2. Click **Load unpacked** and select `C:\Users\behlu\maskdock\extension`.
 
-## Run Tests & Package
+## Run Tests, Build Site & Package
 ```powershell
 python -m pytest tests -v
+python tools/build_site.py
+python tools/generate_store_assets.py
 python tools/build_store_zip.py
 ```
