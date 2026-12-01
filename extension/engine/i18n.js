@@ -121,7 +121,7 @@ const DICT = Object.freeze({
     extName: "MaskDock — Yerel AI Gizlilik Hava Kilidi",
     extDesc: "Sıfır-bulut çift yönlü AI veri sızıntısı kalkanı ve yerel dosya hava kilidi.",
     airlockTitle: "MaskDock Hava Kilidi",
-    airlockBlockedCount: "Yerel olarak {count} hassas öğe saptandı",
+    airlockBlockedCount: "{count} hassas öğe tespit edildi",
     airlockTypesPrefix: "Türler: {types}",
     airlockDefaultSubtitle: "Veri tarayıcıdan çıkmadan önce yerel olarak maskelenebilir.",
     airlockFetchBlocked: "Giden ağ isteğinde (fetch) maskelenmemiş sır engellendi.",

@@ -12,7 +12,7 @@
     "description": "Shadow DOM şerit başlığı"
   },
   "airlockBlockedCount": {
-    "message": "Yerel olarak $COUNT$ hassas öğe saptandı",
+    "message": "$COUNT$ hassas öğe tespit edildi",
     "description": "Bulgu sayısı etiketi",
     "placeholders": {
       "count": { "content": "$1" }

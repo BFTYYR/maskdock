@@ -12,32 +12,37 @@ EXT_DIR = REPO_ROOT / "extension"
 DIST_SITE = REPO_ROOT / "dist" / "site"
 
 SITE_EXTRA_CSS = """
-/* Static Site Layout Extensions (60-30-10, Concentric Radius, WCAG AA) */
+/* 1440px Split-Pane Conversion Landing & Interactive Playground */
 body.md-site {
-  max-width: 1120px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
+  padding: 0 16px 56px;
 }
 
-.site-nav {
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--md-bg);
+  border-bottom: 1px solid var(--md-border);
+  padding: 12px 0;
+  margin-bottom: 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--md-border);
 }
 
 .site-nav-links {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .site-link {
-  color: var(--md-text);
+  color: var(--md-muted);
   text-decoration: none;
   font-weight: 600;
   font-size: 13px;
@@ -46,6 +51,7 @@ body.md-site {
 }
 
 .site-link:hover {
+  color: var(--md-text);
   background: var(--md-card);
 }
 
@@ -54,47 +60,53 @@ body.md-site {
   border-radius: var(--md-r-out);
   background: var(--md-card);
   border: 1px solid var(--md-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .site-hero h1 {
-  margin: 0 0 10px;
-  font-size: clamp(24px, 4vw, 36px);
-  line-height: 1.2;
+  margin: 0;
+  font-size: clamp(24px, 3.6vw, 38px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .site-hero p {
-  margin: 0 0 18px;
+  margin: 0;
   font-size: 15px;
   color: var(--md-muted);
-  max-width: 720px;
+  max-width: 780px;
 }
 
-.site-cta-row {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+.site-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: start;
 }
 
 .site-grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .site-grid-3 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .site-price {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 800;
   margin: 4px 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .site-list {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   padding-left: 18px;
   display: flex;
   flex-direction: column;
@@ -103,196 +115,571 @@ body.md-site {
 }
 
 .site-section-title {
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   font-size: 20px;
   font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.site-pro-card {
+  border-color: var(--md-action);
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+}
+
+@media (max-width: 860px) {
+  .site-split,
+  .site-grid-2,
+  .site-grid-3 {
+    grid-template-columns: 1fr;
+  }
 }
 """
 
-INDEX_HTML = """<!doctype html>
+def build_index_html(asset_prefix: str = "./", privacy_href: str = "./privacy.html") -> str:
+    return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MaskDock — 100% Zero-Network Local AI Privacy Airlock</title>
-  <meta name="description" content="Zero-cloud bidirectional AI data-leakage shield and native .docx/.xlsx file airlock for Chrome and Edge.">
-  <link rel="stylesheet" href="./styles.css">
+  <title>MaskDock — Local AI Privacy Airlock &amp; Interactive Playground</title>
+  <meta name="description" content="Zero-cloud bidirectional AI data-leakage shield, Office file airlock, and screenshot EXIF redactor for Chrome and Edge.">
+  <link rel="stylesheet" href="{asset_prefix}styles.css">
 </head>
 <body class="md-site md-stack">
-  <nav class="site-nav">
-    <div class="md-row">
+  <header class="site-header">
+    <div class="md-row-tight">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2L4 5.5V11.5C4 16.5 7.4 20.9 12 22C16.6 20.9 20 16.5 20 11.5V5.5L12 2Z" stroke="#34D399" stroke-width="2" fill="#0F172A"/>
+        <rect x="8.5" y="10" width="7" height="5.5" rx="1.5" fill="#2563EB"/>
+        <path d="M10 10V8.5C10 7.4 10.9 6.5 12 6.5C13.1 6.5 14 7.4 14 8.5V10" stroke="#F8FAFC" stroke-width="1.5"/>
+      </svg>
       <strong class="md-title">MaskDock</strong>
-      <span class="md-pill">Zero-Cloud MV3</span>
+      <span class="md-pill">MV3 Local</span>
     </div>
-    <div class="site-nav-links">
-      <a class="site-link" href="#proof">Security Proof</a>
-      <a class="site-link" href="#pricing">Pricing</a>
-      <a class="site-link" href="#playground">Live Playground</a>
-      <a class="site-link" href="./privacy.html">Privacy Policy</a>
-      <button type="button" id="btn-theme" class="md-btn md-btn-ghost">Toggle Theme</button>
-    </div>
-  </nav>
-
-  <header class="site-hero">
-    <h1>Stop Secrets From Leaking to AI Chats — 100% Locally.</h1>
-    <p>
-      MaskDock is a zero-cloud Manifest V3 privacy airlock for Chrome and Edge. It intercepts API keys,
-      Luhn credit cards, Mod-97 IBANs, PII, and sensitive <code>.docx</code> / <code>.xlsx</code> files
-      in browser memory before a single byte leaves your machine, then locally rehydrates AI replies.
-    </p>
-    <div class="site-cta-row">
-      <a class="md-btn" href="#playground">Try Live Playground</a>
-      <a class="md-btn md-btn-safe" href="https://polar.sh/maskdock/pro" target="_blank" rel="noopener noreferrer">Get Pro — $14 Launch ($19)</a>
-      <a class="md-btn md-btn-ghost" href="./privacy.html">Chrome &amp; Edge Privacy Spec</a>
-    </div>
+    <nav class="site-nav-links" aria-label="Main Navigation">
+      <a id="nav-pg" class="site-link" href="#playground">Playground</a>
+      <a id="nav-airlock" class="site-link" href="#file-airlock">Screenshot Airlock</a>
+      <a id="nav-proof" class="site-link" href="#proof">Zero-Network Proof</a>
+      <a id="nav-pricing" class="site-link" href="#pricing">Pricing</a>
+      <a id="nav-privacy" class="site-link" href="{privacy_href}">Privacy</a>
+      <button type="button" id="btn-lang" class="md-btn md-btn-ghost md-btn-sm">EN</button>
+      <button type="button" id="btn-theme" class="md-btn md-btn-ghost md-btn-sm">Theme</button>
+      <a id="cta-nav-install" class="md-btn md-btn-sm" href="#pricing">Add to Chrome — Free</a>
+    </nav>
   </header>
 
-  <section id="proof" class="md-stack">
-    <h2 class="site-section-title">100% Zero-Network Local Airlock Architecture</h2>
-    <div class="site-grid-2">
+  <section class="site-hero">
+    <div><span id="hero-badge" class="md-pill">Zero External Permissions · 100% Local Browser Airlock</span></div>
+    <h1 id="hero-title">Stop Leaking Secrets to AI. Re-hydrate Replies Locally.</h1>
+    <p id="hero-sub">
+      55+ secret detectors, .docx/.xlsx/.pdf Office Airlock, Screenshot EXIF Redactor, and format-preserving
+      Synthetic tokens — zero bytes ever touch our servers.
+    </p>
+    <div class="md-row-tight">
+      <a id="cta-hero-primary" class="md-btn" href="https://polar.sh/maskdock/pro" target="_blank" rel="noopener noreferrer">Install Free Extension</a>
+      <a id="cta-hero-secondary" class="md-btn md-btn-ghost" href="#playground">Try Live Below ↓</a>
+    </div>
+  </section>
+
+  <!-- 1440px Split-Pane Interactive Playground -->
+  <section id="playground" class="md-stack">
+    <div class="md-row">
+      <div>
+        <h2 id="pg-title" class="site-section-title">Interactive Zero-Server Workbench</h2>
+        <p id="pg-sub" class="md-subtitle">Runs the exact MaskDock ES modules locally in your browser tab.</p>
+      </div>
+      <span id="stat-summary" class="md-pill">Ready</span>
+    </div>
+
+    <div class="site-split">
+      <!-- Left Pane: Input & Inline Highlights -->
       <article class="md-card md-stack">
         <div class="md-row">
-          <h3 class="md-title">Zero External Host Permissions</h3>
-          <span class="md-pill">Manifest V3</span>
+          <strong id="pg-left-title" class="md-title">1. Raw Input &amp; Live Detection</strong>
+          <div class="md-row-tight">
+            <button type="button" id="btn-sample" class="md-btn md-btn-ghost md-btn-sm">Developer .env</button>
+            <button type="button" id="preset-finance" class="md-btn md-btn-ghost md-btn-sm">Finance IBAN/Card</button>
+            <button type="button" id="preset-json" class="md-btn md-btn-ghost md-btn-sm">JSON Config</button>
+            <button type="button" id="preset-clear" class="md-btn md-btn-ghost md-btn-sm">Clear</button>
+          </div>
         </div>
-        <p class="md-subtitle">
-          <code>manifest.json</code> contains zero <code>&lt;all_urls&gt;</code>, zero <code>tabs</code>/<code>cookies</code>/<code>history</code>,
-          and zero mandatory external API servers. Only the 6 supported AI chat hosts are scoped.
-        </p>
+        <textarea id="txt-input" class="md-textarea" rows="6" placeholder="Paste API keys, IBANs, credit cards, TCKN, or .env content..."></textarea>
+        <div>
+          <div id="lbl-inline" class="md-subtitle" style="margin-bottom: 4px;">Inline Leak Highlights</div>
+          <div id="inline-highlights" class="md-highlight-box">Waiting for input...</div>
+        </div>
+        <div class="md-row">
+          <div class="md-segmented" role="group" aria-label="Token Format" style="flex: 1;">
+            <button type="button" id="seg-mode-standard" class="md-seg-btn" aria-pressed="true" data-mode="standard">[[Bracket]]</button>
+            <button type="button" id="seg-mode-code" class="md-seg-btn" aria-pressed="false" data-mode="code">Code-Safe</button>
+            <button type="button" id="seg-mode-synthetic" class="md-seg-btn" aria-pressed="false" data-mode="synthetic">Synthetic</button>
+          </div>
+          <button type="button" id="btn-mask" class="md-btn">Mask Locally</button>
+        </div>
       </article>
+
+      <!-- Right Pane: Masked Output & Re-hydration -->
       <article class="md-card md-stack">
         <div class="md-row">
-          <h3 class="md-title">RAM-Only Trusted Vault</h3>
-          <span class="md-pill">TRUSTED_CONTEXTS</span>
+          <strong id="pg-right-title" class="md-title">2. What AI Sees &amp; Local Re-hydration</strong>
+          <button type="button" id="btn-copy-masked" class="md-btn md-btn-ghost md-btn-sm">Copy Masked</button>
         </div>
-        <p class="md-subtitle">
-          Original secrets never touch disk, <code>localStorage</code>, or page scripts. Token mappings live
-          solely inside <code>chrome.storage.session</code> in the isolated extension Service Worker.
-        </p>
-      </article>
-      <article class="md-card md-stack">
+        <div id="cat-summary" class="md-chip-list" hidden></div>
+        <pre id="out-masked" class="md-pre">No output yet.</pre>
         <div class="md-row">
-          <h3 class="md-title">Native-ZIP Office File Airlock</h3>
-          <span class="md-pill">Web Streams</span>
+          <button type="button" id="btn-rehydrate" class="md-btn md-btn-safe">Simulate AI Reply &amp; Re-hydrate</button>
+          <button type="button" id="btn-receipt" class="md-btn md-btn-ghost md-btn-sm">Download Privacy Receipt</button>
         </div>
-        <p class="md-subtitle">
-          Sanitizes <code>.env</code>, <code>.csv</code>, <code>.json</code>, <code>.docx</code> (split runs &amp; headers),
-          and <code>.xlsx</code> (shared strings &amp; sheet cells) directly in memory using browser-native CompressionStream.
-        </p>
-      </article>
-      <article class="md-card md-stack">
-        <div class="md-row">
-          <h3 class="md-title">MAIN-World Fetch &amp; XHR Gate</h3>
-          <span class="md-pill">Defense-in-Depth</span>
-        </div>
-        <p class="md-subtitle">
-          Even if an AI site updates its DOM editor, MaskDock's last-millisecond <code>fetch</code> (<code>Blob</code>,
-          <code>Uint8Array</code>, <code>FormData</code>, <code>Request</code>) and <code>XHR</code> airlock blocks unmasked secrets.
-        </p>
+        <pre id="out-rehydrated" class="md-pre" hidden></pre>
       </article>
     </div>
   </section>
 
+  <!-- File & Screenshot Airlock Section -->
+  <section id="file-airlock" class="md-stack">
+    <h2 id="airlock-sec-title" class="site-section-title">Office File &amp; Screenshot Canvas Airlock</h2>
+    <div class="site-grid-2">
+      <article class="md-card md-stack">
+        <strong id="file-card-title" class="md-title">Native-ZIP File Airlock</strong>
+        <p id="file-card-sub" class="md-subtitle">Sanitize documents in memory before uploading to any AI chat (Max 5 MB).</p>
+        <label id="dropzone" class="md-dropzone" for="inp-file">
+          <span id="dropzone-label">Drop a file here or click to browse</span>
+          <div class="md-ext-badges">
+            <span class="md-ext-badge">.ENV</span>
+            <span class="md-ext-badge">.JSON</span>
+            <span class="md-ext-badge">.CSV</span>
+            <span class="md-ext-badge">.DOCX</span>
+            <span class="md-ext-badge">.XLSX</span>
+            <span class="md-ext-badge">.PDF</span>
+          </div>
+          <input type="file" id="inp-file" class="md-file-input-hidden" accept=".env,.txt,.csv,.json,.yaml,.yml,.sql,.md,.xml,.docx,.xlsx,.pdf">
+        </label>
+        <pre id="out-file" class="md-pre" hidden></pre>
+        <a id="lnk-download" class="md-btn md-btn-safe" hidden>Download Clean File</a>
+      </article>
+
+      <article class="md-card md-stack">
+        <strong id="shot-card-title" class="md-title">Live Screenshot EXIF Redactor</strong>
+        <p id="shot-card-sub" class="md-subtitle">Redact secrets on screenshots and strip 100% of EXIF/GPS metadata via Canvas.</p>
+        <div class="md-row-tight">
+          <button type="button" id="btn-sample-screenshot" class="md-btn">Load Sample Leak Screenshot</button>
+          <label class="md-btn md-btn-ghost" for="inp-shot-file">
+            <span id="lbl-upload-shot">Upload Image</span>
+            <input type="file" id="inp-shot-file" class="md-file-input-hidden" accept="image/png,image/jpeg,image/webp">
+          </label>
+        </div>
+        <pre id="out-shot" class="md-pre" hidden></pre>
+        <a id="lnk-shot-download" class="md-btn md-btn-safe" hidden>Download Clean EXIF-Free PNG</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- Zero-Network Proof -->
+  <section id="proof" class="md-card md-stack">
+    <div class="md-row">
+      <h2 id="proof-title" class="md-title">Verify in 10 Seconds — Zero-Network Proof</h2>
+      <span class="md-pill">TRUSTED_CONTEXTS RAM Vault</span>
+    </div>
+    <p id="proof-sub" class="md-subtitle">
+      Open DevTools (F12 → Network), turn off your Wi-Fi, and run any text, .docx/.xlsx, or screenshot test above.
+      MaskDock requires zero external host permissions in manifest.json and transmits 0 bytes to any backend.
+    </p>
+  </section>
+
+  <!-- 3-Column Pricing -->
   <section id="pricing" class="md-stack">
-    <h2 class="site-section-title">Simple, Offline-First Licensing</h2>
+    <h2 id="pricing-title" class="site-section-title">Simple, Offline-First Pricing</h2>
     <div class="site-grid-3">
       <article class="md-card md-stack">
         <div class="md-row">
-          <h3 class="md-title">Free Forever</h3>
+          <strong class="md-title">Free Forever</strong>
           <span class="md-pill">$0</span>
         </div>
         <div class="site-price">$0</div>
         <p class="md-subtitle">Essential local protection for every developer.</p>
         <ul class="site-list">
           <li>Unlimited Layer-0/1 text masking on 6 AI sites</li>
-          <li>API keys, Luhn cards, Mod-97 IBAN, TCKN/SSN, email, phone, private IP</li>
-          <li>RAM-only vault &amp; manual masking</li>
-          <li>Plaintext file airlock (<code>.env</code>, <code>.txt</code>, <code>.json</code>, <code>.csv</code>)</li>
+          <li>55+ detectors (API keys, cards, IBAN, TCKN/SSN)</li>
+          <li>RAM-only vault &amp; plaintext files (.env, .json, .csv)</li>
           <li>Up to 5 custom dictionary terms</li>
         </ul>
       </article>
 
-      <article class="md-card md-stack">
+      <article class="md-card md-stack site-pro-card">
         <div class="md-row">
-          <h3 class="md-title">MaskDock Pro</h3>
+          <strong class="md-title">Pro Lifetime</strong>
           <span class="md-pill warn">Launch $14</span>
         </div>
         <div class="site-price">$14 <span class="md-subtitle">one-time (reg. $19)</span></div>
-        <p class="md-subtitle">Full Office file airlock &amp; power-user workflow.</p>
+        <p class="md-subtitle">Full Office, Screenshot &amp; Synthetic workflow.</p>
         <ul class="site-list">
-          <li><code>.docx</code> &amp; <code>.xlsx</code> Native-ZIP Office Airlock</li>
-          <li>Auto-rehydrate &amp; 1-click copy original</li>
-          <li>Unlimited custom dictionary &amp; work profiles</li>
-          <li>Code / SQL-safe token mode (<code>MD_TYPE_01</code>)</li>
-          <li>Universal Site Mode (<code>optional_host_permissions</code>)</li>
-          <li>Signed policy JSON export / import</li>
+          <li>.docx &amp; .xlsx Native-ZIP + PDF FlateDecode Airlock</li>
+          <li>Screenshot Canvas Redactor (100% EXIF strip)</li>
+          <li>Synthetic format-preserving tokens &amp; Code-Safe mode</li>
+          <li>Streaming &lt;pre&gt;&lt;code&gt; Copy Original &amp; Privacy Receipt</li>
+          <li>Universal Site Mode &amp; unlimited dictionary</li>
         </ul>
-        <a class="md-btn md-btn-safe" href="https://polar.sh/maskdock/pro" target="_blank" rel="noopener noreferrer">Upgrade via Polar.sh</a>
+        <a class="md-btn md-btn-safe" href="https://polar.sh/maskdock/pro" target="_blank" rel="noopener noreferrer">Get Pro Lifetime</a>
       </article>
 
       <article class="md-card md-stack">
         <div class="md-row">
-          <h3 class="md-title">Team / Compliance</h3>
-          <span class="md-pill">Per Seat</span>
+          <strong class="md-title">Team</strong>
+          <span class="md-pill pro">Per Seat</span>
         </div>
-        <div class="site-price">$7 <span class="md-subtitle">/ seat</span></div>
-        <p class="md-subtitle">Zero-telemetry rollout for security-conscious teams.</p>
+        <div class="site-price">$7 <span class="md-subtitle">/ seat / mo</span></div>
+        <p class="md-subtitle">Zero-telemetry rollout for security teams.</p>
         <ul class="site-list">
-          <li>All Pro features + multi-seat offline ECDSA P-256 tokens</li>
+          <li>All Pro features + multi-seat offline ECDSA tokens</li>
           <li>Shared signed policy JSON bundles</li>
-          <li>Zero-network compliance for air-gapped &amp; regulated orgs</li>
+          <li>Zero-network compliance &amp; Privacy Receipts</li>
         </ul>
         <a class="md-btn md-btn-ghost" href="https://polar.sh/maskdock/pro" target="_blank" rel="noopener noreferrer">Get Team Seats</a>
       </article>
     </div>
   </section>
 
-  <section id="playground" class="md-card md-stack">
-    <div class="md-row">
-      <div>
-        <h2 class="md-title">Interactive Zero-Server Web Playground</h2>
-        <p class="md-subtitle">Runs the exact MaskDock ES modules locally in your browser. Nothing leaves this tab.</p>
-      </div>
-      <button type="button" id="btn-sample" class="md-btn md-btn-safe">Load Realistic Leak</button>
-    </div>
-
-    <div class="md-row">
-      <label for="txt-input" class="md-subtitle">1. Raw Prompt Input</label>
-      <select id="sel-mode" class="md-select" style="max-width: 220px;">
-        <option value="standard">Standard [[MD_...]]</option>
-        <option value="code">Code-Safe MD_...</option>
-      </select>
-    </div>
-    <textarea id="txt-input" class="md-textarea" rows="5" placeholder="Paste API keys, IBAN, credit cards, TCKN, or .env content..."></textarea>
-    <div class="md-row">
-      <button type="button" id="btn-mask" class="md-btn">Mask Locally</button>
-      <span id="stat-summary" class="md-pill">Ready</span>
-    </div>
-
-    <div class="md-row">
-      <h3 class="md-title">2. Masked Output (Sent to AI)</h3>
-      <button type="button" id="btn-rehydrate" class="md-btn md-btn-ghost">Simulate AI Reply &amp; Rehydrate</button>
-    </div>
-    <pre id="out-masked" class="md-pre">No output yet.</pre>
-    <pre id="out-rehydrated" class="md-pre" hidden></pre>
-
-    <h3 class="md-title">3. File Airlock (.env, .csv, .docx, .xlsx, .pdf)</h3>
-    <div id="dropzone" class="md-dropzone">
-      <p class="md-subtitle">Drag &amp; drop or choose a file (Max 5 MB)</p>
-      <input type="file" id="inp-file" accept=".env,.txt,.csv,.json,.yaml,.yml,.sql,.md,.xml,.docx,.xlsx,.pdf">
-    </div>
-    <pre id="out-file" class="md-pre" hidden></pre>
-    <a id="lnk-download" class="md-btn md-btn-safe" hidden>Download Clean File</a>
-  </section>
-
   <footer class="md-footer-trust">
-    External Network Permissions: 0 • <a class="site-link" href="./privacy.html">Privacy Policy</a> • All Processing Local in Browser Memory
+    <span id="footer-copy">0 bytes transmitted · MV3 Local Architecture</span> ·
+    <a class="site-link" href="{privacy_href}">Privacy Policy</a>
   </footer>
 
-  <script type="module" src="./playground.js"></script>
+  <script type="module" src="{asset_prefix}playground.js"></script>
 </body>
 </html>
 """
+
+
+def build_playground_js(engine_prefix: str = "./engine/", ui_prefix: str = "./ui/") -> str:
+    return f"""import {{ redact, rehydrate }} from "{engine_prefix}redactor.js";
+import {{ processBrowserFile }} from "{engine_prefix}file_airlock.js";
+import {{ buildPrivacyReceipt }} from "{engine_prefix}receipt.js";
+import {{ openCanvasRedactor }} from "{ui_prefix}canvas_redactor.js";
+
+const PRESETS = {{
+  env: [
+    "AWS_ACCESS_KEY_ID=AKIA9X7K2M4P8Q1R5T3V",
+    "OPENAI_API_KEY=sk-proj-TestKey1234567890abcdefghij",
+    "IBAN=TR330006100519786457841326",
+    "STRIPE_KEY=sk_live_51TestStripeKey1234567890",
+  ].join("\\n"),
+  finance: [
+    "Customer: Acme Holding Inc.",
+    "IBAN: TR330006100519786457841326",
+    "Card: 4111 1111 1111 1111",
+    "ABA routing: 021000021 | VAT: DE123456789",
+  ].join("\\n"),
+  json: JSON.stringify({{
+    service: "billing-api",
+    api_key: "prod_secret_token_987654321",
+    db_dsn: "postgresql://admin:Sup3rSecret!@10.20.30.40:5432/prod",
+    version: "v2.4.1"
+  }}, null, 2),
+}};
+
+const UI_TEXT = {{
+  en: {{
+    navPg: "Playground", navAirlock: "Screenshot Airlock", navProof: "Zero-Network Proof", navPricing: "Pricing", navPrivacy: "Privacy",
+    ctaNav: "Add to Chrome — Free",
+    heroBadge: "Zero External Permissions · 100% Local Browser Airlock",
+    heroTitle: "Stop Leaking Secrets to AI. Re-hydrate Replies Locally.",
+    heroSub: "55+ secret detectors, .docx/.xlsx/.pdf Office Airlock, Screenshot EXIF Redactor, and format-preserving Synthetic tokens — zero bytes ever touch our servers.",
+    ctaPrimary: "Install Free Extension", ctaSecondary: "Try Live Below ↓",
+    pgTitle: "Interactive Zero-Server Workbench", pgSub: "Runs the exact MaskDock ES modules locally in your browser tab.",
+    pgLeft: "1. Raw Input & Live Detection", pgRight: "2. What AI Sees & Local Re-hydration",
+    lblInline: "Inline Leak Highlights", btnMask: "Mask Locally", btnCopy: "Copy Masked",
+    btnRehydrate: "Simulate AI Reply & Re-hydrate", btnReceipt: "Download Privacy Receipt",
+    airlockSec: "Office File & Screenshot Canvas Airlock",
+    fileTitle: "Native-ZIP File Airlock", fileSub: "Sanitize documents in memory before uploading to any AI chat (Max 5 MB).",
+    dropLabel: "Drop a file here or click to browse",
+    shotTitle: "Live Screenshot EXIF Redactor", shotSub: "Redact secrets on screenshots and strip 100% of EXIF/GPS metadata via Canvas.",
+    btnSampleShot: "Load Sample Leak Screenshot", lblUploadShot: "Upload Image",
+    proofTitle: "Verify in 10 Seconds — Zero-Network Proof",
+    pricingTitle: "Simple, Offline-First Pricing",
+    footerCopy: "0 bytes transmitted · MV3 Local Architecture",
+  }},
+  tr: {{
+    navPg: "Deneme Alanı", navAirlock: "Ekran Görüntüsü Kilidi", navProof: "Sıfır-Ağ Kanıtı", navPricing: "Fiyatlandırma", navPrivacy: "Gizlilik",
+    ctaNav: "Chrome'a Ekle — Ücretsiz",
+    heroBadge: "Harici İzin Yok · %100 Yerel Tarayıcı Hava Kilidi",
+    heroTitle: "Yapay Zekaya Sır Sızdırmayı Durdurun. Yanıtları Yerel Geri Açın.",
+    heroSub: "55+ sır algılayıcı, .docx/.xlsx/.pdf Ofis Kilidi, Ekran Görüntüsü EXIF Sansürü ve sentetik tokenlar — sunucularımıza tek bayt gitmez.",
+    ctaPrimary: "Ücretsiz Eklentiyi Kur", ctaSecondary: "Aşağıda Canlı Dene ↓",
+    pgTitle: "Etkileşimli Sıfır-Sunucu Çalışma Masası", pgSub: "MaskDock ES modüllerini doğrudan tarayıcınızda yerel çalıştırır.",
+    pgLeft: "1. Ham Girdi & Canlı Algılama", pgRight: "2. AI'nın Gördüğü & Yerel Geri Açma",
+    lblInline: "Satır İçi Sızıntı Vurguları", btnMask: "Yerel Maskele", btnCopy: "Maskeliyi Kopyala",
+    btnRehydrate: "AI Yanıtı Simüle Et & Geri Aç", btnReceipt: "Gizlilik Fişi İndir",
+    airlockSec: "Ofis Dosyası & Ekran Görüntüsü Hava Kilidi",
+    fileTitle: "Yerel-ZIP Dosya Hava Kilidi", fileSub: "Belgeleri yapay zekaya yüklemeden önce bellekte temizleyin (Maks 5 MB).",
+    dropLabel: "Dosyayı buraya bırakın veya seçmek için tıklayın",
+    shotTitle: "Canlı Ekran Görüntüsü EXIF Sansürü", shotSub: "Ekran görüntülerindeki sırları sansürleyin ve EXIF/GPS verisini %100 silin.",
+    btnSampleShot: "Örnek Sızıntılı Ekran Yükle", lblUploadShot: "Görsel Yükle",
+    proofTitle: "10 Saniyede Doğrulayın — Sıfır-Ağ Kanıtı",
+    pricingTitle: "Basit, Çevrimdışı-Öncelikli Fiyatlandırma",
+    footerCopy: "0 bayt iletildi · MV3 Yerel Mimari",
+  }},
+}};
+
+function renderInlineHighlights(container, rawText, findings) {{
+  while (container.firstChild) container.removeChild(container.firstChild);
+  if (!rawText) {{
+    container.textContent = "Waiting for input...";
+    return;
+  }}
+  let cursor = 0;
+  for (const f of findings) {{
+    if (f.start > cursor) {{
+      container.appendChild(document.createTextNode(rawText.slice(cursor, f.start)));
+    }}
+    const mark = document.createElement("mark");
+    mark.className = `md-mark md-mark-${{f.category || "api"}}`;
+    mark.textContent = rawText.slice(f.start, f.end);
+    mark.title = `${{f.tokenType}} (${{f.category}})`;
+    container.appendChild(mark);
+    cursor = f.end;
+  }}
+  if (cursor < rawText.length) {{
+    container.appendChild(document.createTextNode(rawText.slice(cursor)));
+  }}
+}}
+
+async function createSampleLeakPngFile() {{
+  const canvas = document.createElement("canvas");
+  canvas.width = 560;
+  canvas.height = 240;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#0F172A";
+  ctx.fillRect(0, 0, 560, 240);
+  ctx.fillStyle = "#34D399";
+  ctx.font = "bold 18px monospace";
+  ctx.fillText("CONFIDENTIAL PROD ENV", 24, 48);
+  ctx.fillStyle = "#FCA5A5";
+  ctx.font = "16px monospace";
+  ctx.fillText("AWS_KEY=AKIA9X7K2M4P8Q1R5T3V", 24, 100);
+  ctx.fillText("IBAN=TR330006100519786457841326", 24, 140);
+  ctx.fillStyle = "#94A3B8";
+  ctx.font = "13px sans-serif";
+  ctx.fillText("Drag a box over the red secrets and click Apply.", 24, 196);
+  const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+  return new File([blob], "sample_leak_screenshot.png", {{ type: "image/png" }});
+}}
+
+document.addEventListener("DOMContentLoaded", () => {{
+  let lang = "en";
+  let mode = "standard";
+  let lastVault = {{}};
+  let lastMasked = "";
+  let lastCategoryCounts = {{}};
+  let lastFindingsCount = 0;
+
+  const btnLang = document.getElementById("btn-lang");
+  const btnTheme = document.getElementById("btn-theme");
+  const btnSample = document.getElementById("btn-sample");
+  const presetFinance = document.getElementById("preset-finance");
+  const presetJson = document.getElementById("preset-json");
+  const presetClear = document.getElementById("preset-clear");
+  const btnMask = document.getElementById("btn-mask");
+  const btnCopyMasked = document.getElementById("btn-copy-masked");
+  const btnRehydrate = document.getElementById("btn-rehydrate");
+  const btnReceipt = document.getElementById("btn-receipt");
+  const txtInput = document.getElementById("txt-input");
+  const inlineHighlights = document.getElementById("inline-highlights");
+  const statSummary = document.getElementById("stat-summary");
+  const catSummary = document.getElementById("cat-summary");
+  const outMasked = document.getElementById("out-masked");
+  const outRehydrated = document.getElementById("out-rehydrated");
+  const inpFile = document.getElementById("inp-file");
+  const dropzone = document.getElementById("dropzone");
+  const outFile = document.getElementById("out-file");
+  const lnkDownload = document.getElementById("lnk-download");
+  const btnSampleShot = document.getElementById("btn-sample-screenshot");
+  const inpShotFile = document.getElementById("inp-shot-file");
+  const outShot = document.getElementById("out-shot");
+  const lnkShotDownload = document.getElementById("lnk-shot-download");
+  const segModeBtns = [
+    document.getElementById("seg-mode-standard"),
+    document.getElementById("seg-mode-code"),
+    document.getElementById("seg-mode-synthetic"),
+  ];
+
+  function applyLang() {{
+    const t = UI_TEXT[lang] || UI_TEXT.en;
+    document.documentElement.lang = lang;
+    btnLang.textContent = lang.toUpperCase();
+    document.getElementById("nav-pg").textContent = t.navPg;
+    document.getElementById("nav-airlock").textContent = t.navAirlock;
+    document.getElementById("nav-proof").textContent = t.navProof;
+    document.getElementById("nav-pricing").textContent = t.navPricing;
+    document.getElementById("nav-privacy").textContent = t.navPrivacy;
+    document.getElementById("cta-nav-install").textContent = t.ctaNav;
+    document.getElementById("hero-badge").textContent = t.heroBadge;
+    document.getElementById("hero-title").textContent = t.heroTitle;
+    document.getElementById("hero-sub").textContent = t.heroSub;
+    document.getElementById("cta-hero-primary").textContent = t.ctaPrimary;
+    document.getElementById("cta-hero-secondary").textContent = t.ctaSecondary;
+    document.getElementById("pg-title").textContent = t.pgTitle;
+    document.getElementById("pg-sub").textContent = t.pgSub;
+    document.getElementById("pg-left-title").textContent = t.pgLeft;
+    document.getElementById("pg-right-title").textContent = t.pgRight;
+    document.getElementById("lbl-inline").textContent = t.lblInline;
+    btnMask.textContent = t.btnMask;
+    btnCopyMasked.textContent = t.btnCopy;
+    btnRehydrate.textContent = t.btnRehydrate;
+    btnReceipt.textContent = t.btnReceipt;
+    document.getElementById("airlock-sec-title").textContent = t.airlockSec;
+    document.getElementById("file-card-title").textContent = t.fileTitle;
+    document.getElementById("file-card-sub").textContent = t.fileSub;
+    document.getElementById("dropzone-label").textContent = t.dropLabel;
+    document.getElementById("shot-card-title").textContent = t.shotTitle;
+    document.getElementById("shot-card-sub").textContent = t.shotSub;
+    btnSampleShot.textContent = t.btnSampleShot;
+    document.getElementById("lbl-upload-shot").textContent = t.lblUploadShot;
+    document.getElementById("proof-title").textContent = t.proofTitle;
+    document.getElementById("pricing-title").textContent = t.pricingTitle;
+    document.getElementById("footer-copy").textContent = t.footerCopy;
+  }}
+
+  function runMask() {{
+    const raw = txtInput.value || "";
+    const res = redact(raw, {{ mode }});
+    lastVault = res.vaultEntries;
+    lastMasked = res.maskedText;
+    lastFindingsCount = res.findings.length;
+    lastCategoryCounts = {{}};
+    for (const f of res.findings) {{
+      const c = f.category || "api";
+      lastCategoryCounts[c] = (lastCategoryCounts[c] || 0) + 1;
+    }}
+
+    renderInlineHighlights(inlineHighlights, raw, res.findings);
+    outMasked.textContent = res.maskedText || "(empty)";
+    outRehydrated.hidden = true;
+    statSummary.textContent = `${{res.stats.totalFindings}} findings · ${{res.stats.durationMs}} ms`;
+    statSummary.className = res.stats.totalFindings > 0 ? "md-pill warn" : "md-pill";
+
+    while (catSummary.firstChild) catSummary.removeChild(catSummary.firstChild);
+    const cats = Object.entries(lastCategoryCounts);
+    if (cats.length > 0) {{
+      catSummary.hidden = false;
+      for (const [cat, cnt] of cats) {{
+        const pill = document.createElement("span");
+        pill.className = "md-pill";
+        pill.textContent = `${{cat.toUpperCase()}}: ${{cnt}}`;
+        catSummary.appendChild(pill);
+      }}
+    }} else {{
+      catSummary.hidden = true;
+    }}
+  }}
+
+  btnTheme.addEventListener("click", () => {{
+    const cur = document.documentElement.getAttribute("data-theme");
+    document.documentElement.setAttribute("data-theme", cur === "light" ? "dark" : "light");
+  }});
+
+  btnLang.addEventListener("click", () => {{
+    lang = lang === "en" ? "tr" : "en";
+    applyLang();
+  }});
+
+  segModeBtns.forEach((btn) => {{
+    btn.addEventListener("click", () => {{
+      mode = btn.dataset.mode;
+      segModeBtns.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+      runMask();
+    }});
+  }});
+
+  btnSample.addEventListener("click", () => {{ txtInput.value = PRESETS.env; runMask(); }});
+  presetFinance.addEventListener("click", () => {{ txtInput.value = PRESETS.finance; runMask(); }});
+  presetJson.addEventListener("click", () => {{ txtInput.value = PRESETS.json; runMask(); }});
+  presetClear.addEventListener("click", () => {{ txtInput.value = ""; runMask(); }});
+  txtInput.addEventListener("input", runMask);
+  btnMask.addEventListener("click", runMask);
+
+  btnCopyMasked.addEventListener("click", async () => {{
+    if (lastMasked && navigator.clipboard?.writeText) {{
+      await navigator.clipboard.writeText(lastMasked);
+      btnCopyMasked.textContent = "Copied";
+      setTimeout(() => applyLang(), 1200);
+    }}
+  }});
+
+  btnRehydrate.addEventListener("click", () => {{
+    if (!lastMasked) return;
+    outRehydrated.hidden = false;
+    outRehydrated.textContent = `AI Reply (Locally Re-hydrated):\\n${{rehydrate(lastMasked, lastVault)}}`;
+  }});
+
+  btnReceipt.addEventListener("click", () => {{
+    const receipt = buildPrivacyReceipt({{
+      categoryCounts: lastCategoryCounts,
+      blockedCount: lastFindingsCount,
+      tokenCount: Object.keys(lastVault).length,
+      mode,
+    }});
+    const blob = new Blob([JSON.stringify(receipt, null, 2)], {{ type: "application/json" }});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "maskdock-privacy-receipt.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }});
+
+  async function handleFile(file) {{
+    if (!file) return;
+    const res = await processBrowserFile(file, {{ mode }});
+    outFile.hidden = false;
+    outFile.textContent = `[${{res.status}}] ${{res.message}} (Findings: ${{res.findings.length}})`;
+    if (res.safeToUpload && res.cleanFile) {{
+      lnkDownload.href = URL.createObjectURL(res.cleanFile);
+      lnkDownload.download = `clean_${{file.name}}`;
+      lnkDownload.textContent = `Download Clean ${{file.name}}`;
+      lnkDownload.hidden = false;
+    }} else if (res.summaryBytes) {{
+      const summaryBlob = new Blob([res.summaryBytes], {{ type: "text/plain" }});
+      lnkDownload.href = URL.createObjectURL(summaryBlob);
+      lnkDownload.download = `${{file.name}}_masked_summary.txt`;
+      lnkDownload.textContent = "Download Masked .TXT Summary";
+      lnkDownload.hidden = false;
+    }} else {{
+      lnkDownload.hidden = true;
+    }}
+  }}
+
+  inpFile.addEventListener("change", () => handleFile(inpFile.files?.[0]));
+  dropzone.addEventListener("dragover", (e) => {{ e.preventDefault(); dropzone.classList.add("dragover"); }});
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+  dropzone.addEventListener("drop", (e) => {{
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    const f = e.dataTransfer?.files?.[0];
+    if (f) handleFile(f);
+  }});
+
+  async function runCanvasDemo(file) {{
+    if (!file) return;
+    const out = await openCanvasRedactor(file, {{ lang }});
+    if ((out.action === "apply" || out.action === "original") && out.file) {{
+      outShot.hidden = false;
+      outShot.textContent = `Clean PNG ready: ${{out.file.name}} (${{out.file.size}} bytes, EXIF stripped)`;
+      lnkShotDownload.href = URL.createObjectURL(out.file);
+      lnkShotDownload.download = out.file.name;
+      lnkShotDownload.hidden = false;
+    }}
+  }}
+
+  btnSampleShot.addEventListener("click", async () => {{
+    const sampleFile = await createSampleLeakPngFile();
+    await runCanvasDemo(sampleFile);
+  }});
+
+  inpShotFile.addEventListener("change", () => runCanvasDemo(inpShotFile.files?.[0]));
+  applyLang();
+}});
+"""
+
 
 PRIVACY_HTML = """<!doctype html>
 <html lang="en">
@@ -306,7 +693,7 @@ PRIVACY_HTML = """<!doctype html>
   <header class="md-row">
     <div>
       <h1 class="md-title">MaskDock Privacy Policy</h1>
-      <p class="md-subtitle">Zero Data Collection • 100% Local Processing • MV3 Minimal Permissions</p>
+      <p class="md-subtitle">Zero Data Collection · 100% Local Processing · MV3 Minimal Permissions</p>
     </div>
     <a class="md-btn md-btn-ghost" href="./index.html">Back to Home</a>
   </header>
@@ -315,134 +702,35 @@ PRIVACY_HTML = """<!doctype html>
     <h2 class="md-title">1. Zero Data Collection &amp; Zero Telemetry</h2>
     <p class="md-subtitle">
       MaskDock does not collect, transmit, sell, or log any personal data, prompts, files, secrets, or browsing history.
-      All secret detection, file sanitization (<code>.env</code>, <code>.csv</code>, <code>.docx</code>, <code>.xlsx</code>),
-      and token rehydration execute 100% locally inside your browser.
+      All secret detection, file sanitization (.env, .csv, .docx, .xlsx, .pdf), screenshot EXIF stripping,
+      and token re-hydration execute 100% locally inside your browser.
     </p>
   </section>
 
   <section class="md-card md-stack">
     <h2 class="md-title">2. RAM-Only Secret Vault (chrome.storage.session)</h2>
     <p class="md-subtitle">
-      Temporary mappings between masked tokens (e.g., <code>[[MD_AWS_KEY_01]]</code>) and original values are stored
-      exclusively in volatile <code>chrome.storage.session</code> with <code>TRUSTED_CONTEXTS</code> access level inside
-      the extension Service Worker. They are never written to disk and are automatically cleared when the tab or browser closes.
+      Temporary mappings between masked tokens and original values are stored exclusively in volatile
+      chrome.storage.session with TRUSTED_CONTEXTS access level inside the extension Service Worker.
+      They are never written to disk and are cleared when the tab or browser closes.
     </p>
   </section>
 
   <section class="md-card md-stack">
     <h2 class="md-title">3. Exact Permission Justifications (Chrome Web Store &amp; Edge Add-ons)</h2>
     <ul class="site-list">
-      <li><strong><code>storage</code>:</strong> Stores local user preferences (theme, detection categories, custom dictionary) in <code>chrome.storage.local</code> and ephemeral token maps in <code>chrome.storage.session</code>.</li>
-      <li><strong><code>activeTab</code>:</strong> Allows the popup to read current-tab redaction stats and clear the active tab's RAM vault on user click.</li>
-      <li><strong><code>host_permissions</code> (6 AI chat hosts only):</strong> Scoped strictly to <code>chatgpt.com</code>, <code>claude.ai</code>, <code>gemini.google.com</code>, <code>chat.deepseek.com</code>, <code>perplexity.ai</code>, and <code>copilot.microsoft.com</code> so the local airlock can protect paste, file upload, and outgoing fetch requests.</li>
-      <li><strong><code>optional_host_permissions</code> (<code>https://*/*</code>):</strong> Never requested automatically. Requested one-time via <code>chrome.permissions.request()</code> only when a Pro user explicitly adds a custom internal AI domain or clicks "Activate with Polar Key" (which validates the key once against <code>https://api.polar.sh/v1/customer-portal/license-keys/validate</code>).</li>
+      <li><strong>storage:</strong> Stores local user preferences in chrome.storage.local and ephemeral token maps in chrome.storage.session.</li>
+      <li><strong>activeTab:</strong> Allows the popup to read current-tab redaction stats and clear the active tab's RAM vault on user click.</li>
+      <li><strong>host_permissions (6 AI chat hosts only):</strong> Scoped strictly to chatgpt.com, claude.ai, gemini.google.com, chat.deepseek.com, perplexity.ai, and copilot.microsoft.com.</li>
+      <li><strong>optional_host_permissions (https://*/*):</strong> Never requested automatically. Requested one-time via chrome.permissions.request() only when a Pro user explicitly adds a custom domain or clicks Activate with Polar Key.</li>
     </ul>
   </section>
 
-  <section class="md-card md-stack">
-    <h2 class="md-title">4. Offline-First Licensing</h2>
-    <p class="md-subtitle">
-      Offline ECDSA P-256 license tokens are verified locally via WebCrypto with zero network calls.
-      Optional Polar.sh license key activation transmits only the license key and optional organization ID to Polar.sh
-      when the user explicitly clicks the activation button.
-    </p>
-  </section>
-
   <footer class="md-footer-trust">
-    MaskDock • Zero-Cloud AI Privacy Airlock • Last Updated: 2026
+    MaskDock · Zero-Cloud AI Privacy Airlock · Last Updated: 2026
   </footer>
 </body>
 </html>
-"""
-
-PLAYGROUND_JS = """import { redact, rehydrate } from "./engine/redactor.js";
-import { processBrowserFile } from "./engine/file_airlock.js";
-
-const SAMPLE_LEAK = [
-  "Customer: Acme Holding Inc.",
-  "AWS_ACCESS_KEY_ID=AKIA9X7K2M4P8Q1R5T3V",
-  "OPENAI_API_KEY=sk-proj-TestKey1234567890abcdefghij",
-  "IBAN: TR330006100519786457841326",
-  "Card: 4111 1111 1111 1111",
-  "TCKN: 10000000146 | Contact: dev@acme.io",
-].join("\\n");
-
-let lastVault = {};
-let lastMasked = "";
-
-document.addEventListener("DOMContentLoaded", () => {
-  const btnTheme = document.getElementById("btn-theme");
-  const btnSample = document.getElementById("btn-sample");
-  const btnMask = document.getElementById("btn-mask");
-  const btnRehydrate = document.getElementById("btn-rehydrate");
-  const txtInput = document.getElementById("txt-input");
-  const selMode = document.getElementById("sel-mode");
-  const statSummary = document.getElementById("stat-summary");
-  const outMasked = document.getElementById("out-masked");
-  const outRehydrated = document.getElementById("out-rehydrated");
-  const inpFile = document.getElementById("inp-file");
-  const dropzone = document.getElementById("dropzone");
-  const outFile = document.getElementById("out-file");
-  const lnkDownload = document.getElementById("lnk-download");
-
-  if (btnTheme) {
-    btnTheme.addEventListener("click", () => {
-      const cur = document.documentElement.getAttribute("data-theme");
-      document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
-    });
-  }
-
-  function runMask() {
-    const res = redact(txtInput.value || "", { mode: selMode.value });
-    lastVault = res.vaultEntries;
-    lastMasked = res.maskedText;
-    outMasked.textContent = res.maskedText || "(empty)";
-    outRehydrated.hidden = true;
-    statSummary.textContent = `${res.stats.totalFindings} findings • ${res.stats.durationMs} ms`;
-    statSummary.className = res.stats.totalFindings > 0 ? "md-pill warn" : "md-pill";
-  }
-
-  btnSample.addEventListener("click", () => {
-    txtInput.value = SAMPLE_LEAK;
-    runMask();
-  });
-
-  btnMask.addEventListener("click", runMask);
-
-  btnRehydrate.addEventListener("click", () => {
-    if (!lastMasked) return;
-    const simulatedAiReply = `AI Reply (Locally Rehydrated):\\n${rehydrate(lastMasked, lastVault)}`;
-    outRehydrated.hidden = false;
-    outRehydrated.textContent = simulatedAiReply;
-  });
-
-  async function handleFile(file) {
-    if (!file) return;
-    const res = await processBrowserFile(file, { mode: selMode.value });
-    outFile.hidden = false;
-    outFile.textContent = `[${res.status}] ${res.message} (Findings: ${res.findings.length})`;
-    if (res.safeToUpload && res.cleanFile) {
-      const url = URL.createObjectURL(res.cleanFile);
-      lnkDownload.href = url;
-      lnkDownload.download = `clean_${file.name}`;
-      lnkDownload.textContent = `Download Clean ${file.name}`;
-      lnkDownload.hidden = false;
-    } else {
-      lnkDownload.hidden = true;
-    }
-  }
-
-  inpFile.addEventListener("change", () => handleFile(inpFile.files?.[0]));
-
-  if (dropzone) {
-    dropzone.addEventListener("dragover", (e) => e.preventDefault());
-    dropzone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      const f = e.dataTransfer?.files?.[0];
-      if (f) handleFile(f);
-    });
-  }
-});
 """
 
 
@@ -450,19 +738,19 @@ def build_site() -> Path:
     if DIST_SITE.exists():
         shutil.rmtree(DIST_SITE)
     (DIST_SITE / "engine").mkdir(parents=True, exist_ok=True)
+    (DIST_SITE / "ui").mkdir(parents=True, exist_ok=True)
 
-    # Copy all engine/*.js modules
     for js_file in sorted((EXT_DIR / "engine").glob("*.js")):
         shutil.copy2(js_file, DIST_SITE / "engine" / js_file.name)
 
-    # Build combined styles.css
+    shutil.copy2(EXT_DIR / "ui" / "canvas_redactor.js", DIST_SITE / "ui" / "canvas_redactor.js")
+
     base_css = (EXT_DIR / "ui" / "styles.css").read_text(encoding="utf-8")
     (DIST_SITE / "styles.css").write_text(base_css + "\n" + SITE_EXTRA_CSS, encoding="utf-8")
 
-    # Write static pages & playground module
-    (DIST_SITE / "index.html").write_text(INDEX_HTML, encoding="utf-8")
+    (DIST_SITE / "index.html").write_text(build_index_html("./", "./privacy.html"), encoding="utf-8")
     (DIST_SITE / "privacy.html").write_text(PRIVACY_HTML, encoding="utf-8")
-    (DIST_SITE / "playground.js").write_text(PLAYGROUND_JS, encoding="utf-8")
+    (DIST_SITE / "playground.js").write_text(build_playground_js("./engine/", "./ui/"), encoding="utf-8")
 
     return DIST_SITE
 
@@ -471,7 +759,7 @@ if __name__ == "__main__":
     try:
         out = build_site()
         files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
-        print(f"OK site={out} files={len(files)} items={files}")
+        print(f"OK site={out} files={len(files)}")
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(1)

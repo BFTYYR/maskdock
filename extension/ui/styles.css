@@ -29,11 +29,11 @@
     --md-muted: #475569;
     --md-border: #E2E8F0;
     --md-safe: #047857;
-    --md-safe-text: #047857;
+    --md-safe-text: #065F46;
     --md-warn: #D97706;
-    --md-warn-text: #B45309;
+    --md-warn-text: #92400E;
     --md-crit: #DC2626;
-    --md-crit-text: #B91C1C;
+    --md-crit-text: #991B1B;
   }
 }
 
@@ -45,11 +45,11 @@
   --md-muted: #475569;
   --md-border: #E2E8F0;
   --md-safe: #047857;
-  --md-safe-text: #047857;
+  --md-safe-text: #065F46;
   --md-warn: #D97706;
-  --md-warn-text: #B45309;
+  --md-warn-text: #92400E;
   --md-crit: #DC2626;
-  --md-crit-text: #B91C1C;
+  --md-crit-text: #991B1B;
 }
 
 *, *::before, *::after {

@@ -205,7 +205,10 @@ function redactSingleChunk(text, options, state, baseOffset = 0) {
 
     let token = state.valueToToken[m.value];
     if (!token) {
-      const counterKey = mode === "synthetic" ? `SYN_${m.tokenType}` : m.tokenType;
+      const synShared = new Set(["IBAN", "CARD", "EMAIL", "PRIVATE_IP", "PHONE", "TCKN", "SSN", "ABA_ROUTING"]);
+      const counterKey = mode === "synthetic"
+        ? (synShared.has(m.tokenType) ? `SYN_${m.tokenType}` : "SYN_SECRET")
+        : m.tokenType;
       const nextCount = (state.counters[counterKey] || 0) + 1;
       state.counters[counterKey] = nextCount;
       token = formatToken(m.tokenType, nextCount, mode);
