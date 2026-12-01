@@ -1,6 +1,6 @@
 // Trusted Service Worker: holds the Zero-Trust Vault in chrome.storage.session (TRUSTED_CONTEXTS)
 
-import { redact, rehydrate } from "./engine/redactor.js";
+import { redact, rehydrate, scanMatches, hashValueSync } from "./engine/redactor.js";
 import { processFileBytes } from "./engine/file_airlock.js";
 import {
   CHECKOUT_URL,
@@ -24,6 +24,13 @@ async function getEntitlements() {
   return await resolveEntitlements({ proLicense });
 }
 
+function maskPreview(val) {
+  const s = String(val || "");
+  if (s.length <= 6) return "••••";
+  if (s.length <= 10) return `••••${s.slice(-2)}`;
+  return `${s.slice(0, 4)}••••${s.slice(-4)}`;
+}
+
 function getFileExtensionLower(fileName) {
   const base = (fileName || "").split(/[\\/]/).pop() || "";
   const dot = base.toLowerCase().lastIndexOf(".");
@@ -41,6 +48,8 @@ async function loadVault(tabId) {
   return {
     valueToToken: {},
     tokenToValue: {},
+    tokenMeta: {},
+    categoryCounts: {},
     counters: {},
     blockedCount: 0,
     ignoreHashes: [],
@@ -62,7 +71,7 @@ chrome.tabs?.onRemoved?.addListener((tabId) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  const tabId = sender?.tab?.id ?? message?.tabId ?? "global";
+  const tabId = message?.tabId ?? sender?.tab?.id ?? "global";
 
   (async () => {
     const vault = await loadVault(tabId);
@@ -78,6 +87,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const reqMode = message.mode || "standard";
         if (reqMode === "code") {
           const gate = checkFeatureGate(ent, "code_token_mode");
+          if (!gate.allowed) {
+            return {
+              ok: false,
+              upgradeRequired: true,
+              checkoutUrl: CHECKOUT_URL,
+              error: gate.reason,
+            };
+          }
+        }
+        if (reqMode === "synthetic") {
+          const gate = checkFeatureGate(ent, "synthetic_mode");
           if (!gate.allowed) {
             return {
               ok: false,
@@ -103,10 +123,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const res = redact(message.text || "", {
           mode: reqMode,
           customTerms: cappedTerms,
+          ignoredHashes: vault.ignoreHashes || [],
           sessionState,
         });
         if (res.findings.length > 0) {
           vault.blockedCount += res.findings.length;
+          vault.tokenMeta = vault.tokenMeta || {};
+          vault.categoryCounts = vault.categoryCounts || {};
+          for (const f of res.findings) {
+            vault.tokenMeta[f.token] = { category: f.category || "api", tokenType: f.tokenType };
+            const cat = f.category || "api";
+            vault.categoryCounts[cat] = (vault.categoryCounts[cat] || 0) + 1;
+          }
           await saveVault(tabId, vault);
         }
         return {
@@ -207,6 +235,55 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           await saveVault(tabId, vault);
         }
         return { ok: true };
+      }
+
+      case "IGNORE_SESSION_TEXT": {
+        const matches = scanMatches(message.text || "");
+        let added = 0;
+        for (const m of matches) {
+          const h = hashValueSync(m.value);
+          if (!vault.ignoreHashes.includes(h)) {
+            vault.ignoreHashes.push(h);
+            if (vault.ignoreHashes.length > 100) vault.ignoreHashes.shift();
+            added++;
+          }
+        }
+        if (added > 0) await saveVault(tabId, vault);
+        return { ok: true, added };
+      }
+
+      case "LIST_VAULT_TOKENS": {
+        const tokens = Object.entries(vault.tokenToValue || {}).map(([token, val]) => ({
+          token,
+          category: vault.tokenMeta?.[token]?.category || "api",
+          tokenType: vault.tokenMeta?.[token]?.tokenType || "SECRET",
+          preview: maskPreview(val),
+        }));
+        return {
+          ok: true,
+          tokens,
+          blockedCount: vault.blockedCount || 0,
+          tokenCount: tokens.length,
+        };
+      }
+
+      case "REVEAL_SINGLE_TOKEN": {
+        const tok = String(message.token || "");
+        const has = Object.prototype.hasOwnProperty.call(vault.tokenToValue || {}, tok);
+        return {
+          ok: has,
+          token: tok,
+          value: has ? vault.tokenToValue[tok] : null,
+        };
+      }
+
+      case "GET_RECEIPT_DATA": {
+        return {
+          ok: true,
+          categoryCounts: vault.categoryCounts || {},
+          blockedCount: vault.blockedCount || 0,
+          tokenCount: Object.keys(vault.tokenToValue || {}).length,
+        };
       }
 
       case "CLEAR_VAULT": {

@@ -1,5 +1,5 @@
-// ISOLATED world content script: intercepts paste, drop, file input, and submit;
-// delegates vault storage & masking to Trusted Service Worker (background.js).
+// ISOLATED world content script: intercepts paste (text + image), drop, file input, and submit;
+// handles streaming SSE & <pre><code> rehydration, SPA navigation, and session ignore.
 
 (async () => {
   if (window.__maskdockContentLoaded) return;
@@ -12,7 +12,7 @@
   );
 
   const [
-    { scanMatches },
+    { scanMatches, hashValueSync },
     { getSiteAdapter, findResponseContainers },
     { resolveEditorTarget, readEditorText, writeEditorText, injectCleanFiles, captureSelectionSnapshot, spliceSnapshotText },
     { showPromptBar, showAlertToast, attachResponseBadge },
@@ -23,8 +23,9 @@
     import(getUrl("ui/shadow_bar.js")),
   ]);
 
-  const TOKEN_HINT_RE = /\[\[MD_[A-Z0-9_]+_\d{2}\]\]/;
+  const TOKEN_HINT_RE = /\[\[MD_[A-Z0-9_]+_\d{2}\]\]|\bMD_[A-Z0-9_]+_\d{2}\b|\bsk_test_maskdock_\d{6}\b|\bredacted\.\d{2}@maskdock\.invalid\b|\b10\.255\.\d{1,3}\.\d{1,3}\b|\bTR\d{2}0006100519786457\d{6}\b|\b411111\d{10}\b|\b078-05-\d{4}\b|\+1555010\d{4}\b/;
   const allowedOnceTexts = new Set();
+  const sessionIgnoredHashes = new Set();
 
   function sendToBackground(payload) {
     return new Promise((resolve, reject) => {
@@ -52,20 +53,78 @@
   }
 
   function replaceTextNodes(rootEl, text) {
-    // Preserve badge host if present
     const badge = rootEl.querySelector(":scope > .maskdock-badge-host");
+    if (rootEl.tagName === "PRE") {
+      const codeEl = rootEl.querySelector(":scope > code");
+      if (codeEl) {
+        codeEl.textContent = text;
+        if (badge && !rootEl.contains(badge)) rootEl.appendChild(badge);
+        return;
+      }
+    }
     rootEl.textContent = text;
     if (badge) rootEl.appendChild(badge);
   }
 
-  // 1. Intercept Paste
+  function getContainerRawText(containerEl) {
+    const clone = containerEl.cloneNode(true);
+    const badge = clone.querySelector(":scope > .maskdock-badge-host");
+    if (badge) badge.remove();
+    return clone.textContent || "";
+  }
+
+  function extractPastedImageFile(clipboardData) {
+    if (!clipboardData) return null;
+    if (clipboardData.items) {
+      for (const item of Array.from(clipboardData.items)) {
+        if (item.kind === "file" && item.type && item.type.startsWith("image/")) {
+          const f = item.getAsFile();
+          if (f) return f;
+        }
+      }
+    }
+    if (clipboardData.files) {
+      for (const f of Array.from(clipboardData.files)) {
+        if (f.type && f.type.startsWith("image/")) return f;
+      }
+    }
+    return null;
+  }
+
+  // 1. Intercept Paste (Images -> Canvas Airlock, Text -> Secret Airlock)
   document.addEventListener("paste", async (ev) => {
+    const imageFile = extractPastedImageFile(ev.clipboardData);
+    if (imageFile) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      try {
+        const entRes = await sendToBackground({ type: "GET_ENTITLEMENTS" });
+        if (!entRes?.entitlements?.features?.screenshot_redactor) {
+          showAlertToast("Screenshot Canvas Airlock requires MaskDock Pro.", true);
+          return;
+        }
+        const { openCanvasRedactor } = await import(getUrl("ui/canvas_redactor.js"));
+        const out = await openCanvasRedactor(imageFile);
+        if ((out.action === "apply" || out.action === "original") && out.file) {
+          const adapter = getSiteAdapter();
+          const fileInput = document.querySelector(adapter.fileInputs.join(","));
+          if (fileInput) {
+            injectCleanFiles(fileInput, [out.file]);
+          }
+          showAlertToast(`Screenshot Airlock: ${out.file.name} attached (EXIF stripped).`, false);
+        }
+      } catch (err) {
+        showAlertToast(`Screenshot Airlock error: ${err?.message || err}`, true);
+      }
+      return;
+    }
+
     const editor = resolveEditorTarget(ev.target);
     if (!editor) return;
     const pasted = ev.clipboardData?.getData("text/plain") || "";
     if (!pasted) return;
 
-    const matches = scanMatches(pasted);
+    const matches = scanMatches(pasted, { ignoredHashes: sessionIgnoredHashes });
     if (matches.length === 0) return;
 
     ev.preventDefault();
@@ -74,6 +133,11 @@
     const snapshot = captureSelectionSnapshot(editor);
     const res = await sendToBackground({ type: "MASK_TEXT", text: pasted });
     if (!res?.ok) return;
+
+    if (!res.findings || res.findings.length === 0) {
+      writeEditorText(editor, spliceSnapshotText(snapshot, pasted));
+      return;
+    }
 
     const combinedMasked = spliceSnapshotText(snapshot, res.maskedText);
     const combinedRaw = spliceSnapshotText(snapshot, pasted);
@@ -86,6 +150,11 @@
       },
       onAllowOnce: () => {
         allowedOnceTexts.add(hashText(combinedRaw));
+        writeEditorText(editor, combinedRaw);
+      },
+      onIgnoreSession: async () => {
+        for (const m of matches) sessionIgnoredHashes.add(hashValueSync(m.value));
+        await sendToBackground({ type: "IGNORE_SESSION_TEXT", text: pasted });
         writeEditorText(editor, combinedRaw);
       },
     });
@@ -102,14 +171,14 @@
       return;
     }
 
-    const matches = scanMatches(text);
+    const matches = scanMatches(text, { ignoredHashes: sessionIgnoredHashes });
     if (matches.length === 0) return;
 
     ev.preventDefault();
     ev.stopImmediatePropagation();
 
     const res = await sendToBackground({ type: "MASK_TEXT", text });
-    if (!res?.ok) return;
+    if (!res?.ok || !res.findings || res.findings.length === 0) return;
 
     showPromptBar({
       count: res.findings.length,
@@ -124,6 +193,10 @@
           type: "ALLOW_ONCE_HASH",
           hash: h,
         }, "*");
+      },
+      onIgnoreSession: async () => {
+        for (const m of matches) sessionIgnoredHashes.add(hashValueSync(m.value));
+        await sendToBackground({ type: "IGNORE_SESSION_TEXT", text });
       },
     });
   }
@@ -232,12 +305,12 @@
     const editor = resolveEditorTarget(ev.target);
     const droppedText = dt.getData("text/plain") || "";
     if (!editor || !droppedText) return;
-    if (scanMatches(droppedText).length === 0) return;
+    if (scanMatches(droppedText, { ignoredHashes: sessionIgnoredHashes }).length === 0) return;
 
     ev.preventDefault();
     ev.stopImmediatePropagation();
     const res = await sendToBackground({ type: "MASK_TEXT", text: droppedText });
-    if (!res?.ok) return;
+    if (!res?.ok || !res.findings || res.findings.length === 0) return;
     showPromptBar({
       count: res.findings.length,
       types: res.findings.map((f) => f.tokenType),
@@ -266,36 +339,76 @@
     }
   });
 
-  // 5. Observe AI response containers for [[MD_...]] tokens
+  // 5. Observe AI response containers & <pre><code> blocks for streaming tokens
+  function attachHandlers(targetEl) {
+    attachResponseBadge(targetEl, {
+      onRehydrate: async (containerEl, btn) => {
+        const raw = getContainerRawText(containerEl);
+        const res = await sendToBackground({ type: "REHYDRATE_TEXT", text: raw });
+        if (res?.ok && res.restoredText) {
+          replaceTextNodes(containerEl, res.restoredText);
+          btn.textContent = "Geri Açıldı";
+        }
+      },
+      onCopyOriginal: async (containerEl, btn) => {
+        const raw = getContainerRawText(containerEl);
+        const res = await sendToBackground({ type: "REHYDRATE_TEXT", text: raw });
+        if (res?.ok && res.restoredText && navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(res.restoredText);
+          btn.textContent = "Kopyalandı";
+        }
+      },
+    });
+  }
+
   function scanResponses() {
     const containers = findResponseContainers(document);
     for (const el of containers) {
       const text = el.textContent || "";
-      if (!TOKEN_HINT_RE.test(text)) continue;
-      attachResponseBadge(el, {
-        onRehydrate: async (containerEl, btn) => {
-          const raw = containerEl.textContent || "";
-          const res = await sendToBackground({ type: "REHYDRATE_TEXT", text: raw });
-          if (res?.ok && res.restoredText) {
-            replaceTextNodes(containerEl, res.restoredText);
-            btn.textContent = "Geri Açıldı";
-          }
-        },
-        onCopyOriginal: async (containerEl, btn) => {
-          const raw = containerEl.textContent || "";
-          const res = await sendToBackground({ type: "REHYDRATE_TEXT", text: raw });
-          if (res?.ok && res.restoredText && navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(res.restoredText);
-            btn.textContent = "Kopyalandı";
-          }
-        },
-      });
+      if (TOKEN_HINT_RE.test(text)) {
+        attachHandlers(el);
+      }
+      const preBlocks = el.querySelectorAll("pre");
+      for (const pre of preBlocks) {
+        if (TOKEN_HINT_RE.test(pre.textContent || "")) {
+          attachHandlers(pre);
+        }
+      }
     }
   }
 
-  const observer = new MutationObserver(() => scanResponses());
-  if (document.body) {
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-    scanResponses();
+  let scanTimer = null;
+  function scheduleScan() {
+    if (scanTimer) return;
+    scanTimer = setTimeout(() => {
+      scanTimer = null;
+      scanResponses();
+    }, 45);
   }
+
+  let lastHref = location.href;
+  const observer = new MutationObserver(() => {
+    if (location.href !== lastHref) {
+      lastHref = location.href;
+    }
+    scheduleScan();
+  });
+
+  function ensureObserver() {
+    if (document.body) {
+      observer.disconnect();
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+      scanResponses();
+    }
+  }
+
+  ensureObserver();
+  window.addEventListener("popstate", () => {
+    lastHref = location.href;
+    ensureObserver();
+  });
+  window.addEventListener("hashchange", () => {
+    lastHref = location.href;
+    ensureObserver();
+  });
 })();

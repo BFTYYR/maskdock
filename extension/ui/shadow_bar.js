@@ -108,7 +108,7 @@ export function dismissPromptBar() {
   activeHost = null;
 }
 
-export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllowOnce, onCancel }) {
+export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllowOnce, onIgnoreSession, onCancel }) {
   dismissPromptBar();
 
   const host = document.createElement("div");
@@ -160,6 +160,19 @@ export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllo
       onAllowOnce();
     });
     actions.appendChild(btnAllow);
+  }
+
+  if (typeof onIgnoreSession === "function") {
+    const btnIgnore = document.createElement("button");
+    btnIgnore.type = "button";
+    btnIgnore.className = "md-btn md-btn-ghost";
+    btnIgnore.dataset.action = "ignore-session";
+    btnIgnore.textContent = "Ignore for session";
+    btnIgnore.addEventListener("click", () => {
+      dismissPromptBar();
+      onIgnoreSession();
+    });
+    actions.appendChild(btnIgnore);
   }
 
   const btnCancel = document.createElement("button");
