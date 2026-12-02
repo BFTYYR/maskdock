@@ -128,6 +128,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         const res = redact(message.text || "", {
           mode: reqMode,
+          allowSynthetic: checkFeatureGate(ent, "synthetic_mode").allowed,
           customTerms: cappedTerms,
           ignoredHashes: vault.ignoreHashes || [],
           sessionState,
@@ -232,6 +233,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           restoredText,
           tokenCount: Object.keys(vault.tokenToValue).length,
         };
+      }
+
+      case "REHYDRATE_TOKENS": {
+        const ent = await getEntitlements();
+        if (!checkFeatureGate(ent, "auto_rehydrate").allowed) {
+          return { ok: false, upgradeRequired: true, map: {} };
+        }
+        const reqTokens = Array.isArray(message.tokens) ? message.tokens : [];
+        const map = {};
+        for (const tok of reqTokens) {
+          if (Object.prototype.hasOwnProperty.call(vault.tokenToValue || {}, tok)) {
+            map[tok] = vault.tokenToValue[tok];
+          }
+        }
+        return { ok: true, map };
       }
 
       case "IGNORE_ONCE_HASH": {

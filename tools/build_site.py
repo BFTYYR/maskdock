@@ -440,6 +440,7 @@ def build_playground_js(engine_prefix: str = "./engine/", ui_prefix: str = "./ui
 import {{ processBrowserFile }} from "{engine_prefix}file_airlock.js";
 import {{ buildPrivacyReceipt }} from "{engine_prefix}receipt.js";
 import {{ openCanvasRedactor }} from "{ui_prefix}canvas_redactor.js";
+import {{ getEffectiveTheme, syncThemeIconButton }} from "{ui_prefix}theme_icon.js";
 
 const PRESETS = {{
   env: [
@@ -622,6 +623,7 @@ document.addEventListener("DOMContentLoaded", () => {{
     document.getElementById("proof-title").textContent = t.proofTitle;
     document.getElementById("pricing-title").textContent = t.pricingTitle;
     document.getElementById("footer-copy").textContent = t.footerCopy;
+    syncThemeIconButton(btnTheme, lang);
   }}
 
   function runMask() {{
@@ -658,8 +660,9 @@ document.addEventListener("DOMContentLoaded", () => {{
   }}
 
   btnTheme.addEventListener("click", () => {{
-    const cur = document.documentElement.getAttribute("data-theme");
+    const cur = getEffectiveTheme();
     document.documentElement.setAttribute("data-theme", cur === "light" ? "dark" : "light");
+    syncThemeIconButton(btnTheme, lang);
   }});
 
   btnLang.addEventListener("click", () => {{
@@ -832,6 +835,7 @@ def build_site(
         shutil.copy2(js_file, DIST_SITE / "engine" / js_file.name)
 
     shutil.copy2(EXT_DIR / "ui" / "canvas_redactor.js", DIST_SITE / "ui" / "canvas_redactor.js")
+    shutil.copy2(EXT_DIR / "ui" / "theme_icon.js", DIST_SITE / "ui" / "theme_icon.js")
 
     base_css = (EXT_DIR / "ui" / "styles.css").read_text(encoding="utf-8")
     (DIST_SITE / "styles.css").write_text(base_css + "\n" + SITE_EXTRA_CSS, encoding="utf-8")

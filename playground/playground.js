@@ -2,6 +2,7 @@ import { redact, rehydrate } from "../extension/engine/redactor.js";
 import { processBrowserFile } from "../extension/engine/file_airlock.js";
 import { buildPrivacyReceipt } from "../extension/engine/receipt.js";
 import { openCanvasRedactor } from "../extension/ui/canvas_redactor.js";
+import { getEffectiveTheme, syncThemeIconButton } from "../extension/ui/theme_icon.js";
 
 const PRESETS = {
   env: [
@@ -184,6 +185,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("proof-title").textContent = t.proofTitle;
     document.getElementById("pricing-title").textContent = t.pricingTitle;
     document.getElementById("footer-copy").textContent = t.footerCopy;
+    syncThemeIconButton(btnTheme, lang);
   }
 
   function runMask() {
@@ -220,8 +222,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   btnTheme.addEventListener("click", () => {
-    const cur = document.documentElement.getAttribute("data-theme");
+    const cur = getEffectiveTheme();
     document.documentElement.setAttribute("data-theme", cur === "light" ? "dark" : "light");
+    syncThemeIconButton(btnTheme, lang);
   });
 
   btnLang.addEventListener("click", () => {

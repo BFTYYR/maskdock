@@ -15,17 +15,42 @@
     { scanMatches, hashValueSync },
     { getSiteAdapter, findResponseContainers },
     { resolveEditorTarget, readEditorText, writeEditorText, injectCleanFiles, captureSelectionSnapshot, spliceSnapshotText },
-    { showPromptBar, showAlertToast, attachResponseBadge },
+    { showPromptBar, showAlertToast, showAutoShieldToast, attachResponseBadge },
+    { t },
   ] = await Promise.all([
     import(getUrl("engine/redactor.js")),
     import(getUrl("adapters/sites.js")),
     import(getUrl("adapters/editor_bridge.js")),
     import(getUrl("ui/shadow_bar.js")),
+    import(getUrl("engine/i18n.js")),
   ]);
 
   const TOKEN_HINT_RE = /\[\[MD_[A-Z0-9_]+_\d{2}\]\]|\bMD_[A-Z0-9_]+_\d{2}\b|\bsk_test_maskdock_\d{6}\b|\bredacted\.\d{2}@maskdock\.invalid\b|\b10\.255\.\d{1,3}\.\d{1,3}\b|\bTR\d{2}0006100519786457\d{6}\b|\b411111\d{10}\b|\b078-05-\d{4}\b|\+1555010\d{4}\b/;
+  const TOKEN_GLOBAL_RE = /\[\[MD_[A-Z0-9_]+_\d{2}\]\]|\bMD_[A-Z0-9_]+_\d{2}\b|\bsk_test_maskdock_\d{6}\b|\bredacted\.\d{2}@maskdock\.invalid\b|\b10\.255\.\d{1,3}\.\d{1,3}\b|\bTR\d{2}0006100519786457\d{6}\b|\b411111\d{10}\b|\b078-05-\d{4}\b|\+1555010\d{4}\b/g;
   const allowedOnceTexts = new Set();
   const sessionIgnoredHashes = new Set();
+
+  let runtimeSettings = {
+    shieldEnabled: true,
+    actionMode: "review",
+    tokenMode: "standard",
+    autoRehydrate: false,
+  };
+
+  if (typeof chrome !== "undefined" && chrome.storage?.local) {
+    try {
+      const stored = await chrome.storage.local.get(runtimeSettings);
+      runtimeSettings = { ...runtimeSettings, ...stored };
+      chrome.storage.onChanged?.addListener((changes, area) => {
+        if (area !== "local") return;
+        for (const k of ["shieldEnabled", "actionMode", "tokenMode", "autoRehydrate"]) {
+          if (changes[k]) runtimeSettings[k] = changes[k].newValue;
+        }
+      });
+    } catch {
+      // Fallback to defaults
+    }
+  }
 
   function sendToBackground(payload) {
     return new Promise((resolve, reject) => {
@@ -131,7 +156,11 @@
     ev.stopImmediatePropagation();
 
     const snapshot = captureSelectionSnapshot(editor);
-    const res = await sendToBackground({ type: "MASK_TEXT", text: pasted });
+    const res = await sendToBackground({
+      type: "MASK_TEXT",
+      text: pasted,
+      mode: runtimeSettings.tokenMode || "standard",
+    });
     if (!res?.ok) return;
 
     if (!res.findings || res.findings.length === 0) {
@@ -141,6 +170,24 @@
 
     const combinedMasked = spliceSnapshotText(snapshot, res.maskedText);
     const combinedRaw = spliceSnapshotText(snapshot, pasted);
+
+    if (runtimeSettings.actionMode === "auto") {
+      writeEditorText(editor, combinedMasked);
+      showAutoShieldToast({
+        count: res.findings.length,
+        onUndo: () => {
+          allowedOnceTexts.add(hashText(combinedRaw));
+          writeEditorText(editor, combinedRaw);
+        },
+        onIgnore: async () => {
+          for (const m of matches) sessionIgnoredHashes.add(hashValueSync(m.value));
+          await sendToBackground({ type: "IGNORE_SESSION_TEXT", text: pasted });
+          allowedOnceTexts.add(hashText(combinedRaw));
+          writeEditorText(editor, combinedRaw);
+        },
+      });
+      return;
+    }
 
     showPromptBar({
       count: res.findings.length,
@@ -361,11 +408,59 @@
     });
   }
 
-  function scanResponses() {
+  function ghostHydrateElement(containerEl, tokenMap) {
+    const walker = document.createTreeWalker(containerEl, NodeFilter.SHOW_TEXT, null);
+    const textNodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.parentElement?.closest(".maskdock-badge-host, .md-ghost-hydrated")) continue;
+      if (TOKEN_HINT_RE.test(node.nodeValue || "")) textNodes.push(node);
+    }
+    for (const tn of textNodes) {
+      const txt = tn.nodeValue || "";
+      const frag = document.createDocumentFragment();
+      let cursor = 0;
+      let replaced = false;
+      TOKEN_GLOBAL_RE.lastIndex = 0;
+      let m;
+      while ((m = TOKEN_GLOBAL_RE.exec(txt)) !== null) {
+        const tok = m[0];
+        if (!Object.prototype.hasOwnProperty.call(tokenMap, tok)) continue;
+        replaced = true;
+        if (m.index > cursor) {
+          frag.appendChild(document.createTextNode(txt.slice(cursor, m.index)));
+        }
+        const span = document.createElement("span");
+        span.className = "md-ghost-hydrated";
+        span.dataset.mdToken = tok;
+        span.title = t("ghostHydratedTooltip");
+        span.style.borderBottom = "2px dotted #10B981";
+        span.style.cursor = "help";
+        span.textContent = tokenMap[tok];
+        frag.appendChild(span);
+        cursor = m.index + tok.length;
+      }
+      if (replaced) {
+        if (cursor < txt.length) frag.appendChild(document.createTextNode(txt.slice(cursor)));
+        tn.parentNode.replaceChild(frag, tn);
+      }
+    }
+  }
+
+  async function scanResponses() {
     const containers = findResponseContainers(document);
     for (const el of containers) {
       const text = el.textContent || "";
       if (TOKEN_HINT_RE.test(text)) {
+        if (runtimeSettings.autoRehydrate) {
+          const foundTokens = text.match(TOKEN_GLOBAL_RE) || [];
+          if (foundTokens.length > 0) {
+            const res = await sendToBackground({ type: "REHYDRATE_TOKENS", tokens: [...new Set(foundTokens)] }).catch(() => null);
+            if (res?.ok && res.map && Object.keys(res.map).length > 0) {
+              ghostHydrateElement(el, res.map);
+            }
+          }
+        }
         attachHandlers(el);
       }
       const preBlocks = el.querySelectorAll("pre");
@@ -403,12 +498,15 @@
   }
 
   ensureObserver();
+  document.documentElement.dataset.maskdockReady = "1";
   window.addEventListener("popstate", () => {
     lastHref = location.href;
     ensureObserver();
+  document.documentElement.dataset.maskdockReady = "1";
   });
   window.addEventListener("hashchange", () => {
     lastHref = location.href;
     ensureObserver();
+  document.documentElement.dataset.maskdockReady = "1";
   });
 })();

@@ -194,6 +194,66 @@ export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllo
   return host;
 }
 
+export function showAutoShieldToast({ count, onUndo, onIgnore, durationMs = 5000 }) {
+  dismissPromptBar();
+
+  const host = document.createElement("div");
+  host.id = "maskdock-shadow-host";
+  const shadow = host.attachShadow({ mode: "open" });
+
+  const style = document.createElement("style");
+  style.textContent = BAR_STYLES;
+  shadow.appendChild(style);
+
+  const bar = document.createElement("div");
+  bar.className = "md-bar";
+  bar.dataset.toast = "auto-shield";
+
+  const header = document.createElement("div");
+  header.className = "md-header";
+  header.textContent = t("autoShieldMasked", { count });
+  bar.appendChild(header);
+
+  const actions = document.createElement("div");
+  actions.className = "md-actions";
+
+  let timer = setTimeout(() => dismissPromptBar(), durationMs);
+
+  if (typeof onUndo === "function") {
+    const btnUndo = document.createElement("button");
+    btnUndo.type = "button";
+    btnUndo.className = "md-btn md-btn-warn";
+    btnUndo.dataset.action = "undo";
+    btnUndo.textContent = t("btnUndo");
+    btnUndo.addEventListener("click", () => {
+      clearTimeout(timer);
+      dismissPromptBar();
+      onUndo();
+    });
+    actions.appendChild(btnUndo);
+  }
+
+  if (typeof onIgnore === "function") {
+    const btnIgnore = document.createElement("button");
+    btnIgnore.type = "button";
+    btnIgnore.className = "md-btn md-btn-ghost";
+    btnIgnore.dataset.action = "ignore";
+    btnIgnore.textContent = t("btnIgnore");
+    btnIgnore.addEventListener("click", () => {
+      clearTimeout(timer);
+      dismissPromptBar();
+      onIgnore();
+    });
+    actions.appendChild(btnIgnore);
+  }
+
+  bar.appendChild(actions);
+  shadow.appendChild(bar);
+  document.documentElement.appendChild(host);
+  activeHost = host;
+  return host;
+}
+
 export function showAlertToast(message, isWarning = true) {
   dismissPromptBar();
 

@@ -9,6 +9,7 @@ import {
 } from "../engine/entitlements.js";
 import { t, resolveLang } from "../engine/i18n.js";
 import { buildPrivacyReceipt, renderPrivacyReceiptHtml } from "../engine/receipt.js";
+import { getEffectiveTheme, syncThemeIconButton } from "./theme_icon.js";
 
 const hasChromeStorage = typeof chrome !== "undefined" && Boolean(chrome.storage?.local);
 
@@ -22,6 +23,7 @@ const DEFAULT_OPTIONS = {
   theme: "auto",
   lang: "en",
   profile: "default",
+  autoRehydrate: false,
   categories: { ...PROFILE_PRESETS.default },
   customTerms: [],
   customDomains: [],
@@ -134,6 +136,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const inpDomain = document.getElementById("inp-custom-domain");
   const btnAddDomain = document.getElementById("btn-add-domain");
   const msgDomain = document.getElementById("msg-domain");
+  const swAutoRehydrate = document.getElementById("sw-auto-rehydrate");
+  const msgRules = document.getElementById("msg-rules");
   const btnLang = document.getElementById("btn-lang");
   const btnTheme = document.getElementById("btn-theme");
   const btnExport = document.getElementById("btn-export-policy");
@@ -175,6 +179,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("lbl-rule-infra").textContent = t("ruleInfra", {}, lang);
     document.getElementById("lbl-rule-crypto").textContent = t("ruleCrypto", {}, lang);
     document.getElementById("lbl-rule-custom").textContent = t("ruleCustom", {}, lang);
+    document.getElementById("lbl-auto-rehydrate").textContent = t("ruleAutoRehydrate", {}, lang);
+    syncThemeIconButton(btnTheme, lang);
     document.getElementById("sec-profiles-title").textContent = t("secProfilesTitle", {}, lang);
     document.getElementById("prof-default").textContent = t("profDefault", {}, lang);
     document.getElementById("prof-developer").textContent = t("profDeveloper", {}, lang);
@@ -232,6 +238,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     for (const [key, sw] of Object.entries(catSwitches)) {
       if (sw) sw.setAttribute("aria-checked", state.categories[key] ? "true" : "false");
     }
+    if (swAutoRehydrate) {
+      swAutoRehydrate.setAttribute("aria-checked", state.autoRehydrate ? "true" : "false");
+    }
     for (const b of profBtns) {
       b.setAttribute("aria-pressed", b.dataset.profile === state.profile ? "true" : "false");
     }
@@ -267,14 +276,30 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   btnTheme.addEventListener("click", async () => {
-    const attr = document.documentElement.getAttribute("data-theme");
-    const sysLight = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches;
-    const cur = attr || (sysLight ? "light" : "dark");
+    const cur = getEffectiveTheme();
     const next = cur === "light" ? "dark" : "light";
     state.theme = next;
     applyTheme(next);
+    syncThemeIconButton(btnTheme, lang);
     await saveOptions(state);
   });
+
+  if (swAutoRehydrate) {
+    swAutoRehydrate.addEventListener("click", async () => {
+      const gate = checkFeatureGate(currentEntitlements, "auto_rehydrate");
+      if (!gate.allowed) {
+        if (msgRules) {
+          msgRules.hidden = false;
+          msgRules.textContent = `${gate.reason} (${CHECKOUT_URL})`;
+        }
+        return;
+      }
+      if (msgRules) msgRules.hidden = true;
+      state.autoRehydrate = !state.autoRehydrate;
+      await saveOptions(state);
+      syncInputs();
+    });
+  }
 
   for (const [key, sw] of Object.entries(catSwitches)) {
     sw?.addEventListener("click", async () => {

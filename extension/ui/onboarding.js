@@ -1,5 +1,6 @@
 import { redact, rehydrate } from "../engine/redactor.js";
 import { t, resolveLang } from "../engine/i18n.js";
+import { getEffectiveTheme, syncThemeIconButton } from "./theme_icon.js";
 
 const SAMPLE_TEXT = [
   "AWS_ACCESS_KEY_ID=AKIA9X7K2M4P8Q1R5T3V",
@@ -61,6 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
     btnRehydrate.textContent = t("onbBtnRehydrate", {}, lang);
     document.getElementById("lnk-onb-settings").textContent = t("onbOpenSettings", {}, lang);
     document.getElementById("footer-trust").textContent = t("footerTrust", {}, lang);
+    syncThemeIconButton(btnTheme, lang);
   }
 
   function runSandbox() {
@@ -95,10 +97,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   btnTheme.addEventListener("click", () => {
-    const attr = document.documentElement.getAttribute("data-theme");
-    const sysLight = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches;
-    const cur = attr || (sysLight ? "light" : "dark");
+    const cur = getEffectiveTheme();
     document.documentElement.setAttribute("data-theme", cur === "light" ? "dark" : "light");
+    syncThemeIconButton(btnTheme, lang);
   });
 
   btnLang.addEventListener("click", () => {

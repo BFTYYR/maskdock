@@ -2,6 +2,7 @@ import { redact } from "../engine/redactor.js";
 import { t, resolveLang } from "../engine/i18n.js";
 import { resolveEntitlements } from "../engine/entitlements.js";
 import { buildPrivacyReceipt } from "../engine/receipt.js";
+import { getEffectiveTheme, syncThemeIconButton } from "./theme_icon.js";
 
 const hasChromeStorage = typeof chrome !== "undefined" && Boolean(chrome.storage?.local);
 
@@ -106,6 +107,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("seg-action-auto"),
   ];
   const segTokBtns = [
+    document.getElementById("seg-tok-auto"),
     document.getElementById("seg-tok-standard"),
     document.getElementById("seg-tok-code"),
     document.getElementById("seg-tok-synthetic"),
@@ -137,6 +139,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("seg-action-review").textContent = t("modeReview", {}, lang);
     document.getElementById("seg-action-auto").textContent = t("modeAuto", {}, lang);
     document.getElementById("lbl-token-mode").textContent = t("lblTokenMode", {}, lang);
+    document.getElementById("seg-tok-auto").textContent = t("tokAuto", {}, lang);
     document.getElementById("seg-tok-standard").textContent = t("tokBracket", {}, lang);
     document.getElementById("seg-tok-code").textContent = t("tokCode", {}, lang);
     document.getElementById("seg-tok-synthetic").textContent = t("tokSynthetic", {}, lang);
@@ -150,6 +153,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     btnQuickTest.textContent = t("btnScanMask", {}, lang);
     btnCopyMasked.textContent = t("btnCopyMasked", {}, lang);
     document.getElementById("footer-trust").textContent = t("footerTrust", {}, lang);
+    syncThemeIconButton(btnTheme, lang);
     syncShieldStatusUI();
   }
 
@@ -303,12 +307,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   btnTheme.addEventListener("click", async () => {
-    const attr = document.documentElement.getAttribute("data-theme");
-    const sysLight = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches;
-    const cur = attr || (sysLight ? "light" : "dark");
+    const cur = getEffectiveTheme();
     const next = cur === "light" ? "dark" : "light";
     settings.theme = next;
     applyTheme(next);
+    syncThemeIconButton(btnTheme, lang);
     await saveSettings({ theme: next });
   });
 

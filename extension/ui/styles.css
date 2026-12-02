@@ -79,6 +79,11 @@ body.md-popup {
   padding: 12px;
 }
 
+body.md-popup .md-seg-btn {
+  padding: 5px 4px;
+  font-size: 11.5px;
+}
+
 body.md-page {
   max-width: 1080px;
   margin: 0 auto;

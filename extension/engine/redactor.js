@@ -4,6 +4,31 @@ import { SECRET_PATTERNS, buildCustomTermPatterns } from "./patterns.js";
 
 export const MAX_CHUNK_CHARS = 250 * 1024; // 250 KB per chunk cap
 
+/**
+ * Deterministic classifier for smart `auto` token mode:
+ * returns "structured" for JSON/YAML/TOML/.env/SQL/code, else "prose".
+ */
+export function detectContentKind(text) {
+  if (typeof text !== "string" || !text.trim()) return "prose";
+  const trimmed = text.trim();
+  // JSON object/array with key-value
+  if (/^[\[{]/.test(trimmed) && /"[^"\r\n]{1,64}"\s*:/.test(trimmed)) return "structured";
+  // SQL statements
+  if (/\b(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER)\b[\s\S]{1,200}\b(?:FROM|INTO|TABLE|WHERE|SET)\b/i.test(trimmed)) {
+    return "structured";
+  }
+  // Code keywords / arrow / semicolons
+  if (/\b(?:const|let|var|function|def|import|export|class|return)\b/.test(trimmed) || /=>/.test(trimmed)) {
+    return "structured";
+  }
+  // .env / YAML / TOML key=value or key: value lines
+  const kvLines = trimmed.split(/\r?\n/).filter((l) => /^\s*[A-Za-z0-9_.-]{2,48}\s*[:=]\s*\S+/.test(l));
+  if (kvLines.length >= 1 && (trimmed.includes("=") || kvLines.length >= 2)) {
+    return "structured";
+  }
+  return "prose";
+}
+
 export function hashValueSync(str) {
   let h1 = 2166136261;
   let h2 = 0x9e3779b9;
@@ -185,15 +210,26 @@ export function scanMatches(text, options = {}) {
   return accepted;
 }
 
+function resolveEffectiveMode(text, options) {
+  const req = options?.mode || "standard";
+  if (req === "auto") {
+    const kind = detectContentKind(text);
+    if (kind === "structured") {
+      return options?.allowSynthetic ? "synthetic" : "code";
+    }
+    return "standard";
+  }
+  if (req === "code" || req === "synthetic") return req;
+  return "standard";
+}
+
 function redactSingleChunk(text, options, state, baseOffset = 0) {
   const matches = scanMatches(text, options);
   if (matches.length === 0) {
     return { maskedText: text, findings: [] };
   }
 
-  const mode = options.mode === "code"
-    ? "code"
-    : (options.mode === "synthetic" ? "synthetic" : "standard");
+  const mode = resolveEffectiveMode(text, options);
 
   let out = "";
   let cursor = 0;
