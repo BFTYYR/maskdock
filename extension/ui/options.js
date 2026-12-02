@@ -19,7 +19,7 @@ const PROFILE_PRESETS = {
 };
 
 const DEFAULT_OPTIONS = {
-  theme: "dark",
+  theme: "auto",
   lang: "en",
   profile: "default",
   categories: { ...PROFILE_PRESETS.default },
@@ -110,7 +110,7 @@ function downloadBlob(content, mimeType, fileName) {
 document.addEventListener("DOMContentLoaded", async () => {
   const state = await loadOptions();
   let lang = resolveLang(state.lang || "en");
-  applyTheme(state.theme || "dark");
+  applyTheme(state.theme || "auto");
 
   const catSwitches = {
     api: document.getElementById("sw-cat-api"),
@@ -267,7 +267,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   btnTheme.addEventListener("click", async () => {
-    const cur = document.documentElement.getAttribute("data-theme");
+    const attr = document.documentElement.getAttribute("data-theme");
+    const sysLight = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches;
+    const cur = attr || (sysLight ? "light" : "dark");
     const next = cur === "light" ? "dark" : "light";
     state.theme = next;
     applyTheme(next);

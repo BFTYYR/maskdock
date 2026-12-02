@@ -10,7 +10,7 @@ async function getSettings() {
     shieldEnabled: true,
     actionMode: "review",
     tokenMode: "standard",
-    theme: "dark",
+    theme: "auto",
     lang: "en",
     proLicense: null,
     licenseToken: "",
@@ -71,7 +71,7 @@ function sendRuntimeMessage(payload) {
 document.addEventListener("DOMContentLoaded", async () => {
   const settings = await getSettings();
   let lang = resolveLang(settings.lang || "en");
-  applyTheme(settings.theme || "dark");
+  applyTheme(settings.theme || "auto");
 
   const ent = await resolveEntitlements({
     proLicense: settings.proLicense || (settings.licenseToken ? { source: "ecdsa", token: settings.licenseToken } : null),
@@ -303,7 +303,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   btnTheme.addEventListener("click", async () => {
-    const cur = document.documentElement.getAttribute("data-theme");
+    const attr = document.documentElement.getAttribute("data-theme");
+    const sysLight = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches;
+    const cur = attr || (sysLight ? "light" : "dark");
     const next = cur === "light" ? "dark" : "light";
     settings.theme = next;
     applyTheme(next);

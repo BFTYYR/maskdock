@@ -285,18 +285,26 @@ def test_real_render_qa_gate_popup_tabs_contrast_mobile_header_and_v3_screenshot
                 else:
                     assert is_vis is False and disp == "none", f"{p_sel} leaked when {active_btn} is active"
 
-            # Verify active vs passive tab background differs
-            bg_check = page.evaluate(
-                """() => {
-                    const active = document.querySelector('.tab-btn[aria-selected="true"]');
-                    const passive = document.querySelector('.tab-btn[aria-selected="false"]');
-                    return {
-                        activeBg: getComputedStyle(active).backgroundColor,
-                        passiveBg: getComputedStyle(passive).backgroundColor,
-                    };
-                }"""
+            # Verify ONLY the clicked tab has aria-selected="true" and distinct active bg/border
+            tab_state = page.evaluate(
+                """(activeSel) => {
+                    const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+                    return tabs.map(el => ({
+                        id: '#' + el.id,
+                        selected: el.getAttribute('aria-selected'),
+                        bg: getComputedStyle(el).backgroundColor,
+                        border: getComputedStyle(el).borderColor,
+                        isTarget: ('#' + el.id) === activeSel,
+                    }));
+                }""",
+                active_btn,
             )
-            assert bg_check["activeBg"] != bg_check["passiveBg"]
+            active_tabs = [t for t in tab_state if t["isTarget"]]
+            passive_tabs = [t for t in tab_state if not t["isTarget"]]
+            assert len(active_tabs) == 1 and active_tabs[0]["selected"] == "true"
+            assert all(t["selected"] == "false" for t in passive_tabs)
+            assert all(t["bg"] != active_tabs[0]["bg"] for t in passive_tabs)
+            assert all(t["border"] != active_tabs[0]["border"] for t in passive_tabs)
 
         # Verify active vs passive segmented button background differs
         seg_check = page.evaluate(
@@ -323,6 +331,13 @@ def test_real_render_qa_gate_popup_tabs_contrast_mobile_header_and_v3_screenshot
             page.fill("#txt-quick-test", "AWS=AKIA9X7K2M4P8Q1R5T3V IBAN=TR330006100519786457841326")
             page.click("#btn-quick-test")
             page.click("#tab-btn-vault")
+            body_rgb = page.evaluate(
+                """() => {
+                    const m = getComputedStyle(document.body).backgroundColor.match(/\\d+/g);
+                    return m ? m.slice(0, 3).map(Number) : [0, 0, 0];
+                }"""
+            )
+            assert all(c > 220 for c in body_rgb), f"Expected light body background (>220), got {body_rgb}"
             page.screenshot(path=str(ARTIFACTS_V3 / "popup_light_vault_380.png"))
         ctx.close()
 

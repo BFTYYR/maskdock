@@ -95,7 +95,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   btnTheme.addEventListener("click", () => {
-    const cur = document.documentElement.getAttribute("data-theme");
+    const attr = document.documentElement.getAttribute("data-theme");
+    const sysLight = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches;
+    const cur = attr || (sysLight ? "light" : "dark");
     document.documentElement.setAttribute("data-theme", cur === "light" ? "dark" : "light");
   });
 

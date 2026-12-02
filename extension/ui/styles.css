@@ -203,7 +203,6 @@ body.md-page {
   cursor: pointer;
   background: transparent;
   color: #94A3B8;
-  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
   white-space: nowrap;
 }
 
@@ -213,10 +212,11 @@ body.md-page {
 }
 
 .tab-btn[aria-selected="true"] {
-  background: #1E293B;
+  background: #0B1120;
   color: #F8FAFC;
   font-weight: 700;
-  border-color: rgba(59, 130, 246, 0.45);
+  border-color: #3B82F6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 .md-seg-btn[aria-pressed="true"],
@@ -235,8 +235,8 @@ body.md-page {
   :root:not([data-theme="dark"]) .tab-btn[aria-selected="true"] {
     background: #FFFFFF;
     color: #0F172A;
-    border-color: #CBD5E1;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    border-color: #2563EB;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
   }
   :root:not([data-theme="dark"]) .md-seg-btn[aria-pressed="true"],
   :root:not([data-theme="dark"]) .md-seg-btn.active {
@@ -254,8 +254,8 @@ body.md-page {
 :root[data-theme="light"] .tab-btn[aria-selected="true"] {
   background: #FFFFFF;
   color: #0F172A;
-  border-color: #CBD5E1;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  border-color: #2563EB;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
 }
 
 :root[data-theme="light"] .md-seg-btn[aria-pressed="true"],
