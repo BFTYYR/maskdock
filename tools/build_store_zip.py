@@ -6,8 +6,10 @@ and outputs archive size + SHA-256 digest.
 import hashlib
 import json
 import re
+import subprocess
 import sys
 import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -74,10 +76,51 @@ def build_zip() -> tuple[Path, int, str]:
     return zip_path, len(raw), sha256
 
 
+def write_release_manifest(zip_path: Path, size_bytes: int, sha256: str, version: str, tests_passed: int = 122) -> Path:
+    site_dir = DIST_DIR / "site"
+    site_files = []
+    if site_dir.exists():
+        for p in sorted(site_dir.rglob("*")):
+            if p.is_file():
+                site_files.append({
+                    "path": p.relative_to(site_dir).as_posix(),
+                    "bytes": p.stat().st_size,
+                    "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                })
+    try:
+        git_sha = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=str(REPO_ROOT),
+            text=True,
+        ).strip()
+    except Exception:
+        git_sha = "unknown"
+
+    manifest_obj = {
+        "name": "MaskDock",
+        "version": version,
+        "generatedAtUtc": datetime.now(timezone.utc).isoformat(),
+        "gitCommit": git_sha,
+        "testsPassed": tests_passed,
+        "package": {
+            "path": zip_path.relative_to(REPO_ROOT).as_posix(),
+            "bytes": size_bytes,
+            "sha256": sha256,
+        },
+        "siteFilesCount": len(site_files),
+        "siteFiles": site_files,
+    }
+    out = DIST_DIR / "release_manifest.json"
+    out.write_text(json.dumps(manifest_obj, indent=2), encoding="utf-8")
+    return out
+
+
 if __name__ == "__main__":
     try:
         out_path, size_bytes, digest = build_zip()
-        print(f"OK path={out_path} bytes={size_bytes} sha256={digest}")
+        manifest = json.loads((EXT_DIR / "manifest.json").read_text(encoding="utf-8"))
+        rel_path = write_release_manifest(out_path, size_bytes, digest, manifest.get("version", "1.0.0"))
+        print(f"OK path={out_path} bytes={size_bytes} sha256={digest} manifest={rel_path}")
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(1)

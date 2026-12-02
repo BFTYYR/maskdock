@@ -105,8 +105,7 @@ def ext_page(playwright_instance):
     context.route("https://chatgpt.com/**", handle_route)
     page = context.pages[0] if context.pages else context.new_page()
     page.goto("https://chatgpt.com/mock-chat", wait_until="domcontentloaded")
-    # Give MV3 content script a brief moment to initialize
-    page.wait_for_timeout(300)
+    page.wait_for_function("() => document.documentElement.dataset.maskdockReady === '1'")
     yield page, captured_requests
     context.close()
 
@@ -319,7 +318,7 @@ def test_service_worker_reload_preserves_session_vault_rehydration(ext_page):
 
     # Reload page (simulates fresh tab/SW wake-up relying on chrome.storage.session)
     page.reload(wait_until="domcontentloaded")
-    page.wait_for_timeout(300)
+    page.wait_for_function("() => document.documentElement.dataset.maskdockReady === '1'")
 
     page.evaluate(
         "() => { document.getElementById('ai-reply').textContent = 'Restored: [[MD_IBAN_01]]'; }"

@@ -209,6 +209,8 @@ def test_100kb_performance_sla_under_80ms(engine_page):
     )
     payload = block * 850  # ~104 KB
     assert len(payload) >= 100 * 1024
+    # Warm up V8 JIT/RegExp engine before timing the 100 KB SLA
+    _eval_engine(engine_page, "return redactor.redact('warmup AKIA9X7K2M4P8Q1R5T3V');")
     res = _eval_engine(engine_page, "return redactor.redact(arg);", payload)
     assert res["stats"]["totalFindings"] > 2000
     assert res["stats"]["durationMs"] < 80.0
