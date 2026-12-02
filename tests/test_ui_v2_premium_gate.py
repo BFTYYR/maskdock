@@ -9,6 +9,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ARTIFACTS_V2 = REPO_ROOT / "artifacts" / "ui_v2"
+ARTIFACTS_V3 = REPO_ROOT / "artifacts" / "ui_v3"
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 from build_site import build_site  # noqa: E402
@@ -254,3 +255,113 @@ def test_site_playground_inline_highlights_synthetic_canvas_i18n_and_screenshots
     ):
         p = ARTIFACTS_V2 / fname
         assert p.exists() and p.stat().st_size > 2000, f"Missing or tiny screenshot: {p}"
+
+
+def test_real_render_qa_gate_popup_tabs_contrast_mobile_header_and_v3_screenshots(
+    playwright_browser, static_server_url, site_v2_server
+):
+    ARTIFACTS_V3.mkdir(parents=True, exist_ok=True)
+    _, site_base = site_v2_server
+
+    # 1. Popup: exactly 1 panel visible per tab + Light/Dark tab-btn & segmented contrast + v3 screenshots
+    for theme in ("dark", "light"):
+        ctx = playwright_browser.new_context(viewport={"width": 380, "height": 640}, color_scheme=theme)
+        page = ctx.new_page()
+        page.goto(f"{static_server_url}/extension/ui/popup.html", wait_until="networkidle")
+
+        # Check all 3 tabs isolate visibility strictly
+        for active_btn, active_panel in (
+            ("#tab-btn-shield", "#panel-shield"),
+            ("#tab-btn-vault", "#panel-vault"),
+            ("#tab-btn-quick", "#panel-quick"),
+        ):
+            page.click(active_btn)
+            panels = ["#panel-shield", "#panel-vault", "#panel-quick"]
+            for p_sel in panels:
+                is_vis = page.locator(p_sel).is_visible()
+                disp = page.evaluate("(s) => getComputedStyle(document.querySelector(s)).display", p_sel)
+                if p_sel == active_panel:
+                    assert is_vis is True and disp != "none", f"{p_sel} should be visible when {active_btn} is active"
+                else:
+                    assert is_vis is False and disp == "none", f"{p_sel} leaked when {active_btn} is active"
+
+            # Verify active vs passive tab background differs
+            bg_check = page.evaluate(
+                """() => {
+                    const active = document.querySelector('.tab-btn[aria-selected="true"]');
+                    const passive = document.querySelector('.tab-btn[aria-selected="false"]');
+                    return {
+                        activeBg: getComputedStyle(active).backgroundColor,
+                        passiveBg: getComputedStyle(passive).backgroundColor,
+                    };
+                }"""
+            )
+            assert bg_check["activeBg"] != bg_check["passiveBg"]
+
+        # Verify active vs passive segmented button background differs
+        seg_check = page.evaluate(
+            """() => {
+                const active = document.querySelector('.md-seg-btn[aria-pressed="true"]');
+                const passive = document.querySelector('.md-seg-btn[aria-pressed="false"]');
+                return {
+                    activeBg: getComputedStyle(active).backgroundColor,
+                    passiveBg: getComputedStyle(passive).backgroundColor,
+                };
+            }"""
+        )
+        assert seg_check["activeBg"] != seg_check["passiveBg"]
+
+        # Full WCAG AA audit on popup in this theme
+        audit = page.evaluate(AUDIT_JS)
+        assert audit["wcagFailures"] == [], f"Popup WCAG failures ({theme}): {audit['wcagFailures']}"
+
+        if theme == "dark":
+            page.click("#tab-btn-shield")
+            page.screenshot(path=str(ARTIFACTS_V3 / "popup_dark_shield_380.png"))
+        else:
+            page.click("#tab-btn-quick")
+            page.fill("#txt-quick-test", "AWS=AKIA9X7K2M4P8Q1R5T3V IBAN=TR330006100519786457841326")
+            page.click("#btn-quick-test")
+            page.click("#tab-btn-vault")
+            page.screenshot(path=str(ARTIFACTS_V3 / "popup_light_vault_380.png"))
+        ctx.close()
+
+    # 2. Onboarding Dark 1280 (Synthetic active clearly visible)
+    ctx_onb = playwright_browser.new_context(viewport={"width": 1280, "height": 800}, color_scheme="dark")
+    p_onb = ctx_onb.new_page()
+    p_onb.goto(f"{static_server_url}/extension/ui/onboarding.html", wait_until="networkidle")
+    p_onb.click("#btn-onb-sample")
+    p_onb.click("#seg-onb-synthetic")
+    p_onb.click("#btn-onb-rehydrate")
+    p_onb.screenshot(path=str(ARTIFACTS_V3 / "onboarding_dark_1280.png"))
+    ctx_onb.close()
+
+    # 3. Site Desktop Dark 1440 (top + full_page)
+    ctx_desk = playwright_browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme="dark")
+    p_desk = ctx_desk.new_page()
+    p_desk.goto(f"{site_base}/index.html", wait_until="networkidle")
+    p_desk.click("#btn-sample")
+    assert p_desk.locator(".site-hero-proof").is_visible()
+    p_desk.screenshot(path=str(ARTIFACTS_V3 / "site_desktop_dark_top_1440.png"))
+    p_desk.screenshot(path=str(ARTIFACTS_V3 / "site_desktop_dark_full_1440.png"), full_page=True)
+    ctx_desk.close()
+
+    # 4. Site Mobile Dark 390: header height <= 72px
+    ctx_mob = playwright_browser.new_context(viewport={"width": 390, "height": 844}, color_scheme="dark")
+    p_mob = ctx_mob.new_page()
+    p_mob.goto(f"{site_base}/index.html", wait_until="networkidle")
+    header_box = p_mob.locator("header.site-header").bounding_box()
+    assert header_box is not None and header_box["height"] <= 72, f"Mobile header too tall: {header_box}"
+    p_mob.screenshot(path=str(ARTIFACTS_V3 / "site_mobile_dark_390.png"))
+    ctx_mob.close()
+
+    for fname in (
+        "popup_dark_shield_380.png",
+        "popup_light_vault_380.png",
+        "onboarding_dark_1280.png",
+        "site_desktop_dark_top_1440.png",
+        "site_desktop_dark_full_1440.png",
+        "site_mobile_dark_390.png",
+    ):
+        p = ARTIFACTS_V3 / fname
+        assert p.exists() and p.stat().st_size > 2000, f"Missing or tiny v3 screenshot: {p}"

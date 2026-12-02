@@ -1,4 +1,8 @@
 /* MaskDock 1Password x Linear Design System — Dark-First Dual Theme (WCAG AA >= 4.5:1) */
+[hidden] {
+  display: none !important;
+}
+
 :root {
   --md-bg: #0B1120;
   --md-card: #111827;
@@ -187,8 +191,9 @@ body.md-page {
   gap: 3px;
 }
 
-.md-seg-btn {
-  border: none;
+.md-seg-btn,
+.tab-btn {
+  border: 1px solid transparent;
   border-radius: 6px;
   padding: 6px 8px;
   min-height: 30px;
@@ -197,17 +202,67 @@ body.md-page {
   font-weight: 600;
   cursor: pointer;
   background: transparent;
-  color: var(--md-muted);
-  transition: background 0.14s ease, color 0.14s ease;
+  color: #94A3B8;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
   white-space: nowrap;
 }
 
-.md-seg-btn[aria-selected="true"],
+.tab-btn:hover,
+.md-seg-btn:hover {
+  color: var(--md-text);
+}
+
+.tab-btn[aria-selected="true"] {
+  background: #1E293B;
+  color: #F8FAFC;
+  font-weight: 700;
+  border-color: rgba(59, 130, 246, 0.45);
+}
+
 .md-seg-btn[aria-pressed="true"],
 .md-seg-btn.active {
-  background: var(--md-card);
-  color: var(--md-text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  background: #2563EB;
+  color: #FFFFFF;
+  font-weight: 700;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .md-seg-btn,
+  :root:not([data-theme="dark"]) .tab-btn {
+    color: #334155;
+  }
+  :root:not([data-theme="dark"]) .tab-btn[aria-selected="true"] {
+    background: #FFFFFF;
+    color: #0F172A;
+    border-color: #CBD5E1;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+  :root:not([data-theme="dark"]) .md-seg-btn[aria-pressed="true"],
+  :root:not([data-theme="dark"]) .md-seg-btn.active {
+    background: #2563EB;
+    color: #FFFFFF;
+    border-color: #1D4ED8;
+  }
+}
+
+:root[data-theme="light"] .md-seg-btn,
+:root[data-theme="light"] .tab-btn {
+  color: #334155;
+}
+
+:root[data-theme="light"] .tab-btn[aria-selected="true"] {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: #CBD5E1;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+:root[data-theme="light"] .md-seg-btn[aria-pressed="true"],
+:root[data-theme="light"] .md-seg-btn.active {
+  background: #2563EB;
+  color: #FFFFFF;
+  border-color: #1D4ED8;
 }
 
 /* Stats Grid */
@@ -484,7 +539,8 @@ body.md-page {
 }
 
 .md-mark {
-  padding: 1px 4px;
+  padding: 1px 5px;
+  margin: 0 2px;
   border-radius: 4px;
   font-weight: 700;
   color: var(--md-text);
