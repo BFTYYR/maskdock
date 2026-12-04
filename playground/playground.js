@@ -28,11 +28,11 @@ const PRESETS = {
 const UI_TEXT = {
   en: {
     navPg: "Playground", navAirlock: "Screenshot Airlock", navProof: "Zero-Network Proof", navPricing: "Pricing", navPrivacy: "Privacy",
-    ctaNav: "Add to Chrome — Free",
+    ctaNav: "Pricing",
     heroBadge: "Zero External Permissions · 100% Local Browser Airlock",
     heroTitle: "Stop Leaking Secrets to AI. Re-hydrate Replies Locally.",
     heroSub: "55+ secret detectors, .docx/.xlsx/.pdf Office Airlock, Screenshot EXIF Redactor, and format-preserving Synthetic tokens — zero bytes ever touch our servers.",
-    ctaPrimary: "Install Free Extension", ctaSecondary: "Try Live Below ↓",
+    ctaPrimary: "Chrome Web Store — Coming Soon", ctaSecondary: "Try Live Below ↓",
     pgTitle: "Interactive Zero-Server Workbench", pgSub: "Runs the exact MaskDock ES modules locally in your browser tab.",
     pgLeft: "1. Raw Input & Live Detection", pgRight: "2. What AI Sees & Local Re-hydration",
     lblInline: "Inline Leak Highlights", btnMask: "Mask Locally", btnCopy: "Copy Masked",
@@ -48,11 +48,11 @@ const UI_TEXT = {
   },
   tr: {
     navPg: "Deneme Alanı", navAirlock: "Ekran Görüntüsü Kilidi", navProof: "Sıfır-Ağ Kanıtı", navPricing: "Fiyatlandırma", navPrivacy: "Gizlilik",
-    ctaNav: "Chrome'a Ekle — Ücretsiz",
+    ctaNav: "Fiyatlar",
     heroBadge: "Harici İzin Yok · %100 Yerel Tarayıcı Hava Kilidi",
     heroTitle: "Yapay Zekaya Sır Sızdırmayı Durdurun. Yanıtları Yerel Geri Açın.",
     heroSub: "55+ sır algılayıcı, .docx/.xlsx/.pdf Ofis Kilidi, Ekran Görüntüsü EXIF Sansürü ve sentetik tokenlar — sunucularımıza tek bayt gitmez.",
-    ctaPrimary: "Ücretsiz Eklentiyi Kur", ctaSecondary: "Aşağıda Canlı Dene ↓",
+    ctaPrimary: "Chrome Web Store — Çok Yakında", ctaSecondary: "Aşağıda Canlı Dene ↓",
     pgTitle: "Etkileşimli Sıfır-Sunucu Çalışma Masası", pgSub: "MaskDock ES modüllerini doğrudan tarayıcınızda yerel çalıştırır.",
     pgLeft: "1. Ham Girdi & Canlı Algılama", pgRight: "2. AI'nın Gördüğü & Yerel Geri Açma",
     lblInline: "Satır İçi Sızıntı Vurguları", btnMask: "Yerel Maskele", btnCopy: "Maskeliyi Kopyala",

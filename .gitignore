@@ -7,3 +7,7 @@ __pycache__/
 Thumbs.db
 dist/
 artifacts/
+secrets/
+*.pem
+*.key
+*.p8

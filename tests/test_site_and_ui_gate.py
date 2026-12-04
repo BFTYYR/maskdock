@@ -13,7 +13,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
-from build_site import build_site  # noqa: E402
+from build_site import build_index_html, build_site  # noqa: E402
 
 
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -223,3 +223,13 @@ def test_wcag_aa_contrast_concentric_radius_and_no_overflow(
     assert audit["overflow"] is False, f"Horizontal overflow on {target} ({theme} {width}x{height})"
     assert audit["rIn"] <= audit["rOut"], f"Concentric radius violated: R_in={audit['rIn']} > R_out={audit['rOut']}"
     assert audit["failures"] == [], f"WCAG AA contrast failures on {target} ({theme} {width}x{height}): {audit['failures']}"
+
+
+def test_install_pro_and_team_buttons_never_share_the_payment_page():
+    waiting = build_index_html()
+    assert '<span id="cta-hero-primary"' in waiting and '<span id="cta-team"' in waiting
+    assert waiting.count('href="https://polar.sh/maskdock/pro"') == 1
+    live = build_index_html(store_url="https://store.example/md", team_url="https://team.example/md")
+    assert 'id="cta-hero-primary" class="md-btn" href="https://store.example/md"' in live
+    assert 'id="cta-team" class="md-btn md-btn-ghost" href="https://team.example/md"' in live
+    assert 'id="cta-pro" class="md-btn md-btn-safe" href="https://polar.sh/maskdock/pro"' in live

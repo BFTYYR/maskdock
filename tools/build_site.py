@@ -12,6 +12,18 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 EXT_DIR = REPO_ROOT / "extension"
 DIST_SITE = REPO_ROOT / "dist" / "site"
 
+# Empty means "not available yet": the site then shows an honest disabled label, never a payment page.
+CHROME_WEB_STORE_URL = ""
+POLAR_PRO_URL = "https://polar.sh/maskdock/pro"
+POLAR_TEAM_URL = ""
+
+
+def _cta(element_id: str, classes: str, url: str, label: str, waiting: str) -> str:
+    ident = f' id="{element_id}"' if element_id else ""
+    if url:
+        return f'<a{ident} class="{classes}" href="{url}" target="_blank" rel="noopener noreferrer">{label}</a>'
+    return f'<span{ident} class="md-btn md-btn-ghost" aria-disabled="true" style="cursor:default">{waiting}</span>'
+
 SITE_EXTRA_CSS = """
 /* 1440px Split-Pane Conversion Landing & Interactive Playground */
 body.md-site {
@@ -201,8 +213,10 @@ body.md-site {
 def build_index_html(
     asset_prefix: str = "./",
     privacy_href: str = "./privacy.html",
-    checkout_url: str = "https://polar.sh/maskdock/pro",
+    checkout_url: str = POLAR_PRO_URL,
     site_url: str = "https://maskdock.pages.dev",
+    store_url: str = CHROME_WEB_STORE_URL,
+    team_url: str = POLAR_TEAM_URL,
 ) -> str:
     return f"""<!doctype html>
 <html lang="en">
@@ -237,7 +251,7 @@ def build_index_html(
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
       </button>
-      <a id="cta-nav-install" class="md-btn md-btn-sm" href="#pricing">Install</a>
+      <a id="cta-nav-install" class="md-btn md-btn-sm" href="{store_url or '#pricing'}">{"Install" if store_url else "Pricing"}</a>
     </nav>
   </header>
 
@@ -250,7 +264,7 @@ def build_index_html(
         Synthetic tokens — zero bytes ever touch our servers.
       </p>
       <div class="md-row-tight">
-        <a id="cta-hero-primary" class="md-btn" href="{checkout_url}" target="_blank" rel="noopener noreferrer">Install Free Extension</a>
+        {_cta("cta-hero-primary", "md-btn", store_url, "Install Free Extension", "Chrome Web Store — Coming Soon")}
         <a id="cta-hero-secondary" class="md-btn md-btn-ghost" href="#playground">Try Live Below ↓</a>
       </div>
     </div>
@@ -404,7 +418,7 @@ def build_index_html(
           <li>Streaming &lt;pre&gt;&lt;code&gt; Copy Original &amp; Privacy Receipt</li>
           <li>Universal Site Mode &amp; unlimited dictionary</li>
         </ul>
-        <a class="md-btn md-btn-safe" href="https://polar.sh/maskdock/pro" target="_blank" rel="noopener noreferrer">Get Pro Lifetime</a>
+        {_cta("cta-pro", "md-btn md-btn-safe", checkout_url, "Get Pro Lifetime", "Pro — Coming Soon")}
       </article>
 
       <article class="md-card md-stack">
@@ -419,7 +433,7 @@ def build_index_html(
           <li>Shared signed policy JSON bundles</li>
           <li>Zero-network compliance &amp; Privacy Receipts</li>
         </ul>
-        <a class="md-btn md-btn-ghost" href="https://polar.sh/maskdock/pro" target="_blank" rel="noopener noreferrer">Get Team Seats</a>
+        {_cta("cta-team", "md-btn md-btn-ghost", team_url, "Get Team Seats", "Team — Coming Soon")}
       </article>
     </div>
   </section>
@@ -435,8 +449,9 @@ def build_index_html(
 """
 
 
-def build_playground_js(engine_prefix: str = "./engine/", ui_prefix: str = "./ui/") -> str:
-    return f"""import {{ redact, rehydrate }} from "{engine_prefix}redactor.js";
+def build_playground_js(engine_prefix: str = "./engine/", ui_prefix: str = "./ui/",
+                        store_url: str = CHROME_WEB_STORE_URL) -> str:
+    script = f"""import {{ redact, rehydrate }} from "{engine_prefix}redactor.js";
 import {{ processBrowserFile }} from "{engine_prefix}file_airlock.js";
 import {{ buildPrivacyReceipt }} from "{engine_prefix}receipt.js";
 import {{ openCanvasRedactor }} from "{ui_prefix}canvas_redactor.js";
@@ -767,6 +782,12 @@ document.addEventListener("DOMContentLoaded", () => {{
   applyLang();
 }});
 """
+    if not store_url:
+        for old, new in (("Add to Chrome — Free", "Pricing"), ("Chrome'a Ekle — Ücretsiz", "Fiyatlar"),
+                         ("Install Free Extension", "Chrome Web Store — Coming Soon"),
+                         ("Ücretsiz Eklentiyi Kur", "Chrome Web Store — Çok Yakında")):
+            script = script.replace(f'"{old}"', f'"{new}"')
+    return script
 
 
 PRIVACY_HTML = """<!doctype html>
@@ -814,6 +835,15 @@ PRIVACY_HTML = """<!doctype html>
     </ul>
   </section>
 
+  <section class="md-card md-stack">
+    <h2 class="md-title">4. Network Use &amp; License Activation</h2>
+    <p class="md-subtitle">
+      Secret detection and sanitization make no network requests. Offline license tokens are verified inside the
+      browser. Only if you choose to activate with a Polar license key, the extension sends that key (and the
+      organization ID, if you enter one) to api.polar.sh to validate it. No prompts, files or secrets are sent.
+    </p>
+  </section>
+
   <footer class="md-footer-trust">
     MaskDock · Zero-Cloud AI Privacy Airlock · Last Updated: 2026
   </footer>
@@ -824,7 +854,9 @@ PRIVACY_HTML = """<!doctype html>
 
 def build_site(
     site_url: str = "https://maskdock.pages.dev",
-    checkout_url: str = "https://polar.sh/maskdock/pro",
+    checkout_url: str = POLAR_PRO_URL,
+    store_url: str = CHROME_WEB_STORE_URL,
+    team_url: str = POLAR_TEAM_URL,
 ) -> Path:
     if DIST_SITE.exists():
         shutil.rmtree(DIST_SITE)
@@ -841,11 +873,12 @@ def build_site(
     (DIST_SITE / "styles.css").write_text(base_css + "\n" + SITE_EXTRA_CSS, encoding="utf-8")
 
     (DIST_SITE / "index.html").write_text(
-        build_index_html("./", "./privacy.html", checkout_url=checkout_url, site_url=site_url),
+        build_index_html("./", "./privacy.html", checkout_url=checkout_url, site_url=site_url,
+                         store_url=store_url, team_url=team_url),
         encoding="utf-8",
     )
     (DIST_SITE / "privacy.html").write_text(PRIVACY_HTML, encoding="utf-8")
-    (DIST_SITE / "playground.js").write_text(build_playground_js("./engine/", "./ui/"), encoding="utf-8")
+    (DIST_SITE / "playground.js").write_text(build_playground_js("./engine/", "./ui/", store_url), encoding="utf-8")
 
     return DIST_SITE
 
@@ -853,10 +886,13 @@ def build_site(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build MaskDock static site into dist/site/.")
     parser.add_argument("--site-url", default="https://maskdock.pages.dev", help="Canonical site URL")
-    parser.add_argument("--checkout-url", default="https://polar.sh/maskdock/pro", help="Polar.sh checkout URL")
+    parser.add_argument("--checkout-url", default=POLAR_PRO_URL, help="Polar.sh Pro checkout URL")
+    parser.add_argument("--store-url", default=CHROME_WEB_STORE_URL, help="Chrome Web Store listing URL")
+    parser.add_argument("--team-url", default=POLAR_TEAM_URL, help="Team checkout URL")
     args = parser.parse_args()
     try:
-        out = build_site(site_url=args.site_url, checkout_url=args.checkout_url)
+        out = build_site(site_url=args.site_url, checkout_url=args.checkout_url,
+                         store_url=args.store_url, team_url=args.team_url)
         files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
         print(f"OK site={out} files={len(files)}")
     except Exception as exc:

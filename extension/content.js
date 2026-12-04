@@ -181,9 +181,9 @@
         },
         onIgnore: async () => {
           for (const m of matches) sessionIgnoredHashes.add(hashValueSync(m.value));
-          await sendToBackground({ type: "IGNORE_SESSION_TEXT", text: pasted });
           allowedOnceTexts.add(hashText(combinedRaw));
           writeEditorText(editor, combinedRaw);
+          await sendToBackground({ type: "IGNORE_SESSION_TEXT", text: pasted });
         },
       });
       return;
@@ -201,8 +201,8 @@
       },
       onIgnoreSession: async () => {
         for (const m of matches) sessionIgnoredHashes.add(hashValueSync(m.value));
-        await sendToBackground({ type: "IGNORE_SESSION_TEXT", text: pasted });
         writeEditorText(editor, combinedRaw);
+        await sendToBackground({ type: "IGNORE_SESSION_TEXT", text: pasted });
       },
     });
   }, true);

@@ -58,6 +58,24 @@ def validate_extension() -> dict:
     return manifest
 
 
+FORBIDDEN_NAME = re.compile(r"(^|/)(\.env[^/]*|secrets|tests?)(/|$)|\.(pem|key|p8|py|pyc)$", re.IGNORECASE)
+
+
+# A real key block, not the detector patterns that merely name the header.
+PEM_PRIVATE_KEY = re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----\s+[A-Za-z0-9+/=]{40,}")
+
+
+def assert_clean_zip(zip_path: Path) -> int:
+    """Refuse a package holding tests, env files or private key material; returns the file count."""
+    with zipfile.ZipFile(zip_path) as zf:
+        names = zf.namelist()
+        bad = [n for n in names if FORBIDDEN_NAME.search(n) or PEM_PRIVATE_KEY.search(zf.read(n))]
+    if bad:
+        zip_path.unlink()
+        raise ValueError(f"Forbidden content in package: {bad}")
+    return len(names)
+
+
 def build_zip() -> tuple[Path, int, str]:
     manifest = validate_extension()
     version = manifest.get("version", "0.1.0")
@@ -71,12 +89,13 @@ def build_zip() -> tuple[Path, int, str]:
             rel = file_path.relative_to(EXT_DIR).as_posix()
             zf.write(file_path, rel)
 
+    assert_clean_zip(zip_path)
     raw = zip_path.read_bytes()
     sha256 = hashlib.sha256(raw).hexdigest()
     return zip_path, len(raw), sha256
 
 
-def write_release_manifest(zip_path: Path, size_bytes: int, sha256: str, version: str, tests_passed: int = 122) -> Path:
+def write_release_manifest(zip_path: Path, size_bytes: int, sha256: str, version: str, tests_passed: int | None = None) -> Path:
     site_dir = DIST_DIR / "site"
     site_files = []
     if site_dir.exists():
@@ -119,7 +138,12 @@ if __name__ == "__main__":
     try:
         out_path, size_bytes, digest = build_zip()
         manifest = json.loads((EXT_DIR / "manifest.json").read_text(encoding="utf-8"))
-        rel_path = write_release_manifest(out_path, size_bytes, digest, manifest.get("version", "1.0.0"))
+        passed = int(sys.argv[sys.argv.index("--tests-passed") + 1]) if "--tests-passed" in sys.argv else None
+        rel_path = write_release_manifest(out_path, size_bytes, digest, manifest.get("version", "1.0.0"), passed)
+        print(f"files={assert_clean_zip(out_path)}")
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from license_issuer import status
+        print(status())
         print(f"OK path={out_path} bytes={size_bytes} sha256={digest} manifest={rel_path}")
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

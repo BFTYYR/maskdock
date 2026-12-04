@@ -138,6 +138,27 @@ def test_auto_shield_ignore_suppresses_second_paste(auto_ext_page):
     assert page.locator("#maskdock-shadow-host").count() == 0
 
 
+@pytest.mark.parametrize("mode,action", [("auto", "ignore"), ("review", "ignore-session")])
+def test_ignore_restores_raw_text_within_the_click(auto_ext_page, mode, action):
+    """The restore must not wait for the service worker: read the value in the same task as the click."""
+    page = auto_ext_page
+    sw = page.context.service_workers[0]
+    sw.evaluate("(m) => chrome.storage.local.set({ actionMode: m })", mode)
+    page.wait_for_timeout(100)
+
+    _paste_text(page, "#prompt-textarea", "AKIA9X7K2M4P8Q1R5T3V")
+    page.wait_for_selector(f"#maskdock-shadow-host [data-action='{action}']")
+    value = page.evaluate(
+        """(action) => {
+            document.getElementById('maskdock-shadow-host').shadowRoot
+                .querySelector(`[data-action='${action}']`).click();
+            return document.getElementById('prompt-textarea').value;
+        }""",
+        action,
+    )
+    assert value == "AKIA9X7K2M4P8Q1R5T3V"
+
+
 def test_auto_rehydrate_pro_ghost_restores_and_free_stays_locked(auto_ext_page):
     page = auto_ext_page
     _paste_text(page, "#prompt-textarea", "AKIA9X7K2M4P8Q1R5T3V")
