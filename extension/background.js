@@ -59,7 +59,33 @@ async function loadVault(tabId) {
     counters: {},
     blockedCount: 0,
     ignoreHashes: [],
+    countedBlockHashes: {},
   };
+}
+
+const BLOCK_DEDUP_MS = 30000;
+
+function recordUniqueBlocks(vault, entries) {
+  vault.countedBlockHashes = vault.countedBlockHashes || {};
+  const now = Date.now();
+  for (const [k, ts] of Object.entries(vault.countedBlockHashes)) {
+    if (now - ts > BLOCK_DEDUP_MS) delete vault.countedBlockHashes[k];
+  }
+  let added = 0;
+  for (const item of entries) {
+    const hash = item.hash;
+    if (!hash) continue;
+    const prev = vault.countedBlockHashes[hash];
+    if (typeof prev === "number" && now - prev < BLOCK_DEDUP_MS) continue;
+    vault.countedBlockHashes[hash] = now;
+    vault.blockedCount = (vault.blockedCount || 0) + 1;
+    if (item.category) {
+      vault.categoryCounts = vault.categoryCounts || {};
+      vault.categoryCounts[item.category] = (vault.categoryCounts[item.category] || 0) + 1;
+    }
+    added++;
+  }
+  return added;
 }
 
 async function saveVault(tabId, vault) {
@@ -134,14 +160,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sessionState,
         });
         if (res.findings.length > 0) {
-          vault.blockedCount += res.findings.length;
           vault.tokenMeta = vault.tokenMeta || {};
-          vault.categoryCounts = vault.categoryCounts || {};
+          const entriesToCount = [];
           for (const f of res.findings) {
             vault.tokenMeta[f.token] = { category: f.category || "api", tokenType: f.tokenType };
-            const cat = f.category || "api";
-            vault.categoryCounts[cat] = (vault.categoryCounts[cat] || 0) + 1;
+            const rawVal = vault.tokenToValue?.[f.token] || f.token;
+            entriesToCount.push({
+              hash: `mask_${hashValueSync(rawVal)}`,
+              category: f.category || "api",
+            });
           }
+          recordUniqueBlocks(vault, entriesToCount);
           await saveVault(tabId, vault);
         }
         return {
@@ -248,6 +277,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           }
         }
         return { ok: true, map };
+      }
+
+      case "RECORD_AIRLOCK_BLOCK": {
+        const rawHashes = Array.isArray(message.secretHashes) && message.secretHashes.length > 0
+          ? message.secretHashes
+          : [message.secretKey || "airlock"];
+        const counted = recordUniqueBlocks(
+          vault,
+          rawHashes.map((h) => ({ hash: `airlock_${String(h)}`, category: "api" }))
+        );
+        if (counted > 0) {
+          await saveVault(tabId, vault);
+        }
+        return { ok: true, counted, blockedCount: vault.blockedCount || 0 };
       }
 
       case "IGNORE_ONCE_HASH": {

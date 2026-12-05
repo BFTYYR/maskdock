@@ -109,7 +109,7 @@ export function dismissPromptBar() {
   activeHost = null;
 }
 
-export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllowOnce, onIgnoreSession, onCancel }) {
+export function showPromptBar({ count, types = [], subtitle = "", lang, onMask, onAllowOnce, onIgnoreSession, onCancel }) {
   dismissPromptBar();
 
   const host = document.createElement("div");
@@ -125,13 +125,13 @@ export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllo
 
   const header = document.createElement("div");
   header.className = "md-header";
-  header.textContent = t("airlockBlockedCount", { count });
+  header.textContent = t("airlockBlockedCount", { count }, lang);
   bar.appendChild(header);
 
   const detail = document.createElement("div");
   detail.className = "md-detail";
   const uniqueTypes = [...new Set(types)].join(", ");
-  detail.textContent = subtitle || (uniqueTypes ? t("airlockTypesPrefix", { types: uniqueTypes }) : t("airlockDefaultSubtitle"));
+  detail.textContent = subtitle || (uniqueTypes ? t("airlockTypesPrefix", { types: uniqueTypes }, lang) : t("airlockDefaultSubtitle", {}, lang));
   bar.appendChild(detail);
 
   const actions = document.createElement("div");
@@ -142,7 +142,7 @@ export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllo
     btnMask.type = "button";
     btnMask.className = "md-btn md-btn-primary";
     btnMask.dataset.action = "mask";
-    btnMask.textContent = t("btnMaskContinue");
+    btnMask.textContent = t("btnMaskContinue", {}, lang);
     btnMask.addEventListener("click", () => {
       dismissPromptBar();
       onMask();
@@ -155,7 +155,7 @@ export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllo
     btnAllow.type = "button";
     btnAllow.className = "md-btn md-btn-warn";
     btnAllow.dataset.action = "allow-once";
-    btnAllow.textContent = t("btnAllowOnce");
+    btnAllow.textContent = t("btnAllowOnce", {}, lang);
     btnAllow.addEventListener("click", () => {
       dismissPromptBar();
       onAllowOnce();
@@ -168,7 +168,7 @@ export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllo
     btnIgnore.type = "button";
     btnIgnore.className = "md-btn md-btn-ghost";
     btnIgnore.dataset.action = "ignore-session";
-    btnIgnore.textContent = t("btnIgnoreSession");
+    btnIgnore.textContent = t("btnIgnoreSession", {}, lang);
     btnIgnore.addEventListener("click", () => {
       dismissPromptBar();
       onIgnoreSession();
@@ -180,7 +180,7 @@ export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllo
   btnCancel.type = "button";
   btnCancel.className = "md-btn md-btn-ghost";
   btnCancel.dataset.action = "cancel";
-  btnCancel.textContent = t("btnCancel");
+  btnCancel.textContent = t("btnCancel", {}, lang);
   btnCancel.addEventListener("click", () => {
     dismissPromptBar();
     if (typeof onCancel === "function") onCancel();
@@ -194,7 +194,7 @@ export function showPromptBar({ count, types = [], subtitle = "", onMask, onAllo
   return host;
 }
 
-export function showAutoShieldToast({ count, onUndo, onIgnore, durationMs = 5000 }) {
+export function showAutoShieldToast({ count, lang, onUndo, onIgnore, durationMs = 5000 }) {
   dismissPromptBar();
 
   const host = document.createElement("div");
@@ -211,7 +211,7 @@ export function showAutoShieldToast({ count, onUndo, onIgnore, durationMs = 5000
 
   const header = document.createElement("div");
   header.className = "md-header";
-  header.textContent = t("autoShieldMasked", { count });
+  header.textContent = t("autoShieldMasked", { count }, lang);
   bar.appendChild(header);
 
   const actions = document.createElement("div");
@@ -224,7 +224,7 @@ export function showAutoShieldToast({ count, onUndo, onIgnore, durationMs = 5000
     btnUndo.type = "button";
     btnUndo.className = "md-btn md-btn-warn";
     btnUndo.dataset.action = "undo";
-    btnUndo.textContent = t("btnUndo");
+    btnUndo.textContent = t("btnUndo", {}, lang);
     btnUndo.addEventListener("click", () => {
       clearTimeout(timer);
       dismissPromptBar();
@@ -238,7 +238,7 @@ export function showAutoShieldToast({ count, onUndo, onIgnore, durationMs = 5000
     btnIgnore.type = "button";
     btnIgnore.className = "md-btn md-btn-ghost";
     btnIgnore.dataset.action = "ignore";
-    btnIgnore.textContent = t("btnIgnore");
+    btnIgnore.textContent = t("btnIgnore", {}, lang);
     btnIgnore.addEventListener("click", () => {
       clearTimeout(timer);
       dismissPromptBar();
@@ -254,7 +254,7 @@ export function showAutoShieldToast({ count, onUndo, onIgnore, durationMs = 5000
   return host;
 }
 
-export function showAlertToast(message, isWarning = true) {
+export function showAlertToast(message, isWarning = true, lang) {
   dismissPromptBar();
 
   const host = document.createElement("div");
@@ -270,7 +270,7 @@ export function showAlertToast(message, isWarning = true) {
 
   const header = document.createElement("div");
   header.className = "md-header";
-  header.textContent = isWarning ? t("airlockAlertWarn") : t("airlockAlertOk");
+  header.textContent = isWarning ? t("airlockAlertWarn", {}, lang) : t("airlockAlertOk", {}, lang);
   bar.appendChild(header);
 
   const detail = document.createElement("div");
@@ -284,7 +284,7 @@ export function showAlertToast(message, isWarning = true) {
   btnClose.type = "button";
   btnClose.className = "md-btn md-btn-ghost";
   btnClose.dataset.action = "close";
-  btnClose.textContent = t("btnOk");
+  btnClose.textContent = t("btnOk", {}, lang);
   btnClose.addEventListener("click", () => dismissPromptBar());
   actions.appendChild(btnClose);
 
@@ -295,7 +295,7 @@ export function showAlertToast(message, isWarning = true) {
   return host;
 }
 
-export function attachResponseBadge(containerEl, { onRehydrate, onCopyOriginal }) {
+export function attachResponseBadge(containerEl, { lang, onRehydrate, onCopyOriginal }) {
   if (!containerEl || containerEl.querySelector(":scope > .maskdock-badge-host")) {
     return null;
   }
@@ -315,7 +315,7 @@ export function attachResponseBadge(containerEl, { onRehydrate, onCopyOriginal }
   btnRehydrate.type = "button";
   btnRehydrate.className = "md-badge-btn";
   btnRehydrate.dataset.action = "rehydrate";
-  btnRehydrate.textContent = t("btnRehydrate");
+  btnRehydrate.textContent = t("btnRehydrate", {}, lang);
   btnRehydrate.addEventListener("click", () => {
     if (typeof onRehydrate === "function") onRehydrate(containerEl, btnRehydrate);
   });
@@ -325,7 +325,7 @@ export function attachResponseBadge(containerEl, { onRehydrate, onCopyOriginal }
   btnCopy.type = "button";
   btnCopy.className = "md-badge-btn secondary";
   btnCopy.dataset.action = "copy-original";
-  btnCopy.textContent = t("btnCopyOriginal");
+  btnCopy.textContent = t("btnCopyOriginal", {}, lang);
   btnCopy.addEventListener("click", () => {
     if (typeof onCopyOriginal === "function") onCopyOriginal(containerEl, btnCopy);
   });

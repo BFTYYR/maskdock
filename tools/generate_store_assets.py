@@ -6,11 +6,11 @@ from playwright.sync_api import sync_playwright
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO_ROOT / "artifacts" / "store"
 
-LOGO_SVG = """<svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-  <path d="M12 2L4 5.5V11.5C4 16.5 7.4 20.9 12 22C16.6 20.9 20 16.5 20 11.5V5.5L12 2Z" stroke="#34D399" stroke-width="2" fill="#0F172A"/>
-  <rect x="8.5" y="10" width="7" height="5.5" rx="1.5" fill="#2563EB"/>
-  <path d="M10 10V8.5C10 7.4 10.9 6.5 12 6.5C13.1 6.5 14 7.4 14 8.5V10" stroke="#F8FAFC" stroke-width="1.5"/>
-</svg>"""
+LOGO_SVG = (REPO_ROOT / "extension" / "icons" / "logo.svg").read_text(encoding="utf-8").replace(
+    "<svg ",
+    '<svg width="28" height="28" aria-hidden="true" ',
+    1,
+)
 
 BASE_CSS = """
 * { box-sizing: border-box; }

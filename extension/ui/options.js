@@ -60,7 +60,7 @@ function applyTheme(theme) {
   }
 }
 
-function renderChipList(containerId, items, onRemove) {
+function renderChipList(containerId, items, onRemove, lang = "en") {
   const container = document.getElementById(containerId);
   if (!container) return;
   while (container.firstChild) container.removeChild(container.firstChild);
@@ -72,7 +72,7 @@ function renderChipList(containerId, items, onRemove) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = "×";
-    btn.setAttribute("aria-label", `Remove ${item}`);
+    btn.setAttribute("aria-label", t("ariaRemoveItem", { item }, lang));
     btn.addEventListener("click", () => onRemove(idx));
     chip.appendChild(span);
     chip.appendChild(btn);
@@ -114,6 +114,28 @@ document.addEventListener("DOMContentLoaded", async () => {
   let lang = resolveLang(state.lang || "en");
   applyTheme(state.theme || "auto");
 
+  const navTabs = Array.from(document.querySelectorAll(".md-sidebar .md-nav-link[data-tab]"));
+  const tabPanels = Array.from(document.querySelectorAll(".md-cockpit [role='tabpanel'][data-tab]"));
+
+  function activateTab(tabName) {
+    const valid = navTabs.some((btn) => btn.dataset.tab === tabName) ? tabName : "rules";
+    for (const btn of navTabs) {
+      const isSelected = btn.dataset.tab === valid;
+      btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+      btn.classList.toggle("active", isSelected);
+    }
+    for (const panel of tabPanels) {
+      panel.hidden = panel.dataset.tab !== valid;
+    }
+  }
+
+  navTabs.forEach((btn) => {
+    btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+  });
+
+  const initialHash = (window.location.hash || "").replace(/^#(?:sec-)?/, "");
+  activateTab(initialHash || "rules");
+
   const catSwitches = {
     api: document.getElementById("sw-cat-api"),
     finance: document.getElementById("sw-cat-finance"),
@@ -132,7 +154,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const inpTerm = document.getElementById("inp-custom-term");
   const btnAddTerm = document.getElementById("btn-add-term");
   const msgCustomTerm = document.getElementById("msg-custom-term");
+  const msgProfile = document.getElementById("msg-profile");
   const badgeDictLimit = document.getElementById("badge-dict-limit");
+  const badgeOptionalPerm = document.getElementById("badge-optional-perm");
   const inpDomain = document.getElementById("inp-custom-domain");
   const btnAddDomain = document.getElementById("btn-add-domain");
   const msgDomain = document.getElementById("msg-domain");
@@ -164,40 +188,65 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function applyI18n() {
     document.documentElement.lang = lang;
+    document.title = `MaskDock — ${t("ariaSettings", {}, lang)}`;
     btnLang.textContent = lang.toUpperCase();
+    btnLang.setAttribute("aria-label", t("ariaSwitchLang", {}, lang));
+    btnLang.setAttribute("title", t("ariaSwitchLang", {}, lang));
+
     document.getElementById("opt-title").textContent = t("optTitle", {}, lang);
     document.getElementById("opt-subtitle").textContent = t("optSubtitle", {}, lang);
+
     document.getElementById("nav-rules").textContent = t("navRules", {}, lang);
     document.getElementById("nav-profiles").textContent = t("navProfiles", {}, lang);
     document.getElementById("nav-sites").textContent = t("navSites", {}, lang);
-    document.getElementById("nav-receipt").textContent = t("navReceipt", {}, lang);
+    document.getElementById("nav-advanced").textContent = t("navAdvanced", {}, lang);
     document.getElementById("nav-license").textContent = t("navLicense", {}, lang);
+
     document.getElementById("sec-rules-title").textContent = t("secRulesTitle", {}, lang);
+    document.getElementById("sec-rules-desc").textContent = t("secRulesDesc", {}, lang);
     document.getElementById("lbl-rule-api").textContent = t("ruleApi", {}, lang);
+    document.getElementById("desc-rule-api").textContent = t("ruleApiDesc", {}, lang);
     document.getElementById("lbl-rule-finance").textContent = t("ruleFinance", {}, lang);
+    document.getElementById("desc-rule-finance").textContent = t("ruleFinanceDesc", {}, lang);
     document.getElementById("lbl-rule-pii").textContent = t("rulePii", {}, lang);
+    document.getElementById("desc-rule-pii").textContent = t("rulePiiDesc", {}, lang);
     document.getElementById("lbl-rule-infra").textContent = t("ruleInfra", {}, lang);
-    document.getElementById("lbl-rule-crypto").textContent = t("ruleCrypto", {}, lang);
+    document.getElementById("desc-rule-infra").textContent = t("ruleInfraDesc", {}, lang);
     document.getElementById("lbl-rule-custom").textContent = t("ruleCustom", {}, lang);
-    document.getElementById("lbl-auto-rehydrate").textContent = t("ruleAutoRehydrate", {}, lang);
-    syncThemeIconButton(btnTheme, lang);
+    document.getElementById("desc-rule-custom").textContent = t("ruleCustomDesc", {}, lang);
+
     document.getElementById("sec-profiles-title").textContent = t("secProfilesTitle", {}, lang);
+    document.getElementById("sec-profiles-desc").textContent = t("secProfilesDesc", {}, lang);
     document.getElementById("prof-default").textContent = t("profDefault", {}, lang);
     document.getElementById("prof-developer").textContent = t("profDeveloper", {}, lang);
     document.getElementById("prof-accounting").textContent = t("profAccounting", {}, lang);
-    btnExport.textContent = t("btnExportPolicy", {}, lang);
-    btnImport.textContent = t("btnImportPolicy", {}, lang);
+
     document.getElementById("sec-dict-title").textContent = t("secDictTitle", {}, lang);
+    document.getElementById("sec-dict-desc").textContent = t("secDictDesc", {}, lang);
     inpTerm.placeholder = t("phCustomTerm", {}, lang);
     btnAddTerm.textContent = t("btnAdd", {}, lang);
+
     document.getElementById("sec-sites-title").textContent = t("secSitesTitle", {}, lang);
+    if (badgeOptionalPerm) badgeOptionalPerm.textContent = t("badgeOptionalPerm", {}, lang);
     document.getElementById("sec-sites-desc").textContent = t("secSitesDesc", {}, lang);
     inpDomain.placeholder = t("phCustomDomain", {}, lang);
     btnAddDomain.textContent = t("btnAddDomain", {}, lang);
+
+    document.getElementById("sec-advanced-title").textContent = t("secAdvancedTitle", {}, lang);
+    document.getElementById("sec-advanced-desc").textContent = t("secAdvancedDesc", {}, lang);
     document.getElementById("sec-receipt-title").textContent = t("secReceiptTitle", {}, lang);
     document.getElementById("sec-receipt-desc").textContent = t("secReceiptDesc", {}, lang);
     btnReceiptJson.textContent = t("btnReceiptJson", {}, lang);
     btnReceiptHtml.textContent = t("btnReceiptHtml", {}, lang);
+    document.getElementById("sec-policy-title").textContent = t("secPolicyTitle", {}, lang);
+    document.getElementById("sec-policy-desc").textContent = t("secPolicyDesc", {}, lang);
+    btnExport.textContent = t("btnExportPolicy", {}, lang);
+    btnImport.textContent = t("btnImportPolicy", {}, lang);
+    document.getElementById("lbl-rule-crypto").textContent = t("ruleCrypto", {}, lang);
+    document.getElementById("desc-rule-crypto").textContent = t("ruleCryptoDesc", {}, lang);
+    document.getElementById("lbl-auto-rehydrate").textContent = t("ruleAutoRehydrate", {}, lang);
+    document.getElementById("desc-auto-rehydrate").textContent = t("ruleAutoRehydrateDesc", {}, lang);
+
     document.getElementById("sec-license-title").textContent = t("secLicenseTitle", {}, lang);
     document.getElementById("sec-license-desc").textContent = t("secLicenseDesc", {}, lang);
     inpPolarKey.placeholder = t("phPolarKey", {}, lang);
@@ -207,6 +256,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     btnVerifyLicense.textContent = t("btnVerifyEcdsa", {}, lang);
     lnkUpgradePro.textContent = t("btnUpgradePro", {}, lang);
     document.getElementById("footer-trust").textContent = t("footerTrust", {}, lang);
+    syncThemeIconButton(btnTheme, lang);
   }
 
   async function refreshEntitlementsUI() {
@@ -226,10 +276,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (badgeDictLimit) {
       if (currentEntitlements.isPro) {
         badgeDictLimit.className = "md-pill";
-        badgeDictLimit.textContent = `${state.customTerms.length} (Pro Unlimited)`;
+        badgeDictLimit.textContent = t("dictLimitPro", { count: state.customTerms.length }, lang);
       } else {
         badgeDictLimit.className = state.customTerms.length >= FREE_CUSTOM_TERMS_LIMIT ? "md-pill warn" : "md-pill";
-        badgeDictLimit.textContent = `${state.customTerms.length} / ${FREE_CUSTOM_TERMS_LIMIT} (Free)`;
+        badgeDictLimit.textContent = t("dictLimitFree", {
+          count: state.customTerms.length,
+          max: FREE_CUSTOM_TERMS_LIMIT,
+        }, lang);
       }
     }
   }
@@ -251,7 +304,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       await saveOptions(state);
       syncInputs();
       await refreshEntitlementsUI();
-    });
+    }, lang);
 
     renderChipList("list-custom-domains", state.customDomains || [], async (idx) => {
       const removed = state.customDomains.splice(idx, 1)[0];
@@ -260,7 +313,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       await saveOptions(state);
       syncInputs();
-    });
+    }, lang);
   }
 
   applyI18n();
@@ -272,6 +325,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     state.lang = lang;
     await saveOptions(state);
     applyI18n();
+    syncInputs();
     await refreshEntitlementsUI();
   });
 
@@ -286,7 +340,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (swAutoRehydrate) {
     swAutoRehydrate.addEventListener("click", async () => {
-      const gate = checkFeatureGate(currentEntitlements, "auto_rehydrate");
+      const gate = checkFeatureGate(currentEntitlements, "auto_rehydrate", lang);
       if (!gate.allowed) {
         if (msgRules) {
           msgRules.hidden = false;
@@ -313,10 +367,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     btn.addEventListener("click", async () => {
       const nextProf = btn.dataset.profile;
       if (nextProf !== "default") {
-        const gate = checkFeatureGate(currentEntitlements, "profiles");
+        const gate = checkFeatureGate(currentEntitlements, "profiles", lang);
         if (!gate.allowed) {
-          msgPolicy.hidden = false;
-          msgPolicy.textContent = `${gate.reason} (${CHECKOUT_URL})`;
+          if (msgProfile) {
+            msgProfile.hidden = false;
+            msgProfile.textContent = `${gate.reason} (${CHECKOUT_URL})`;
+          }
           return;
         }
       }
@@ -324,7 +380,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (PROFILE_PRESETS[state.profile]) {
         state.categories = { ...PROFILE_PRESETS[state.profile] };
       }
-      msgPolicy.hidden = true;
+      if (msgProfile) msgProfile.hidden = true;
       await saveOptions(state);
       syncInputs();
     });
@@ -334,7 +390,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const term = inpTerm.value.trim();
     if (term.length < 2 || state.customTerms.includes(term)) return;
 
-    const limitCheck = checkCustomTermLimit(currentEntitlements, state.customTerms.length);
+    const limitCheck = checkCustomTermLimit(currentEntitlements, state.customTerms.length, lang);
     if (!limitCheck.allowed) {
       msgCustomTerm.hidden = false;
       msgCustomTerm.textContent = `${limitCheck.reason} (${CHECKOUT_URL})`;
@@ -350,7 +406,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   btnAddDomain.addEventListener("click", async () => {
-    const gate = checkFeatureGate(currentEntitlements, "universal_site_mode");
+    const gate = checkFeatureGate(currentEntitlements, "universal_site_mode", lang);
     if (!gate.allowed) {
       msgDomain.hidden = false;
       msgDomain.textContent = `${gate.reason} (${CHECKOUT_URL})`;
@@ -360,7 +416,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const raw = (inpDomain.value || "").trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
     if (!raw || !raw.includes(".")) {
       msgDomain.hidden = false;
-      msgDomain.textContent = lang === "tr" ? "Geçerli bir alan adı girin." : "Enter a valid domain (e.g., chat.internal.corp).";
+      msgDomain.textContent = t("msgDomainInvalid", {}, lang);
       return;
     }
     const originPattern = `${"https:" + "//"}${raw}/*`;
@@ -368,7 +424,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const granted = await chrome.permissions.request({ origins: [originPattern] });
       if (!granted) {
         msgDomain.hidden = false;
-        msgDomain.textContent = lang === "tr" ? "Tarayıcı alan adı izni verilmedi." : "Browser domain permission was not granted.";
+        msgDomain.textContent = t("msgDomainDenied", {}, lang);
         return;
       }
     }
@@ -378,13 +434,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     inpDomain.value = "";
     msgDomain.hidden = false;
-    msgDomain.textContent = `${originPattern} added.`;
+    msgDomain.textContent = t("msgDomainAdded", { origin: originPattern }, lang);
     await saveOptions(state);
     syncInputs();
   });
 
   btnExport.addEventListener("click", async () => {
-    const gate = checkFeatureGate(currentEntitlements, "policy_export_import");
+    const gate = checkFeatureGate(currentEntitlements, "policy_export_import", lang);
     if (!gate.allowed) {
       msgPolicy.hidden = false;
       msgPolicy.textContent = `${gate.reason} (${CHECKOUT_URL})`;
@@ -400,11 +456,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     policy.signature = await computePolicySignature(policy);
     downloadBlob(JSON.stringify(policy, null, 2), "application/json", "maskdock-policy.json");
     msgPolicy.hidden = false;
-    msgPolicy.textContent = lang === "tr" ? "İmzalı politika JSON olarak dışa aktarıldı." : "Signed policy exported as JSON.";
+    msgPolicy.textContent = t("msgPolicyExported", {}, lang);
   });
 
   btnImport.addEventListener("click", () => {
-    const gate = checkFeatureGate(currentEntitlements, "policy_export_import");
+    const gate = checkFeatureGate(currentEntitlements, "policy_export_import", lang);
     if (!gate.allowed) {
       msgPolicy.hidden = false;
       msgPolicy.textContent = `${gate.reason} (${CHECKOUT_URL})`;
@@ -430,10 +486,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       syncInputs();
       await refreshEntitlementsUI();
       msgPolicy.hidden = false;
-      msgPolicy.textContent = lang === "tr" ? "İmzalı politika içe aktarıldı." : "Signed policy imported.";
+      msgPolicy.textContent = t("msgPolicyImported", {}, lang);
     } catch (err) {
       msgPolicy.hidden = false;
-      msgPolicy.textContent = `Import error: ${err.message}`;
+      msgPolicy.textContent = t("msgPolicyImportError", { err: err.message }, lang);
     }
   });
 
@@ -452,14 +508,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     const receipt = await buildCurrentReceipt();
     downloadBlob(JSON.stringify(receipt, null, 2), "application/json", "maskdock-privacy-receipt.json");
     msgReceipt.hidden = false;
-    msgReceipt.textContent = "maskdock-privacy-receipt.json exported (0 raw secrets).";
+    msgReceipt.textContent = t("msgReceiptJsonExported", {}, lang);
   });
 
   btnReceiptHtml.addEventListener("click", async () => {
     const receipt = await buildCurrentReceipt();
     downloadBlob(renderPrivacyReceiptHtml(receipt), "text/html", "maskdock-privacy-receipt.html");
     msgReceipt.hidden = false;
-    msgReceipt.textContent = "maskdock-privacy-receipt.html exported (0 raw secrets).";
+    msgReceipt.textContent = t("msgReceiptHtmlExported", {}, lang);
   });
 
   btnVerifyLicense.addEventListener("click", async () => {
@@ -470,13 +526,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     await refreshEntitlementsUI();
 
     if (!token) {
-      msgLicense.textContent = lang === "tr" ? "Lisans temizlendi." : "License cleared (Free Tier).";
+      msgLicense.textContent = t("msgLicenseCleared", {}, lang);
     } else if (currentEntitlements.isPro) {
-      msgLicense.textContent = lang === "tr" ? "Çevrimdışı ECDSA P-256 Pro lisansı etkinleştirildi." : "Offline ECDSA P-256 Pro license activated.";
+      msgLicense.textContent = t("msgLicenseEcdsaOk", {}, lang);
     } else {
       badgeLicense.className = "md-pill crit";
       badgeLicense.textContent = t("badgeInvalidLicense", {}, lang);
-      msgLicense.textContent = lang === "tr" ? "ECDSA P-256 doğrulaması başarısız." : "ECDSA P-256 verification failed or expired.";
+      msgLicense.textContent = t("msgLicenseEcdsaFail", {}, lang);
     }
   });
 
@@ -484,20 +540,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     const key = (inpPolarKey?.value || "").trim();
     const org = (inpPolarOrg?.value || "").trim();
     if (!key) {
-      msgLicense.textContent = lang === "tr" ? "Polar.sh lisans anahtarını girin." : "Enter your Polar.sh license key.";
+      msgLicense.textContent = t("msgPolarEmpty", {}, lang);
       return;
     }
 
     if (typeof chrome !== "undefined" && chrome.permissions?.request) {
       const granted = await chrome.permissions.request({ origins: [POLAR_ORIGIN_PATTERN] });
       if (!granted) {
-        msgLicense.textContent = lang === "tr" ? "Polar.sh izni verilmedi." : "One-time Polar.sh permission was not granted.";
+        msgLicense.textContent = t("msgPolarDenied", {}, lang);
         return;
       }
     }
 
     const fetchImpl = window.__maskdockFetchImpl || fetch;
-    const res = await activatePolarLicense({ key, organizationId: org, fetchImpl });
+    const res = await activatePolarLicense({ key, organizationId: org, fetchImpl, lang });
     if (!res.ok) {
       badgeLicense.className = "md-pill crit";
       badgeLicense.textContent = t("badgePolarRejected", {}, lang);
@@ -508,6 +564,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     state.proLicense = res.record;
     await saveOptions(state);
     await refreshEntitlementsUI();
-    msgLicense.textContent = lang === "tr" ? "Polar.sh Pro lisansı yerel olarak etkinleştirildi." : "Polar.sh Pro license activated locally.";
+    msgLicense.textContent = t("msgPolarOk", {}, lang);
   });
 });

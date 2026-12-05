@@ -226,16 +226,14 @@ def build_index_html(
   <title>MaskDock — Local AI Privacy Airlock &amp; Interactive Playground</title>
   <meta name="description" content="Zero-cloud bidirectional AI data-leakage shield, Office file airlock, and screenshot EXIF redactor for Chrome and Edge.">
   <link rel="canonical" href="{site_url}/">
+  <link rel="icon" type="image/svg+xml" href="{asset_prefix}logo.svg">
+  <link rel="icon" type="image/png" href="{asset_prefix}favicon.png">
   <link rel="stylesheet" href="{asset_prefix}styles.css">
 </head>
 <body class="md-site md-stack">
   <header class="site-header">
     <div class="md-row-tight">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 2L4 5.5V11.5C4 16.5 7.4 20.9 12 22C16.6 20.9 20 16.5 20 11.5V5.5L12 2Z" stroke="#34D399" stroke-width="2" fill="#0F172A"/>
-        <rect x="8.5" y="10" width="7" height="5.5" rx="1.5" fill="#2563EB"/>
-        <path d="M10 10V8.5C10 7.4 10.9 6.5 12 6.5C13.1 6.5 14 7.4 14 8.5V10" stroke="#F8FAFC" stroke-width="1.5"/>
-      </svg>
+      <img class="md-brand-logo" src="{asset_prefix}logo.svg" width="26" height="26" alt="" aria-hidden="true">
       <strong class="md-title">MaskDock</strong>
       <span class="md-pill site-nav-desktop">MV3 Local</span>
     </div>
@@ -796,13 +794,18 @@ PRIVACY_HTML = """<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MaskDock — Privacy Policy &amp; Permissions Disclosure</title>
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <link rel="icon" type="image/png" href="./favicon.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body class="md-page md-stack">
   <header class="md-row">
-    <div>
-      <h1 class="md-title">MaskDock Privacy Policy</h1>
-      <p class="md-subtitle">Zero Data Collection · 100% Local Processing · MV3 Minimal Permissions</p>
+    <div class="md-row-tight">
+      <img class="md-brand-logo" src="./logo.svg" width="28" height="28" alt="" aria-hidden="true">
+      <div>
+        <h1 class="md-title">MaskDock Privacy Policy</h1>
+        <p class="md-subtitle">Zero Data Collection · 100% Local Processing · MV3 Minimal Permissions</p>
+      </div>
     </div>
     <a class="md-btn md-btn-ghost" href="./index.html">Back to Home</a>
   </header>
@@ -868,6 +871,8 @@ def build_site(
 
     shutil.copy2(EXT_DIR / "ui" / "canvas_redactor.js", DIST_SITE / "ui" / "canvas_redactor.js")
     shutil.copy2(EXT_DIR / "ui" / "theme_icon.js", DIST_SITE / "ui" / "theme_icon.js")
+    shutil.copy2(EXT_DIR / "icons" / "logo.svg", DIST_SITE / "logo.svg")
+    shutil.copy2(EXT_DIR / "icons" / "icon32.png", DIST_SITE / "favicon.png")
 
     base_css = (EXT_DIR / "ui" / "styles.css").read_text(encoding="utf-8")
     (DIST_SITE / "styles.css").write_text(base_css + "\n" + SITE_EXTRA_CSS, encoding="utf-8")

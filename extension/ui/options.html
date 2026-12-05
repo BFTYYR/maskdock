@@ -3,25 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MaskDock — Settings &amp; Profiles</title>
+  <title>MaskDock — Settings</title>
+  <link rel="icon" type="image/svg+xml" href="../icons/logo.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="md-page">
   <main class="md-stack" style="gap: 16px;">
     <header class="md-row">
       <div class="md-row-tight">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 2L4 5.5V11.5C4 16.5 7.4 20.9 12 22C16.6 20.9 20 16.5 20 11.5V5.5L12 2Z" stroke="#34D399" stroke-width="2" fill="#0F172A"/>
-          <rect x="8.5" y="10" width="7" height="5.5" rx="1.5" fill="#2563EB"/>
-          <path d="M10 10V8.5C10 7.4 10.9 6.5 12 6.5C13.1 6.5 14 7.4 14 8.5V10" stroke="#F8FAFC" stroke-width="1.5"/>
-        </svg>
+        <img class="md-brand-logo" src="../icons/logo.svg" width="28" height="28" alt="" aria-hidden="true">
         <div>
           <h1 id="opt-title" class="md-title">MaskDock Settings</h1>
-          <p id="opt-subtitle" class="md-subtitle">Detection Rules, Profiles, Universal Sites, Privacy Receipt &amp; Offline License</p>
+          <p id="opt-subtitle" class="md-subtitle">Detection Rules, Dictionary, Sites, Advanced Controls &amp; License</p>
         </div>
       </div>
       <div class="md-row-tight">
-        <button type="button" id="btn-lang" class="md-btn md-btn-ghost md-btn-sm">EN</button>
+        <button type="button" id="btn-lang" class="md-btn md-btn-ghost md-btn-sm" aria-label="Switch Language">EN</button>
         <button type="button" id="btn-theme" class="md-btn md-btn-ghost md-btn-icon" aria-label="Toggle theme" title="Toggle theme">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
@@ -31,71 +28,78 @@
     </header>
 
     <div class="md-cockpit">
-      <aside class="md-sidebar" aria-label="Settings Navigation">
-        <a id="nav-rules" class="md-nav-link active" href="#sec-rules">Detection Rules</a>
-        <a id="nav-profiles" class="md-nav-link" href="#sec-profiles">Profiles &amp; Dictionary</a>
-        <a id="nav-sites" class="md-nav-link" href="#sec-sites">Universal Sites</a>
-        <a id="nav-receipt" class="md-nav-link" href="#sec-receipt">Privacy Receipt</a>
-        <a id="nav-license" class="md-nav-link" href="#sec-license">Pro License</a>
-      </aside>
+      <nav class="md-sidebar" role="tablist" aria-label="Settings Navigation">
+        <button type="button" id="nav-rules" class="md-nav-link active" role="tab" aria-selected="true" aria-controls="sec-rules" data-tab="rules">General &amp; Detection</button>
+        <button type="button" id="nav-profiles" class="md-nav-link" role="tab" aria-selected="false" aria-controls="sec-profiles" data-tab="profiles">Dictionary &amp; Profiles</button>
+        <button type="button" id="nav-sites" class="md-nav-link" role="tab" aria-selected="false" aria-controls="sec-sites" data-tab="sites">Sites (Pro)</button>
+        <button type="button" id="nav-advanced" class="md-nav-link" role="tab" aria-selected="false" aria-controls="sec-advanced" data-tab="advanced">Advanced / Enterprise</button>
+        <button type="button" id="nav-license" class="md-nav-link" role="tab" aria-selected="false" aria-controls="sec-license" data-tab="license">License &amp; Pro</button>
+      </nav>
 
       <div class="md-stack" style="gap: 14px;">
-        <!-- 1. Detection Rules -->
-        <section id="sec-rules" class="md-card md-stack">
-          <h2 id="sec-rules-title" class="md-title">Detection Rules</h2>
-          <div class="md-toggle-row">
-            <span id="lbl-rule-api">API Keys &amp; Secrets (AWS, OpenAI, GitLab, GCP, PEM)</span>
-            <button type="button" id="sw-cat-api" class="md-switch" role="switch" aria-checked="true"></button>
+        <!-- Tab 1: General & Detection -->
+        <section id="sec-rules" class="md-card md-stack" role="tabpanel" aria-labelledby="nav-rules" data-tab="rules">
+          <div>
+            <h2 id="sec-rules-title" class="md-title">General &amp; Detection</h2>
+            <p id="sec-rules-desc" class="md-subtitle">Choose which sensitive data categories MaskDock detects locally in your browser.</p>
           </div>
           <div class="md-toggle-row">
-            <span id="lbl-rule-finance">Financial (Card Luhn, IBAN Mod-97, ABA 3-7-1, EU VAT)</span>
-            <button type="button" id="sw-cat-finance" class="md-switch" role="switch" aria-checked="true"></button>
+            <div class="md-toggle-copy">
+              <span id="lbl-rule-api" class="md-rule-title">API Keys &amp; Secrets (AWS, OpenAI, GitLab, GCP, PEM)</span>
+              <span id="desc-rule-api" class="md-rule-desc">Stops cloud keys, private tokens, and PEM certificates before they leave your browser.</span>
+            </div>
+            <button type="button" id="sw-cat-api" class="md-switch" role="switch" aria-checked="true" aria-labelledby="lbl-rule-api"></button>
           </div>
           <div class="md-toggle-row">
-            <span id="lbl-rule-pii">Identity &amp; PII (TCKN, SSN, UK NINO, Email, Phone)</span>
-            <button type="button" id="sw-cat-pii" class="md-switch" role="switch" aria-checked="true"></button>
+            <div class="md-toggle-copy">
+              <span id="lbl-rule-finance" class="md-rule-title">Financial (Card Luhn, IBAN Mod-97, ABA 3-7-1, EU VAT)</span>
+              <span id="desc-rule-finance" class="md-rule-desc">Validates card numbers, bank IBANs, and tax IDs mathematically to avoid false alerts.</span>
+            </div>
+            <button type="button" id="sw-cat-finance" class="md-switch" role="switch" aria-checked="true" aria-labelledby="lbl-rule-finance"></button>
           </div>
           <div class="md-toggle-row">
-            <span id="lbl-rule-infra">Infrastructure &amp; Private IPs (DB URI, RFC1918)</span>
-            <button type="button" id="sw-cat-infra" class="md-switch" role="switch" aria-checked="true"></button>
+            <div class="md-toggle-copy">
+              <span id="lbl-rule-pii" class="md-rule-title">Identity &amp; PII (TCKN, SSN, UK NINO, Email, Phone)</span>
+              <span id="desc-rule-pii" class="md-rule-desc">Masks national IDs, email addresses, and phone numbers in prompts and files.</span>
+            </div>
+            <button type="button" id="sw-cat-pii" class="md-switch" role="switch" aria-checked="true" aria-labelledby="lbl-rule-pii"></button>
           </div>
           <div class="md-toggle-row">
-            <span id="lbl-rule-crypto">Crypto Seed Phrases (BIP-39 12/24 Words)</span>
-            <button type="button" id="sw-cat-crypto" class="md-switch" role="switch" aria-checked="true"></button>
+            <div class="md-toggle-copy">
+              <span id="lbl-rule-infra" class="md-rule-title">Infrastructure &amp; Private IPs (DB URI, RFC1918)</span>
+              <span id="desc-rule-infra" class="md-rule-desc">Protects database connection strings, internal server hosts, and private IP ranges.</span>
+            </div>
+            <button type="button" id="sw-cat-infra" class="md-switch" role="switch" aria-checked="true" aria-labelledby="lbl-rule-infra"></button>
           </div>
           <div class="md-toggle-row">
-            <span id="lbl-rule-custom">Custom Company / Client Dictionary</span>
-            <button type="button" id="sw-cat-custom" class="md-switch" role="switch" aria-checked="true"></button>
+            <div class="md-toggle-copy">
+              <span id="lbl-rule-custom" class="md-rule-title">Custom Company / Client Dictionary</span>
+              <span id="desc-rule-custom" class="md-rule-desc">Redacts your own internal project names, client brands, and custom terms.</span>
+            </div>
+            <button type="button" id="sw-cat-custom" class="md-switch" role="switch" aria-checked="true" aria-labelledby="lbl-rule-custom"></button>
           </div>
-          <div class="md-toggle-row">
-            <span id="lbl-auto-rehydrate">Auto Re-hydrate AI Replies (Pro — Local Ghost Restore)</span>
-            <button type="button" id="sw-auto-rehydrate" class="md-switch" role="switch" aria-checked="false"></button>
-          </div>
-          <p id="msg-rules" class="md-subtitle" hidden></p>
         </section>
 
-        <!-- 2. Profiles & Custom Dictionary -->
-        <section id="sec-profiles" class="md-card md-stack">
-          <div class="md-row">
-            <h2 id="sec-profiles-title" class="md-title">Work Profiles &amp; Signed Policy</h2>
-            <div class="md-row-tight">
-              <button type="button" id="btn-export-policy" class="md-btn md-btn-ghost md-btn-sm">Export Signed Policy</button>
-              <button type="button" id="btn-import-policy" class="md-btn md-btn-ghost md-btn-sm">Import Policy JSON</button>
-              <input type="file" id="file-import-policy" class="md-file-input-hidden" accept=".json">
-            </div>
+        <!-- Tab 2: Dictionary & Profiles -->
+        <section id="sec-profiles" class="md-card md-stack" role="tabpanel" aria-labelledby="nav-profiles" data-tab="profiles" hidden>
+          <div>
+            <h2 id="sec-profiles-title" class="md-title">Work Profiles</h2>
+            <p id="sec-profiles-desc" class="md-subtitle">Switch preset rule bundles tailored for your daily workflow.</p>
           </div>
-
           <div class="md-segmented" role="group" aria-label="Work Profile">
             <button type="button" id="prof-default" class="md-seg-btn" aria-pressed="true" data-profile="default">Default</button>
             <button type="button" id="prof-developer" class="md-seg-btn" aria-pressed="false" data-profile="developer">Developer</button>
             <button type="button" id="prof-accounting" class="md-seg-btn" aria-pressed="false" data-profile="accounting">Accounting &amp; Legal</button>
           </div>
-          <p id="msg-policy" class="md-subtitle" hidden></p>
+          <p id="msg-profile" class="md-subtitle" hidden></p>
 
           <hr style="border: none; border-top: 1px solid var(--md-border); width: 100%; margin: 4px 0;">
 
           <div class="md-row">
-            <h3 id="sec-dict-title" class="md-title">Custom Dictionary</h3>
+            <div>
+              <h3 id="sec-dict-title" class="md-title">Custom Dictionary</h3>
+              <p id="sec-dict-desc" class="md-subtitle">Add company, client, or project names that should always be masked locally.</p>
+            </div>
             <span id="badge-dict-limit" class="md-pill">0 / 5 (Free)</span>
           </div>
           <div class="md-row">
@@ -106,11 +110,11 @@
           <div id="list-custom-terms" class="md-chip-list"></div>
         </section>
 
-        <!-- 3. Universal Sites -->
-        <section id="sec-sites" class="md-card md-stack">
+        <!-- Tab 3: Sites (Pro) -->
+        <section id="sec-sites" class="md-card md-stack" role="tabpanel" aria-labelledby="nav-sites" data-tab="sites" hidden>
           <div class="md-row">
-            <h2 id="sec-sites-title" class="md-title">Universal Site Mode (Pro)</h2>
-            <span class="md-pill warn">Optional Permission</span>
+            <h2 id="sec-sites-title" class="md-title">Sites (Pro)</h2>
+            <span id="badge-optional-perm" class="md-pill warn">Optional Permission</span>
           </div>
           <p id="sec-sites-desc" class="md-subtitle">Add custom internal AI or SaaS domains (requests one-time browser permission only when you click Add).</p>
           <div class="md-row">
@@ -121,21 +125,60 @@
           <div id="list-custom-domains" class="md-chip-list"></div>
         </section>
 
-        <!-- 4. Privacy Receipt -->
-        <section id="sec-receipt" class="md-card md-stack">
-          <h2 id="sec-receipt-title" class="md-title">Local Privacy Receipt &amp; Audit</h2>
-          <p id="sec-receipt-desc" class="md-subtitle">Export a zero-secret session certificate (JSON or printable HTML) proving zero raw secrets were stored or transmitted.</p>
-          <div class="md-row-tight">
-            <button type="button" id="btn-receipt-json" class="md-btn md-btn-ghost">Download Receipt JSON</button>
-            <button type="button" id="btn-receipt-html" class="md-btn md-btn-ghost">Download Printable HTML</button>
+        <!-- Tab 4: Advanced / Enterprise -->
+        <section id="sec-advanced" class="md-card md-stack" role="tabpanel" aria-labelledby="nav-advanced" data-tab="advanced" hidden>
+          <div>
+            <h2 id="sec-advanced-title" class="md-title">Advanced / Enterprise</h2>
+            <p id="sec-advanced-desc" class="md-subtitle">Audit exports, signed team policies, crypto wallet protection, and Pro reply restoration.</p>
           </div>
-          <p id="msg-receipt" class="md-subtitle" hidden></p>
+
+          <div class="md-adv-block">
+            <div class="md-toggle-copy">
+              <strong id="sec-receipt-title" class="md-rule-title">Privacy Receipt</strong>
+              <span id="sec-receipt-desc" class="md-rule-desc">Downloads a zero-secret JSON or HTML audit file proving no raw secrets were stored or sent.</span>
+            </div>
+            <div class="md-row-tight">
+              <button type="button" id="btn-receipt-json" class="md-btn md-btn-ghost md-btn-sm">Download Receipt JSON</button>
+              <button type="button" id="btn-receipt-html" class="md-btn md-btn-ghost md-btn-sm">Download Printable HTML</button>
+            </div>
+            <p id="msg-receipt" class="md-subtitle" hidden></p>
+          </div>
+
+          <div class="md-adv-block">
+            <div class="md-toggle-copy">
+              <strong id="sec-policy-title" class="md-rule-title">Signed Policy Export &amp; Import</strong>
+              <span id="sec-policy-desc" class="md-rule-desc">Exports or imports your rule categories and custom dictionary as a signed JSON bundle for teams.</span>
+            </div>
+            <div class="md-row-tight">
+              <button type="button" id="btn-export-policy" class="md-btn md-btn-ghost md-btn-sm">Export Signed Policy</button>
+              <button type="button" id="btn-import-policy" class="md-btn md-btn-ghost md-btn-sm">Import Policy JSON</button>
+              <input type="file" id="file-import-policy" class="md-file-input-hidden" accept=".json">
+            </div>
+            <p id="msg-policy" class="md-subtitle" hidden></p>
+          </div>
+
+          <div class="md-toggle-row">
+            <div class="md-toggle-copy">
+              <span id="lbl-rule-crypto" class="md-rule-title">Crypto Seed Phrases (BIP-39 12/24 Words)</span>
+              <span id="desc-rule-crypto" class="md-rule-desc">Detects 12-word and 24-word crypto wallet recovery phrases before they are pasted or sent.</span>
+            </div>
+            <button type="button" id="sw-cat-crypto" class="md-switch" role="switch" aria-checked="true" aria-labelledby="lbl-rule-crypto"></button>
+          </div>
+
+          <div class="md-toggle-row">
+            <div class="md-toggle-copy">
+              <span id="lbl-auto-rehydrate" class="md-rule-title">Auto Re-hydrate AI Replies (Pro)</span>
+              <span id="desc-auto-rehydrate" class="md-rule-desc">Automatically restores masked tokens in AI replies inside your browser using local RAM.</span>
+            </div>
+            <button type="button" id="sw-auto-rehydrate" class="md-switch" role="switch" aria-checked="false" aria-labelledby="lbl-auto-rehydrate"></button>
+          </div>
+          <p id="msg-rules" class="md-subtitle" hidden></p>
         </section>
 
-        <!-- 5. Pro License -->
-        <section id="sec-license" class="md-card md-stack">
+        <!-- Tab 5: License & Pro -->
+        <section id="sec-license" class="md-card md-stack" role="tabpanel" aria-labelledby="nav-license" data-tab="license" hidden>
           <div class="md-row">
-            <h2 id="sec-license-title" class="md-title">Pro License &amp; Activation</h2>
+            <h2 id="sec-license-title" class="md-title">License &amp; Pro</h2>
             <span id="badge-license" class="md-pill warn">Free Tier</span>
           </div>
           <p id="sec-license-desc" class="md-subtitle">Two-path offline-first activation: (1) Offline ECDSA P-256 token (0 network), or (2) Polar.sh license key (requests one-time api.polar.sh permission only on click).</p>

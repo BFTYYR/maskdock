@@ -41,6 +41,7 @@ def test_options_ui_enforces_five_custom_terms_in_free_mode(playwright_browser, 
     context = playwright_browser.new_context(viewport={"width": 1024, "height": 800})
     page = context.new_page()
     page.goto(f"{static_server_url}/extension/ui/options.html", wait_until="networkidle")
+    page.click("#nav-profiles")
 
     for i in range(1, 6):
         page.fill("#inp-custom-term", f"SecretTerm{i}")
@@ -128,6 +129,7 @@ def test_polar_activation_flow_success_and_rejection_in_options_ui(playwright_br
     )
 
     # 1. Invalid key rejected
+    page.click("#nav-license")
     page.fill("#inp-polar-key", "MD-INVALID-999")
     page.click("#btn-activate-polar")
     page.wait_for_function("() => document.getElementById('badge-license').textContent.includes('Reddedildi')")
@@ -140,6 +142,7 @@ def test_polar_activation_flow_success_and_rejection_in_options_ui(playwright_br
     page.wait_for_function("() => document.getElementById('badge-license').textContent.includes('Pro Aktif')")
     assert "polar" in page.locator("#badge-license").text_content()
 
+    page.click("#nav-profiles")
     for i in range(1, 7):
         page.fill("#inp-custom-term", f"ProTerm{i}")
         page.click("#btn-add-term")

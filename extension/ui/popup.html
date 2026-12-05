@@ -4,21 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MaskDock — AI Privacy Airlock</title>
+  <link rel="icon" type="image/svg+xml" href="../icons/logo.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="md-popup">
   <main class="md-stack">
-    <header class="md-row">
-      <div class="md-row-tight">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 2L4 5.5V11.5C4 16.5 7.4 20.9 12 22C16.6 20.9 20 16.5 20 11.5V5.5L12 2Z" stroke="#34D399" stroke-width="2" fill="#0F172A"/>
-          <rect x="8.5" y="10" width="7" height="5.5" rx="1.5" fill="#2563EB"/>
-          <path d="M10 10V8.5C10 7.4 10.9 6.5 12 6.5C13.1 6.5 14 7.4 14 8.5V10" stroke="#F8FAFC" stroke-width="1.5"/>
-        </svg>
+    <header class="md-row md-popup-header">
+      <div class="md-row-tight" style="flex-wrap: nowrap;">
+        <img class="md-brand-logo" src="../icons/logo.svg" width="24" height="24" alt="" aria-hidden="true">
         <strong class="md-title">MaskDock</strong>
         <span id="badge-plan" class="md-pill">FREE</span>
       </div>
-      <div class="md-row-tight">
+      <div class="md-row-tight" style="flex-wrap: nowrap;">
         <button type="button" id="btn-lang" class="md-btn md-btn-ghost md-btn-sm" aria-label="Switch Language">EN</button>
         <button type="button" id="btn-theme" class="md-btn md-btn-ghost md-btn-icon" aria-label="Toggle theme" title="Toggle theme">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -34,10 +31,10 @@
       </div>
     </header>
 
-    <section class="md-card md-row">
-      <div class="md-row-tight">
+    <section class="md-card md-row md-status-bar">
+      <div class="md-status-info">
         <span id="pulse-dot" class="md-pulse-dot"></span>
-        <span id="status-site" class="md-subtitle">Protected Sites: 6 AI Hosts</span>
+        <span id="status-site" class="md-subtitle md-status-text">Protected Sites: 6 AI Hosts</span>
       </div>
       <button type="button" id="btn-shield-switch" class="md-switch" role="switch" aria-checked="true" aria-label="Master Shield"></button>
     </section>
@@ -56,6 +53,7 @@
           <button type="button" id="seg-action-review" class="md-seg-btn" aria-pressed="true" data-action-mode="review">Review</button>
           <button type="button" id="seg-action-auto" class="md-seg-btn" aria-pressed="false" data-action-mode="auto">Auto-Shield</button>
         </div>
+        <p id="hint-action-mode" class="md-mode-hint"></p>
       </div>
 
       <div class="md-stack" style="gap: 6px;">
@@ -66,6 +64,7 @@
           <button type="button" id="seg-tok-code" class="md-seg-btn" aria-pressed="false" data-token-mode="code">Code-Safe</button>
           <button type="button" id="seg-tok-synthetic" class="md-seg-btn" aria-pressed="false" data-token-mode="synthetic">Synthetic ★</button>
         </div>
+        <p id="hint-token-mode" class="md-mode-hint"></p>
       </div>
 
       <div class="md-stats-grid">

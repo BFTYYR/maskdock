@@ -8,10 +8,10 @@ const SAMPLE_TEXT = [
   "Contact: alice@acme-corp.io",
 ].join("\n");
 
-function renderInlineHighlights(container, rawText, findings) {
+function renderInlineHighlights(container, rawText, findings, lang = "en") {
   while (container.firstChild) container.removeChild(container.firstChild);
   if (!rawText) {
-    container.textContent = "Waiting for input...";
+    container.textContent = t("onbWaiting", {}, lang);
     return;
   }
   let cursor = 0;
@@ -52,16 +52,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function applyI18n() {
     document.documentElement.lang = lang;
+    document.title = t("onbTitle", {}, lang);
     btnLang.textContent = lang.toUpperCase();
+    btnLang.setAttribute("aria-label", t("ariaSwitchLang", {}, lang));
     document.getElementById("onb-title").textContent = t("onbTitle", {}, lang);
     document.getElementById("onb-sub").textContent = t("onbSub", {}, lang);
     document.getElementById("onb-step1").textContent = t("onbStep1", {}, lang);
     document.getElementById("onb-step2").textContent = t("onbStep2", {}, lang);
     document.getElementById("onb-step3").textContent = t("onbStep3", {}, lang);
+    txtInput.placeholder = t("onbPlaceholder", {}, lang);
+    document.getElementById("seg-onb-standard").textContent = t("tokBracket", {}, lang);
+    document.getElementById("seg-onb-synthetic").textContent = t("tokSynthetic", {}, lang);
     btnSample.textContent = t("onbBtnSample", {}, lang);
     btnRehydrate.textContent = t("onbBtnRehydrate", {}, lang);
+    document.getElementById("lnk-onb-chatgpt").textContent = t("onbOpenChatGPT", {}, lang);
+    document.getElementById("lnk-onb-claude").textContent = t("onbOpenClaude", {}, lang);
     document.getElementById("lnk-onb-settings").textContent = t("onbOpenSettings", {}, lang);
     document.getElementById("footer-trust").textContent = t("footerTrust", {}, lang);
+    if (!txtInput.value) {
+      highlightsEl.textContent = t("onbWaiting", {}, lang);
+      maskedEl.textContent = t("onbNoMasked", {}, lang);
+    }
     syncThemeIconButton(btnTheme, lang);
   }
 
@@ -70,8 +81,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const res = redact(raw, { mode });
     lastVault = res.vaultEntries;
     lastMasked = res.maskedText;
-    renderInlineHighlights(highlightsEl, raw, res.findings);
-    maskedEl.textContent = res.maskedText || "(empty)";
+    renderInlineHighlights(highlightsEl, raw, res.findings, lang);
+    maskedEl.textContent = res.maskedText || t("onbEmpty", {}, lang);
     rehydratedEl.hidden = true;
   }
 

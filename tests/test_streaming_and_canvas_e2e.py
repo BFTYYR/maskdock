@@ -223,25 +223,28 @@ def test_image_paste_triggers_canvas_redactor_in_pro_and_injects_clean_png(spa_e
     assert page.evaluate("() => window.__lastUploadedName") == "leak_clean.png"
 
 
-def test_image_paste_in_free_mode_shows_pro_upgrade_toast(spa_ext_page):
+def test_image_paste_in_free_mode_does_not_show_unsolicited_pro_toast(spa_ext_page):
     page = spa_ext_page
     png_bytes = list(_make_tiny_png())
 
-    page.evaluate(
+    default_prevented = page.evaluate(
         """(bytes) => {
             const ta = document.getElementById('prompt-textarea');
             ta.focus();
             const f = new File([new Uint8Array(bytes)], 'free.png', { type: 'image/png' });
             const dt = new DataTransfer();
             dt.items.add(f);
-            ta.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }));
+            const ev = new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt });
+            ta.dispatchEvent(ev);
+            return ev.defaultPrevented;
         }""",
         png_bytes,
     )
 
-    page.wait_for_selector("#maskdock-shadow-host .md-bar .md-detail")
-    msg = page.locator("#maskdock-shadow-host .md-bar .md-detail").text_content()
-    assert "Pro" in msg
+    page.wait_for_timeout(200)
+    assert default_prevented is False
+    assert page.locator("#maskdock-shadow-host").count() == 0
+    assert page.locator("#maskdock-canvas-host").count() == 0
     assert page.evaluate("() => window.__lastUploadedName || null") is None
 
 

@@ -3,19 +3,59 @@
   if (window.__maskdockAirlockInstalled) return;
   window.__maskdockAirlockInstalled = true;
 
+  let shieldEnabled = true;
   const allowOnceHashes = new Set();
+  const notifiedSecrets = new Map();
+  const NOTIFY_COOLDOWN_MS = 15000;
+
   const HIGH_CONFIDENCE = [
-    ["AWS_KEY", /\b(?:AKIA|ASIA|AROA|AIDA)[0-9A-Z]{16}\b/],
-    ["OPENAI_KEY", /\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,128}\b/],
-    ["ANTHROPIC_KEY", /\bsk-ant-(?:api\d{2}-)?[A-Za-z0-9_-]{20,128}\b/],
-    ["GITHUB_TOKEN", /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,64}\b|\bgithub_pat_[A-Za-z0-9_]{22,100}\b/],
-    ["STRIPE_KEY", /\b(?:sk|rk)_live_[0-9a-zA-Z]{16,99}\b/],
-    ["GOOGLE_KEY", /\bAIza[0-9A-Za-z_-]{34,40}\b/],
-    ["SLACK_TOKEN", /\bxox[baprs]-[0-9]{8,16}-[0-9A-Za-z-]{10,64}\b/],
-    ["TELEGRAM_TOKEN", /\b[0-9]{8,12}:AA[0-9A-Za-z_-]{32,38}\b/],
-    ["PEM_KEY", /-----BEGIN (?:[A-Z0-9 ]{1,32} )?PRIVATE KEY-----/],
-    ["DB_URI", /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis(?:s)?):\/\/[^\s"'`<>]{6,256}/i],
+    ["AWS_KEY", /\b(?:AKIA|ASIA|AROA|AIDA)[0-9A-Z]{16}\b/g],
+    ["OPENAI_KEY", /\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,128}\b/g],
+    ["ANTHROPIC_KEY", /\bsk-ant-(?:api\d{2}-)?[A-Za-z0-9_-]{20,128}\b/g],
+    ["GITHUB_TOKEN", /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,64}\b|\bgithub_pat_[A-Za-z0-9_]{22,100}\b/g],
+    ["STRIPE_KEY", /\b(?:sk|rk)_live_[0-9a-zA-Z]{16,99}\b/g],
+    ["GOOGLE_KEY", /\bAIza[0-9A-Za-z_-]{34,40}\b/g],
+    ["SLACK_TOKEN", /\bxox[baprs]-[0-9]{8,16}-[0-9A-Za-z-]{10,64}\b/g],
+    ["TELEGRAM_TOKEN", /\b[0-9]{8,12}:AA[0-9A-Za-z_-]{32,38}\b/g],
+    ["PEM_KEY", /-----BEGIN (?:[A-Z0-9 ]{1,32} )?PRIVATE KEY-----/g],
+    ["DB_URI", /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis(?:s)?):\/\/[^\s"'`<>]{6,256}/gi],
   ];
+
+  const TELEMETRY_OR_DRAFT_PATH_RE = /(?:\/telemetry|\/analytics|\/metrics|\/sentinel|\/drafts?(?:\/|$)|\/autosave|\/beacon|\/logging|\/logs(?:\/|$)|\/events?(?:\/|$)|\/ces\/v\d|\/lat\/r(?:\/|$)|\/rgstr(?:\/|$)|\/statsig|\/heartbeat|\/ping(?:\/|$)|\/keepalive|\/presence|\/typing|\/gen_title|\/init(?:\/|$)|\/conversations\/?$)/i;
+  const TELEMETRY_HOST_RE = /^(?:ab\.chatgpt\.com|api\.statsig\.com|events\.statsigapi\.net|play\.google\.com|aria\.microsoft\.com|browser\.events\.data\.microsoft\.com)$|\.(?:sentry\.io|datadoghq\.com|segment\.io|mixpanel\.com|amplitude\.com)$/i;
+  const GENERIC_PROMPT_PATH_RE = /(?:\/chat|\/conversation|\/completion|\/messages|\/prompt|\/ask|\/generate)(?:\/|$)/i;
+
+  const HOST_PROMPT_RULES = {
+    "chatgpt.com": /^\/(?:backend-api\/(?:f\/)?conversation|public-api\/conversation|api\/chat|v1\/(?:chat\/)?completions)(?:\/|$)/i,
+    "chat.openai.com": /^\/(?:backend-api\/(?:f\/)?conversation|public-api\/conversation|api\/chat|v1\/(?:chat\/)?completions)(?:\/|$)/i,
+    "claude.ai": /^\/(?:api\/organizations\/[^/]+\/chat_conversations\/[^/]+\/completion|api\/append_message|api\/chat|v1\/messages)(?:\/|$)/i,
+    "gemini.google.com": /(?:\/_\/BardChatUi\/data\/assistant\.lamda\.BardFrontendService\/StreamGenerate|\/v1(?:beta)?\/models\/[^/]+:(?:stream)?generateContent|^\/api\/chat(?:\/|$))/i,
+    "chat.deepseek.com": /^\/(?:api\/v0\/chat\/completion|api\/chat)(?:\/|$)/i,
+    "perplexity.ai": /^\/(?:rest\/sse\/perplexity_ask|api\/(?:ask|chat|search))(?:\/|$)/i,
+    "www.perplexity.ai": /^\/(?:rest\/sse\/perplexity_ask|api\/(?:ask|chat|search))(?:\/|$)/i,
+    "copilot.microsoft.com": /^\/(?:c\/api\/conversations\/[^/]+\/messages|turing\/conversation\/create|api\/chat)(?:\/|$)/i,
+  };
+
+  function isPromptSubmissionEndpoint(rawUrl) {
+    let parsed;
+    try {
+      parsed = new URL(rawUrl || "", location.href);
+    } catch {
+      return false;
+    }
+    const host = parsed.hostname.toLowerCase();
+    const path = parsed.pathname || "/";
+    if (TELEMETRY_HOST_RE.test(host)) return false;
+    if (TELEMETRY_OR_DRAFT_PATH_RE.test(path)) return false;
+
+    const hostRule = HOST_PROMPT_RULES[host];
+    if (hostRule) return hostRule.test(path);
+
+    if (parsed.origin === location.origin) {
+      return GENERIC_PROMPT_PATH_RE.test(path);
+    }
+    return false;
+  }
 
   function luhnOk(raw) {
     const d = raw.replace(/[\s-]/g, "");
@@ -55,17 +95,45 @@
     return (h >>> 0).toString(16);
   }
 
-  function scanOutgoing(text) {
-    if (!text || typeof text !== "string") return [];
-    const found = [];
-    for (const [type, re] of HIGH_CONFIDENCE) {
-      if (re.test(text)) found.push(type);
+  function scanOutgoingDetailed(text) {
+    if (!text || typeof text !== "string") return { findings: [], secretHashes: [] };
+    const found = new Set();
+    const hashes = new Set();
+
+    for (const [type, pat] of HIGH_CONFIDENCE) {
+      const re = new RegExp(pat.source, pat.flags);
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        if (!m[0]) {
+          re.lastIndex++;
+          continue;
+        }
+        found.add(type);
+        hashes.add(hashPayload(m[0]));
+      }
     }
+
     const cc = text.match(/\b\d{4}(?:[ -]?\d{4}){2,3}(?:[ -]?\d{1,3})?\b/g);
-    if (cc && cc.some(luhnOk)) found.push("CARD");
+    if (cc) {
+      for (const candidate of cc) {
+        if (luhnOk(candidate)) {
+          found.add("CARD");
+          hashes.add(hashPayload(candidate.replace(/[\s-]/g, "")));
+        }
+      }
+    }
+
     const ib = text.match(/\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]){11,30}\b/g);
-    if (ib && ib.some(ibanOk)) found.push("IBAN");
-    return found;
+    if (ib) {
+      for (const candidate of ib) {
+        if (ibanOk(candidate)) {
+          found.add("IBAN");
+          hashes.add(hashPayload(candidate.replace(/[\s-]/g, "").toUpperCase()));
+        }
+      }
+    }
+
+    return { findings: [...found], secretHashes: [...hashes] };
   }
 
   const MAX_AIRLOCK_BODY_BYTES = 512 * 1024;
@@ -122,46 +190,70 @@
   }
 
   function checkAndBlockSync(bodyText, url) {
-    if (!bodyText) return;
+    if (!shieldEnabled || !bodyText) return;
+    if (!isPromptSubmissionEndpoint(url)) return;
+
     const payloadHash = hashPayload(bodyText);
     if (allowOnceHashes.has(payloadHash)) {
       allowOnceHashes.delete(payloadHash);
       return;
     }
-    const findings = scanOutgoing(bodyText);
-    if (findings.length > 0) {
+
+    const { findings, secretHashes } = scanOutgoingDetailed(bodyText);
+    if (findings.length === 0) return;
+
+    const secretKey = [...secretHashes].sort().join(",") || payloadHash;
+    const now = Date.now();
+    const lastNotified = notifiedSecrets.get(secretKey) || 0;
+
+    if (now - lastNotified >= NOTIFY_COOLDOWN_MS) {
+      notifiedSecrets.set(secretKey, now);
+      if (notifiedSecrets.size > 100) {
+        const oldestKey = notifiedSecrets.keys().next().value;
+        notifiedSecrets.delete(oldestKey);
+      }
       window.postMessage({
         source: "MASKDOCK_MAIN",
         type: "AIRLOCK_BLOCKED",
         findings,
         payloadHash,
+        secretKey,
+        secretHashes,
         url: url || "",
       }, "*");
-      throw new DOMException("Blocked by MaskDock Network Airlock", "AbortError");
     }
+
+    throw new DOMException("Blocked by MaskDock Network Airlock", "AbortError");
   }
 
   window.addEventListener("message", (ev) => {
-    if (ev.source === window && ev.data?.source === "MASKDOCK_ISOLATED" && ev.data.type === "ALLOW_ONCE_HASH") {
+    if (ev.source !== window || ev.data?.source !== "MASKDOCK_ISOLATED") return;
+    if (ev.data.type === "ALLOW_ONCE_HASH") {
       if (ev.data.hash) allowOnceHashes.add(String(ev.data.hash));
+      notifiedSecrets.clear();
+    } else if (ev.data.type === "SHIELD_STATE") {
+      shieldEnabled = Boolean(ev.data.enabled);
     }
   });
 
   const origFetch = window.fetch;
   if (typeof origFetch === "function") {
     window.fetch = async function maskdockFetch(input, init) {
+      if (!shieldEnabled) return origFetch.apply(this, arguments);
       const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
       if (method === "POST" || method === "PUT" || method === "PATCH") {
         const url = typeof input === "string" ? input : (input?.url || "");
-        let bodyText = await extractAsyncBodyText(init?.body);
-        if (!bodyText && input instanceof Request && input.body !== null) {
-          try {
-            bodyText = await input.clone().text();
-          } catch {
-            bodyText = "";
+        if (isPromptSubmissionEndpoint(url)) {
+          let bodyText = await extractAsyncBodyText(init?.body);
+          if (!bodyText && input instanceof Request && input.body !== null) {
+            try {
+              bodyText = await input.clone().text();
+            } catch {
+              bodyText = "";
+            }
           }
+          checkAndBlockSync(bodyText, url);
         }
-        checkAndBlockSync(bodyText, url);
       }
       return origFetch.apply(this, arguments);
     };
@@ -175,9 +267,11 @@
     return origXhrOpen.apply(this, arguments);
   };
   XMLHttpRequest.prototype.send = function maskdockXhrSend(body) {
-    if (this._mdMethod === "POST" || this._mdMethod === "PUT" || this._mdMethod === "PATCH") {
-      const bodyText = extractSyncBodyText(body);
-      checkAndBlockSync(bodyText, this._mdUrl);
+    if (shieldEnabled && (this._mdMethod === "POST" || this._mdMethod === "PUT" || this._mdMethod === "PATCH")) {
+      if (isPromptSubmissionEndpoint(this._mdUrl)) {
+        const bodyText = extractSyncBodyText(body);
+        checkAndBlockSync(bodyText, this._mdUrl);
+      }
     }
     return origXhrSend.apply(this, arguments);
   };

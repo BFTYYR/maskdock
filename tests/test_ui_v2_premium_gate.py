@@ -188,6 +188,7 @@ def test_options_and_onboarding_interactive_and_screenshots(playwright_browser, 
     page = ctx.new_page()
     page.goto(f"{static_server_url}/extension/ui/options.html", wait_until="networkidle")
     page.screenshot(path=str(ARTIFACTS_V2 / "options_dark_1280.png"))
+    page.click("#nav-advanced")
     with page.expect_download() as dl_info:
         page.click("#btn-receipt-json")
     assert dl_info.value.suggested_filename == "maskdock-privacy-receipt.json"

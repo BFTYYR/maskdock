@@ -29,13 +29,41 @@
   const TOKEN_GLOBAL_RE = /\[\[MD_[A-Z0-9_]+_\d{2}\]\]|\bMD_[A-Z0-9_]+_\d{2}\b|\bsk_test_maskdock_\d{6}\b|\bredacted\.\d{2}@maskdock\.invalid\b|\b10\.255\.\d{1,3}\.\d{1,3}\b|\bTR\d{2}0006100519786457\d{6}\b|\b411111\d{10}\b|\b078-05-\d{4}\b|\+1555010\d{4}\b/g;
   const allowedOnceTexts = new Set();
   const sessionIgnoredHashes = new Set();
+  const airlockToastCooldown = new Map();
+  const AIRLOCK_TOAST_COOLDOWN_MS = 15000;
 
   let runtimeSettings = {
     shieldEnabled: true,
     actionMode: "review",
     tokenMode: "standard",
     autoRehydrate: false,
+    lang: "",
   };
+  let proScreenshotEnabled = false;
+
+  function activeLang() {
+    return runtimeSettings.lang === "tr" || runtimeSettings.lang === "en"
+      ? runtimeSettings.lang
+      : undefined;
+  }
+
+  function syncMainShieldState() {
+    window.postMessage({
+      source: "MASKDOCK_ISOLATED",
+      type: "SHIELD_STATE",
+      enabled: Boolean(runtimeSettings.shieldEnabled),
+    }, "*");
+  }
+
+  async function refreshProScreenshotEntitlement() {
+    try {
+      const entRes = await sendToBackground({ type: "GET_ENTITLEMENTS" });
+      proScreenshotEnabled = Boolean(entRes?.entitlements?.features?.screenshot_redactor);
+    } catch {
+      proScreenshotEnabled = false;
+    }
+    return proScreenshotEnabled;
+  }
 
   if (typeof chrome !== "undefined" && chrome.storage?.local) {
     try {
@@ -43,9 +71,11 @@
       runtimeSettings = { ...runtimeSettings, ...stored };
       chrome.storage.onChanged?.addListener((changes, area) => {
         if (area !== "local") return;
-        for (const k of ["shieldEnabled", "actionMode", "tokenMode", "autoRehydrate"]) {
+        for (const k of ["shieldEnabled", "actionMode", "tokenMode", "autoRehydrate", "lang"]) {
           if (changes[k]) runtimeSettings[k] = changes[k].newValue;
         }
+        if (changes.shieldEnabled) syncMainShieldState();
+        if (changes.proLicense || changes.licenseToken) refreshProScreenshotEntitlement();
       });
     } catch {
       // Fallback to defaults
@@ -116,37 +146,47 @@
     return null;
   }
 
-  // 1. Intercept Paste (Images -> Canvas Airlock, Text -> Secret Airlock)
+  // Sync MAIN-world shield flag & cached screenshot entitlement on startup
+  syncMainShieldState();
+  refreshProScreenshotEntitlement();
+
+  // 1. Intercept Paste (Images -> Canvas Airlock ONLY when Pro active; Text -> Secret Airlock)
   document.addEventListener("paste", async (ev) => {
+    if (!runtimeSettings.shieldEnabled) return;
+    const lang = activeLang();
+    const pasted = ev.clipboardData?.getData("text/plain") || "";
     const imageFile = extractPastedImageFile(ev.clipboardData);
-    if (imageFile) {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-      try {
-        const entRes = await sendToBackground({ type: "GET_ENTITLEMENTS" });
-        if (!entRes?.entitlements?.features?.screenshot_redactor) {
-          showAlertToast("Screenshot Canvas Airlock requires MaskDock Pro.", true);
+
+    if (imageFile && !pasted) {
+      if (proScreenshotEnabled) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      } else {
+        const hasPro = await refreshProScreenshotEntitlement();
+        if (!hasPro) {
+          // Silent pass-through in Free tier: never emit unsolicited Pro upgrade toast on normal paste
           return;
         }
+      }
+      try {
         const { openCanvasRedactor } = await import(getUrl("ui/canvas_redactor.js"));
-        const out = await openCanvasRedactor(imageFile);
+        const out = await openCanvasRedactor(imageFile, { lang });
         if ((out.action === "apply" || out.action === "original") && out.file) {
           const adapter = getSiteAdapter();
           const fileInput = document.querySelector(adapter.fileInputs.join(","));
           if (fileInput) {
             injectCleanFiles(fileInput, [out.file]);
           }
-          showAlertToast(`Screenshot Airlock: ${out.file.name} attached (EXIF stripped).`, false);
+          showAlertToast(t("airlockScreenshotAttached", { name: out.file.name }, lang), false, lang);
         }
       } catch (err) {
-        showAlertToast(`Screenshot Airlock error: ${err?.message || err}`, true);
+        showAlertToast(t("airlockScreenshotError", { err: err?.message || err }, lang), true, lang);
       }
       return;
     }
 
     const editor = resolveEditorTarget(ev.target);
     if (!editor) return;
-    const pasted = ev.clipboardData?.getData("text/plain") || "";
     if (!pasted) return;
 
     const matches = scanMatches(pasted, { ignoredHashes: sessionIgnoredHashes });
@@ -175,6 +215,7 @@
       writeEditorText(editor, combinedMasked);
       showAutoShieldToast({
         count: res.findings.length,
+        lang,
         onUndo: () => {
           allowedOnceTexts.add(hashText(combinedRaw));
           writeEditorText(editor, combinedRaw);
@@ -192,6 +233,7 @@
     showPromptBar({
       count: res.findings.length,
       types: res.findings.map((f) => f.tokenType),
+      lang,
       onMask: () => {
         writeEditorText(editor, combinedMasked);
       },
@@ -209,6 +251,7 @@
 
   // 2. Intercept Enter / Form Submit
   async function handleSubmitGate(ev, editor) {
+    if (!runtimeSettings.shieldEnabled) return;
     const text = readEditorText(editor);
     if (!text) return;
 
@@ -224,12 +267,18 @@
     ev.preventDefault();
     ev.stopImmediatePropagation();
 
-    const res = await sendToBackground({ type: "MASK_TEXT", text });
+    const lang = activeLang();
+    const res = await sendToBackground({
+      type: "MASK_TEXT",
+      text,
+      mode: runtimeSettings.tokenMode || "standard",
+    });
     if (!res?.ok || !res.findings || res.findings.length === 0) return;
 
     showPromptBar({
       count: res.findings.length,
       types: res.findings.map((f) => f.tokenType),
+      lang,
       onMask: () => {
         writeEditorText(editor, res.maskedText);
       },
@@ -268,6 +317,7 @@
 
   // 3. Intercept <input type="file"> change
   document.addEventListener("change", async (ev) => {
+    if (!runtimeSettings.shieldEnabled) return;
     const target = ev.target;
     if (!target || target.tagName !== "INPUT" || target.type !== "file") return;
     if (target.dataset.maskdockClean === "1") {
@@ -281,6 +331,7 @@
     ev.preventDefault();
     ev.stopImmediatePropagation();
 
+    const lang = activeLang();
     const cleanFiles = [];
     let totalFindings = 0;
 
@@ -294,7 +345,7 @@
 
       if (!res?.ok || !res.safeToUpload || !res.cleanBytes) {
         target.value = "";
-        showAlertToast(res?.message || `${file.name} güvenli şekilde temizlenemedi.`, true);
+        showAlertToast(res?.message || t("airlockFileError", { name: file.name }, lang), true, lang);
         return;
       }
 
@@ -308,14 +359,16 @@
 
     injectCleanFiles(target, cleanFiles);
     if (totalFindings > 0) {
-      showAlertToast(`Dosya Hava Kilidi: ${totalFindings} hassas öğe yerel olarak maskelendi.`, false);
+      showAlertToast(t("airlockFileMasked", { count: totalFindings }, lang), false, lang);
     }
   }, true);
 
   // 3b. Intercept Drag & Drop (text or files)
   document.addEventListener("drop", async (ev) => {
+    if (!runtimeSettings.shieldEnabled) return;
     const dt = ev.dataTransfer;
     if (!dt) return;
+    const lang = activeLang();
     if (dt.files && dt.files.length > 0) {
       ev.preventDefault();
       ev.stopImmediatePropagation();
@@ -331,7 +384,7 @@
           bytes: Array.from(new Uint8Array(buf)),
         });
         if (!res?.ok || !res.safeToUpload || !res.cleanBytes) {
-          showAlertToast(res?.message || `${file.name} güvenli şekilde temizlenemedi.`, true);
+          showAlertToast(res?.message || t("airlockFileError", { name: file.name }, lang), true, lang);
           return;
         }
         totalFindings += res.findings?.length || 0;
@@ -344,7 +397,7 @@
         injectCleanFiles(fileInput, cleanFiles);
       }
       if (totalFindings > 0) {
-        showAlertToast(`Dosya Hava Kilidi: ${totalFindings} hassas öğe yerel olarak maskelendi.`, false);
+        showAlertToast(t("airlockFileMasked", { count: totalFindings }, lang), false, lang);
       }
       return;
     }
@@ -361,21 +414,39 @@
     showPromptBar({
       count: res.findings.length,
       types: res.findings.map((f) => f.tokenType),
+      lang,
       onMask: () => writeEditorText(editor, res.maskedText),
       onAllowOnce: () => writeEditorText(editor, droppedText),
     });
   }, true);
 
-  // 4. Listen for MAIN-world fetch airlock blocks
+  // 4. Listen for MAIN-world fetch airlock blocks (dedup + single alert)
   window.addEventListener("message", (ev) => {
     if (ev.source !== window || ev.data?.source !== "MASKDOCK_MAIN") return;
     if (ev.data.type === "AIRLOCK_BLOCKED") {
-      const { findings = [], payloadHash } = ev.data;
+      if (!runtimeSettings.shieldEnabled) return;
+      const { findings = [], payloadHash, secretKey, secretHashes = [] } = ev.data;
+      const dedupKey = secretKey || payloadHash || "airlock";
+      const now = Date.now();
+      const prev = airlockToastCooldown.get(dedupKey) || 0;
+      if (now - prev < AIRLOCK_TOAST_COOLDOWN_MS) return;
+      airlockToastCooldown.set(dedupKey, now);
+
+      sendToBackground({
+        type: "RECORD_AIRLOCK_BLOCK",
+        secretKey: dedupKey,
+        secretHashes,
+        findings,
+      }).catch(() => null);
+
+      const lang = activeLang();
       showPromptBar({
         count: findings.length,
         types: findings,
-        subtitle: "Giden ağ isteğinde (fetch) maskelenmemiş sır engellendi.",
+        subtitle: t("airlockFetchBlocked", {}, lang),
+        lang,
         onAllowOnce: () => {
+          airlockToastCooldown.delete(dedupKey);
           window.postMessage({
             source: "MASKDOCK_ISOLATED",
             type: "ALLOW_ONCE_HASH",
@@ -388,13 +459,15 @@
 
   // 5. Observe AI response containers & <pre><code> blocks for streaming tokens
   function attachHandlers(targetEl) {
+    const lang = activeLang();
     attachResponseBadge(targetEl, {
+      lang,
       onRehydrate: async (containerEl, btn) => {
         const raw = getContainerRawText(containerEl);
         const res = await sendToBackground({ type: "REHYDRATE_TEXT", text: raw });
         if (res?.ok && res.restoredText) {
           replaceTextNodes(containerEl, res.restoredText);
-          btn.textContent = "Geri Açıldı";
+          btn.textContent = t("btnRehydrated", {}, activeLang());
         }
       },
       onCopyOriginal: async (containerEl, btn) => {
@@ -402,7 +475,7 @@
         const res = await sendToBackground({ type: "REHYDRATE_TEXT", text: raw });
         if (res?.ok && res.restoredText && navigator.clipboard?.writeText) {
           await navigator.clipboard.writeText(res.restoredText);
-          btn.textContent = "Kopyalandı";
+          btn.textContent = t("btnCopied", {}, activeLang());
         }
       },
     });
@@ -433,7 +506,7 @@
         const span = document.createElement("span");
         span.className = "md-ghost-hydrated";
         span.dataset.mdToken = tok;
-        span.title = t("ghostHydratedTooltip");
+        span.title = t("ghostHydratedTooltip", {}, activeLang());
         span.style.borderBottom = "2px dotted #10B981";
         span.style.cursor = "help";
         span.textContent = tokenMap[tok];

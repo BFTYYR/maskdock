@@ -6,6 +6,17 @@ import { getEffectiveTheme, syncThemeIconButton } from "./theme_icon.js";
 
 const hasChromeStorage = typeof chrome !== "undefined" && Boolean(chrome.storage?.local);
 
+const SUPPORTED_AI_HOSTS = new Set([
+  "chatgpt.com",
+  "chat.openai.com",
+  "claude.ai",
+  "gemini.google.com",
+  "chat.deepseek.com",
+  "perplexity.ai",
+  "www.perplexity.ai",
+  "copilot.microsoft.com",
+]);
+
 async function getSettings() {
   const defaults = {
     shieldEnabled: true,
@@ -13,6 +24,7 @@ async function getSettings() {
     tokenMode: "standard",
     theme: "auto",
     lang: "en",
+    customDomains: [],
     proLicense: null,
     licenseToken: "",
   };
@@ -69,6 +81,18 @@ function sendRuntimeMessage(payload) {
   });
 }
 
+function isCustomDomainHost(hostname, customDomains) {
+  if (!hostname || !Array.isArray(customDomains)) return false;
+  return customDomains.some((pattern) => {
+    try {
+      const cleaned = String(pattern).replace(/\/\*$/, "");
+      return new URL(cleaned).hostname.toLowerCase() === hostname;
+    } catch {
+      return false;
+    }
+  });
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const settings = await getSettings();
   let lang = resolveLang(settings.lang || "en");
@@ -79,17 +103,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   const badgePlan = document.getElementById("badge-plan");
-  if (badgePlan) {
-    badgePlan.textContent = ent.isPro ? "PRO" : "FREE";
-    badgePlan.className = ent.isPro ? "md-pill pro" : "md-pill";
-  }
-
   const btnLang = document.getElementById("btn-lang");
   const btnTheme = document.getElementById("btn-theme");
   const btnOptions = document.getElementById("btn-options");
   const btnSwitch = document.getElementById("btn-shield-switch");
   const pulseDot = document.getElementById("pulse-dot");
   const statusSite = document.getElementById("status-site");
+  const hintActionMode = document.getElementById("hint-action-mode");
+  const hintTokenMode = document.getElementById("hint-token-mode");
 
   const tabBtns = [
     document.getElementById("tab-btn-shield"),
@@ -125,13 +146,77 @@ document.addEventListener("DOMContentLoaded", async () => {
   const quickBadges = document.getElementById("quick-badges");
   const outQuickTest = document.getElementById("out-quick-test");
 
-  let activeTab = await getActiveTabInfo();
+  const activeTab = await getActiveTabInfo();
   let lastMaskedOutput = "";
   let localPreviewVault = [];
 
+  function syncModeHints() {
+    const actionKey = settings.actionMode === "auto" ? "hintActionAuto" : "hintActionReview";
+    if (hintActionMode) {
+      hintActionMode.textContent = t(actionKey, {}, lang);
+    }
+
+    const tokMode = settings.tokenMode || "standard";
+    const tokHintMap = {
+      auto: "hintTokAuto",
+      standard: "hintTokStandard",
+      code: "hintTokCode",
+      synthetic: "hintTokSynthetic",
+    };
+    if (hintTokenMode) {
+      const baseDesc = t(tokHintMap[tokMode] || "hintTokStandard", {}, lang);
+      if (!ent.isPro && (tokMode === "code" || tokMode === "synthetic")) {
+        hintTokenMode.textContent = `${baseDesc} (${t("proFeatureGate", {}, lang)})`;
+      } else {
+        hintTokenMode.textContent = baseDesc;
+      }
+    }
+  }
+
+  function syncShieldStatusUI() {
+    const enabled = Boolean(settings.shieldEnabled);
+    btnSwitch.setAttribute("aria-checked", enabled ? "true" : "false");
+    pulseDot.className = enabled ? "md-pulse-dot" : "md-pulse-dot paused";
+
+    let label = t("statusSitesActive", {}, lang);
+    if (!enabled) {
+      label = t("statusPaused", {}, lang);
+    } else if (activeTab?.url) {
+      try {
+        const parsed = new URL(activeTab.url);
+        const proto = parsed.protocol.toLowerCase();
+        const host = parsed.hostname.toLowerCase();
+        if (proto === "chrome-extension:" || proto === "moz-extension:" || proto === "extension:") {
+          label = t("statusExtSettings", {}, lang);
+        } else if (proto === "chrome:" || proto === "edge:" || proto === "about:" || proto === "brave:") {
+          label = t("statusBrowserPage", {}, lang);
+        } else if (SUPPORTED_AI_HOSTS.has(host) || isCustomDomainHost(host, settings.customDomains)) {
+          label = t("statusSiteCurrent", { site: host }, lang);
+        } else if (host) {
+          label = t("statusSiteOther", { site: host }, lang);
+        }
+      } catch {
+        label = t("statusSitesActive", {}, lang);
+      }
+    }
+    statusSite.textContent = label;
+    statusSite.title = label;
+  }
+
   function applyI18n() {
     document.documentElement.lang = lang;
+    document.title = t("popupTitle", {}, lang);
+    if (badgePlan) {
+      badgePlan.textContent = ent.isPro ? t("planPro", {}, lang) : t("planFree", {}, lang);
+      badgePlan.className = ent.isPro ? "md-pill pro" : "md-pill";
+    }
     btnLang.textContent = lang.toUpperCase();
+    btnLang.setAttribute("aria-label", t("ariaSwitchLang", {}, lang));
+    btnLang.setAttribute("title", t("ariaSwitchLang", {}, lang));
+    btnOptions.setAttribute("aria-label", t("ariaSettings", {}, lang));
+    btnOptions.setAttribute("title", t("ariaSettings", {}, lang));
+    btnSwitch.setAttribute("aria-label", t("ariaMasterShield", {}, lang));
+
     document.getElementById("tab-btn-shield").textContent = t("tabShield", {}, lang);
     document.getElementById("tab-btn-vault").textContent = t("tabVault", {}, lang);
     document.getElementById("tab-btn-quick").textContent = t("tabQuickScan", {}, lang);
@@ -155,26 +240,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("footer-trust").textContent = t("footerTrust", {}, lang);
     syncThemeIconButton(btnTheme, lang);
     syncShieldStatusUI();
-  }
-
-  function syncShieldStatusUI() {
-    const enabled = Boolean(settings.shieldEnabled);
-    btnSwitch.setAttribute("aria-checked", enabled ? "true" : "false");
-    pulseDot.className = enabled ? "md-pulse-dot" : "md-pulse-dot paused";
-    if (!enabled) {
-      statusSite.textContent = t("statusPaused", {}, lang);
-    } else if (activeTab?.url) {
-      try {
-        const host = new URL(activeTab.url).hostname;
-        statusSite.textContent = host
-          ? t("statusSiteCurrent", { site: host }, lang)
-          : t("statusSitesActive", {}, lang);
-      } catch {
-        statusSite.textContent = t("statusSitesActive", {}, lang);
-      }
-    } else {
-      statusSite.textContent = t("statusSitesActive", {}, lang);
-    }
+    syncModeHints();
   }
 
   function syncSegmented(buttons, attr, activeVal) {
@@ -196,19 +262,20 @@ document.addEventListener("DOMContentLoaded", async () => {
       const row = document.createElement("div");
       row.className = "md-vault-item";
 
-      const meta = document.createElement("div");
-      meta.className = "md-vault-meta";
       const tokEl = document.createElement("div");
       tokEl.className = "md-vault-token";
       tokEl.textContent = item.token;
+      tokEl.title = item.token;
+
+      const bottom = document.createElement("div");
+      bottom.className = "md-vault-bottom";
+
       const prevEl = document.createElement("div");
       prevEl.className = "md-vault-preview";
       prevEl.textContent = `${item.tokenType || item.category} · ${item.preview}`;
-      meta.appendChild(tokEl);
-      meta.appendChild(prevEl);
 
       const actions = document.createElement("div");
-      actions.className = "md-row-tight";
+      actions.className = "md-vault-actions";
 
       const btnReveal = document.createElement("button");
       btnReveal.type = "button";
@@ -254,8 +321,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       actions.appendChild(btnReveal);
       actions.appendChild(btnCopy);
-      row.appendChild(meta);
-      row.appendChild(actions);
+      bottom.appendChild(prevEl);
+      bottom.appendChild(actions);
+      row.appendChild(tokEl);
+      row.appendChild(bottom);
       vaultList.appendChild(row);
     }
   }
@@ -275,7 +344,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderVaultTokens(localPreviewVault);
   }
 
-  // Tab switching
   tabBtns.forEach((btn, idx) => {
     btn.addEventListener("click", async () => {
       tabBtns.forEach((b, i) => b.setAttribute("aria-selected", i === idx ? "true" : "false"));
@@ -294,6 +362,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     btn.addEventListener("click", async () => {
       settings.actionMode = btn.dataset.actionMode;
       syncSegmented(segActionBtns, "actionMode", settings.actionMode);
+      syncModeHints();
       await saveSettings({ actionMode: settings.actionMode });
     });
   });
@@ -302,6 +371,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     btn.addEventListener("click", async () => {
       settings.tokenMode = btn.dataset.tokenMode;
       syncSegmented(segTokBtns, "tokenMode", settings.tokenMode);
+      syncModeHints();
       await saveSettings({ tokenMode: settings.tokenMode });
     });
   });
@@ -378,7 +448,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         quickBadges.appendChild(chip);
       }
       outQuickTest.textContent = `[${t("quickFindings", { count: res.findings.length }, lang)}] ${res.maskedText}`;
-      // Also populate localPreviewVault for standalone preview convenience
       localPreviewVault = Object.entries(res.vaultEntries).map(([token, val]) => ({
         token,
         category: "quick",

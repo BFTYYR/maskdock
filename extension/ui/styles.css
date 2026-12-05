@@ -4,7 +4,7 @@
 }
 
 :root {
-  --md-bg: #0B1120;
+  --md-bg: #0B1220;
   --md-card: #111827;
   --md-surface: #1E293B;
   --md-text: #F8FAFC;
@@ -134,12 +134,50 @@ body.md-page {
   color: var(--md-muted);
 }
 
+.md-brand-logo {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+
+.md-popup-header {
+  flex-wrap: nowrap;
+}
+
+.md-status-bar {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+.md-status-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.md-status-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.md-mode-hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--md-muted);
+}
+
 /* Brand Pulse Dot */
 .md-pulse-dot {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: var(--md-safe-text);
+  background: #10B981;
   display: inline-block;
   flex-shrink: 0;
 }
@@ -376,11 +414,45 @@ body.md-page {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 6px 0;
-  min-height: 36px;
+  gap: 12px;
+  padding: 8px 0;
+  min-height: 40px;
   font-size: 13px;
   font-weight: 500;
+}
+
+.md-toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.md-rule-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--md-text);
+}
+
+.md-rule-desc {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--md-muted);
+  line-height: 1.4;
+}
+
+.md-adv-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--md-border);
+}
+
+.md-adv-block:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 /* Pills & Badges */
@@ -451,20 +523,12 @@ body.md-page {
 
 .md-vault-item {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
   background: var(--md-surface);
   border: 1px solid var(--md-border);
   border-radius: var(--md-r-in);
   padding: 8px 10px;
-}
-
-.md-vault-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
 }
 
 .md-vault-token {
@@ -472,13 +536,38 @@ body.md-page {
   font-size: 11.5px;
   font-weight: 700;
   color: var(--md-safe-text);
-  word-break: break-all;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.md-vault-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
 }
 
 .md-vault-preview {
   font-family: var(--md-font-mono);
   font-size: 11px;
   color: var(--md-muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+
+.md-vault-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
 }
 
 /* Custom Styled File Dropzone (Hides native Choose File) */
@@ -601,19 +690,33 @@ body.md-page {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
   border-radius: var(--md-r-in);
+  border: 1px solid transparent;
+  border-left: 3px solid transparent;
+  background: transparent;
+  font-family: inherit;
   text-decoration: none;
   color: var(--md-muted);
   font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
 }
 
-.md-nav-link:hover,
+.md-nav-link:hover {
+  color: var(--md-text);
+  background: var(--md-surface);
+}
+
+.md-nav-link[aria-selected="true"],
 .md-nav-link.active {
   background: var(--md-card);
   color: var(--md-text);
-  border: 1px solid var(--md-border);
+  font-weight: 700;
+  border-color: var(--md-border);
+  border-left-color: var(--md-action);
 }
 
 @media (max-width: 760px) {
@@ -624,5 +727,9 @@ body.md-page {
     position: static;
     flex-direction: row;
     flex-wrap: wrap;
+  }
+  .md-sidebar .md-nav-link {
+    width: auto;
+    flex: 0 1 auto;
   }
 }
