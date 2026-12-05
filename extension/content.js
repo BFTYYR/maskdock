@@ -107,6 +107,30 @@
     return (h >>> 0).toString(16);
   }
 
+  function collectSecretHashes(matches) {
+    const out = new Set();
+    for (const m of matches || []) {
+      const val = String(m?.value || "");
+      if (!val) continue;
+      out.add(hashText(val));
+      const compact = val.replace(/[\s-]/g, "");
+      if (compact) {
+        out.add(hashText(compact));
+        out.add(hashText(compact.toUpperCase()));
+      }
+    }
+    return [...out];
+  }
+
+  async function maskTextSafe(text) {
+    const mode = runtimeSettings.tokenMode || "standard";
+    const res = await sendToBackground({ type: "MASK_TEXT", text, mode });
+    if (res && !res.ok && res.upgradeRequired && mode !== "standard") {
+      return await sendToBackground({ type: "MASK_TEXT", text, mode: "standard" });
+    }
+    return res;
+  }
+
   function replaceTextNodes(rootEl, text) {
     const badge = rootEl.querySelector(":scope > .maskdock-badge-host");
     if (rootEl.tagName === "PRE") {
@@ -196,11 +220,7 @@
     ev.stopImmediatePropagation();
 
     const snapshot = captureSelectionSnapshot(editor);
-    const res = await sendToBackground({
-      type: "MASK_TEXT",
-      text: pasted,
-      mode: runtimeSettings.tokenMode || "standard",
-    });
+    const res = await maskTextSafe(pasted);
     if (!res?.ok) return;
 
     if (!res.findings || res.findings.length === 0) {
@@ -210,6 +230,7 @@
 
     const combinedMasked = spliceSnapshotText(snapshot, res.maskedText);
     const combinedRaw = spliceSnapshotText(snapshot, pasted);
+    const secretHashes = collectSecretHashes(matches);
 
     if (runtimeSettings.actionMode === "auto") {
       writeEditorText(editor, combinedMasked);
@@ -219,11 +240,13 @@
         onUndo: () => {
           allowedOnceTexts.add(hashText(combinedRaw));
           writeEditorText(editor, combinedRaw);
+          window.postMessage({ source: "MASKDOCK_ISOLATED", type: "ALLOW_ONCE_SECRET_HASHES", hashes: secretHashes }, "*");
         },
         onIgnore: async () => {
           for (const m of matches) sessionIgnoredHashes.add(hashValueSync(m.value));
           allowedOnceTexts.add(hashText(combinedRaw));
           writeEditorText(editor, combinedRaw);
+          window.postMessage({ source: "MASKDOCK_ISOLATED", type: "IGNORE_SECRET_HASHES", hashes: secretHashes }, "*");
           await sendToBackground({ type: "IGNORE_SESSION_TEXT", text: pasted });
         },
       });
@@ -240,10 +263,12 @@
       onAllowOnce: () => {
         allowedOnceTexts.add(hashText(combinedRaw));
         writeEditorText(editor, combinedRaw);
+        window.postMessage({ source: "MASKDOCK_ISOLATED", type: "ALLOW_ONCE_SECRET_HASHES", hashes: secretHashes }, "*");
       },
       onIgnoreSession: async () => {
         for (const m of matches) sessionIgnoredHashes.add(hashValueSync(m.value));
         writeEditorText(editor, combinedRaw);
+        window.postMessage({ source: "MASKDOCK_ISOLATED", type: "IGNORE_SECRET_HASHES", hashes: secretHashes }, "*");
         await sendToBackground({ type: "IGNORE_SESSION_TEXT", text: pasted });
       },
     });
@@ -268,12 +293,9 @@
     ev.stopImmediatePropagation();
 
     const lang = activeLang();
-    const res = await sendToBackground({
-      type: "MASK_TEXT",
-      text,
-      mode: runtimeSettings.tokenMode || "standard",
-    });
+    const res = await maskTextSafe(text);
     if (!res?.ok || !res.findings || res.findings.length === 0) return;
+    const secretHashes = collectSecretHashes(matches);
 
     showPromptBar({
       count: res.findings.length,
@@ -289,9 +311,19 @@
           type: "ALLOW_ONCE_HASH",
           hash: h,
         }, "*");
+        window.postMessage({
+          source: "MASKDOCK_ISOLATED",
+          type: "ALLOW_ONCE_SECRET_HASHES",
+          hashes: secretHashes,
+        }, "*");
       },
       onIgnoreSession: async () => {
         for (const m of matches) sessionIgnoredHashes.add(hashValueSync(m.value));
+        window.postMessage({
+          source: "MASKDOCK_ISOLATED",
+          type: "IGNORE_SECRET_HASHES",
+          hashes: secretHashes,
+        }, "*");
         await sendToBackground({ type: "IGNORE_SESSION_TEXT", text });
       },
     });
@@ -404,19 +436,23 @@
 
     const editor = resolveEditorTarget(ev.target);
     const droppedText = dt.getData("text/plain") || "";
-    if (!editor || !droppedText) return;
-    if (scanMatches(droppedText, { ignoredHashes: sessionIgnoredHashes }).length === 0) return;
+    const matches = scanMatches(droppedText, { ignoredHashes: sessionIgnoredHashes });
+    if (!editor || !droppedText || matches.length === 0) return;
 
     ev.preventDefault();
     ev.stopImmediatePropagation();
-    const res = await sendToBackground({ type: "MASK_TEXT", text: droppedText });
+    const res = await maskTextSafe(droppedText);
     if (!res?.ok || !res.findings || res.findings.length === 0) return;
+    const secretHashes = collectSecretHashes(matches);
     showPromptBar({
       count: res.findings.length,
       types: res.findings.map((f) => f.tokenType),
       lang,
       onMask: () => writeEditorText(editor, res.maskedText),
-      onAllowOnce: () => writeEditorText(editor, droppedText),
+      onAllowOnce: () => {
+        writeEditorText(editor, droppedText);
+        window.postMessage({ source: "MASKDOCK_ISOLATED", type: "ALLOW_ONCE_SECRET_HASHES", hashes: secretHashes }, "*");
+      },
     });
   }, true);
 

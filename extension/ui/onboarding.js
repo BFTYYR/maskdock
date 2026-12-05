@@ -31,8 +31,42 @@ function renderInlineHighlights(container, rawText, findings, lang = "en") {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  let lang = resolveLang("en");
+const hasChromeStorage = typeof chrome !== "undefined" && Boolean(chrome.storage?.local);
+
+async function loadPrefs() {
+  const defaults = { lang: "en", theme: "auto" };
+  if (hasChromeStorage) {
+    return await chrome.storage.local.get(defaults);
+  }
+  try {
+    const raw = localStorage.getItem("maskdock_settings");
+    return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+  } catch {
+    return defaults;
+  }
+}
+
+async function savePrefs(patch) {
+  if (hasChromeStorage) {
+    await chrome.storage.local.set(patch);
+    return;
+  }
+  const cur = await loadPrefs();
+  localStorage.setItem("maskdock_settings", JSON.stringify({ ...cur, ...patch }));
+}
+
+function applyTheme(theme) {
+  if (theme === "dark" || theme === "light") {
+    document.documentElement.setAttribute("data-theme", theme);
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const prefs = await loadPrefs();
+  let lang = resolveLang(prefs.lang || "en");
+  applyTheme(prefs.theme || "auto");
   let mode = "standard";
   let lastVault = {};
   let lastMasked = "";
@@ -107,15 +141,18 @@ document.addEventListener("DOMContentLoaded", () => {
     rehydratedEl.textContent = rehydrate(lastMasked, lastVault);
   });
 
-  btnTheme.addEventListener("click", () => {
+  btnTheme.addEventListener("click", async () => {
     const cur = getEffectiveTheme();
-    document.documentElement.setAttribute("data-theme", cur === "light" ? "dark" : "light");
+    const next = cur === "light" ? "dark" : "light";
+    applyTheme(next);
     syncThemeIconButton(btnTheme, lang);
+    await savePrefs({ theme: next });
   });
 
-  btnLang.addEventListener("click", () => {
+  btnLang.addEventListener("click", async () => {
     lang = lang === "en" ? "tr" : "en";
     applyI18n();
+    await savePrefs({ lang });
   });
 
   applyI18n();

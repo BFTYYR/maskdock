@@ -5,6 +5,8 @@
 
   let shieldEnabled = true;
   const allowOnceHashes = new Set();
+  const allowOnceSecretHashes = new Set();
+  const ignoredSecretHashes = new Set();
   const notifiedSecrets = new Map();
   const NOTIFY_COOLDOWN_MS = 15000;
 
@@ -100,6 +102,13 @@
     const found = new Set();
     const hashes = new Set();
 
+    const recordSecret = (type, value) => {
+      const h = hashPayload(value);
+      if (ignoredSecretHashes.has(h)) return;
+      found.add(type);
+      hashes.add(h);
+    };
+
     for (const [type, pat] of HIGH_CONFIDENCE) {
       const re = new RegExp(pat.source, pat.flags);
       let m;
@@ -108,8 +117,7 @@
           re.lastIndex++;
           continue;
         }
-        found.add(type);
-        hashes.add(hashPayload(m[0]));
+        recordSecret(type, m[0]);
       }
     }
 
@@ -117,8 +125,7 @@
     if (cc) {
       for (const candidate of cc) {
         if (luhnOk(candidate)) {
-          found.add("CARD");
-          hashes.add(hashPayload(candidate.replace(/[\s-]/g, "")));
+          recordSecret("CARD", candidate.replace(/[\s-]/g, ""));
         }
       }
     }
@@ -127,8 +134,7 @@
     if (ib) {
       for (const candidate of ib) {
         if (ibanOk(candidate)) {
-          found.add("IBAN");
-          hashes.add(hashPayload(candidate.replace(/[\s-]/g, "").toUpperCase()));
+          recordSecret("IBAN", candidate.replace(/[\s-]/g, "").toUpperCase());
         }
       }
     }
@@ -202,6 +208,11 @@
     const { findings, secretHashes } = scanOutgoingDetailed(bodyText);
     if (findings.length === 0) return;
 
+    if (secretHashes.length > 0 && secretHashes.every((h) => allowOnceSecretHashes.has(h))) {
+      for (const h of secretHashes) allowOnceSecretHashes.delete(h);
+      return;
+    }
+
     const secretKey = [...secretHashes].sort().join(",") || payloadHash;
     const now = Date.now();
     const lastNotified = notifiedSecrets.get(secretKey) || 0;
@@ -230,6 +241,12 @@
     if (ev.source !== window || ev.data?.source !== "MASKDOCK_ISOLATED") return;
     if (ev.data.type === "ALLOW_ONCE_HASH") {
       if (ev.data.hash) allowOnceHashes.add(String(ev.data.hash));
+      notifiedSecrets.clear();
+    } else if (ev.data.type === "ALLOW_ONCE_SECRET_HASHES") {
+      for (const h of ev.data.hashes || []) allowOnceSecretHashes.add(String(h));
+      notifiedSecrets.clear();
+    } else if (ev.data.type === "IGNORE_SECRET_HASHES") {
+      for (const h of ev.data.hashes || []) ignoredSecretHashes.add(String(h));
       notifiedSecrets.clear();
     } else if (ev.data.type === "SHIELD_STATE") {
       shieldEnabled = Boolean(ev.data.enabled);

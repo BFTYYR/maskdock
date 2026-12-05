@@ -149,6 +149,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const activeTab = await getActiveTabInfo();
   let lastMaskedOutput = "";
   let localPreviewVault = [];
+  let previewTokenMode = (!ent.isPro && (settings.tokenMode === "code" || settings.tokenMode === "synthetic"))
+    ? "standard"
+    : (settings.tokenMode || "standard");
 
   function syncModeHints() {
     const actionKey = settings.actionMode === "auto" ? "hintActionAuto" : "hintActionReview";
@@ -156,7 +159,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       hintActionMode.textContent = t(actionKey, {}, lang);
     }
 
-    const tokMode = settings.tokenMode || "standard";
+    const tokMode = previewTokenMode || "standard";
     const tokHintMap = {
       auto: "hintTokAuto",
       standard: "hintTokStandard",
@@ -369,7 +372,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   segTokBtns.forEach((btn) => {
     btn.addEventListener("click", async () => {
-      settings.tokenMode = btn.dataset.tokenMode;
+      const chosen = btn.dataset.tokenMode;
+      previewTokenMode = chosen;
+      if (!ent.isPro && (chosen === "code" || chosen === "synthetic")) {
+        syncSegmented(segTokBtns, "tokenMode", settings.tokenMode || "standard");
+        syncModeHints();
+        return;
+      }
+      settings.tokenMode = chosen;
       syncSegmented(segTokBtns, "tokenMode", settings.tokenMode);
       syncModeHints();
       await saveSettings({ tokenMode: settings.tokenMode });

@@ -45,6 +45,11 @@ const UI_TEXT = {
     proofTitle: "Verify in 10 Seconds — Zero-Network Proof",
     pricingTitle: "Simple, Offline-First Pricing",
     footerCopy: "0 bytes transmitted · MV3 Local Architecture",
+    waiting: "Waiting for input...",
+    empty: "(empty)",
+    findingsUnit: "findings",
+    copied: "Copied",
+    rehydratedPrefix: "AI Reply (Locally Re-hydrated):",
   },
   tr: {
     navPg: "Deneme Alanı", navAirlock: "Ekran Görüntüsü Kilidi", navProof: "Sıfır-Ağ Kanıtı", navPricing: "Fiyatlandırma", navPrivacy: "Gizlilik",
@@ -65,13 +70,18 @@ const UI_TEXT = {
     proofTitle: "10 Saniyede Doğrulayın — Sıfır-Ağ Kanıtı",
     pricingTitle: "Basit, Çevrimdışı-Öncelikli Fiyatlandırma",
     footerCopy: "0 bayt iletildi · MV3 Yerel Mimari",
+    waiting: "Girdi bekleniyor...",
+    empty: "(boş)",
+    findingsUnit: "bulgu",
+    copied: "Kopyalandı",
+    rehydratedPrefix: "AI Yanıtı (Yerel Geri Açılmış):",
   },
 };
 
-function renderInlineHighlights(container, rawText, findings) {
+function renderInlineHighlights(container, rawText, findings, waitingText = "Waiting for input...") {
   while (container.firstChild) container.removeChild(container.firstChild);
   if (!rawText) {
-    container.textContent = "Waiting for input...";
+    container.textContent = waitingText;
     return;
   }
   let cursor = 0;
@@ -185,10 +195,14 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("proof-title").textContent = t.proofTitle;
     document.getElementById("pricing-title").textContent = t.pricingTitle;
     document.getElementById("footer-copy").textContent = t.footerCopy;
+    if (!txtInput.value) {
+      inlineHighlights.textContent = t.waiting;
+    }
     syncThemeIconButton(btnTheme, lang);
   }
 
   function runMask() {
+    const t = UI_TEXT[lang] || UI_TEXT.en;
     const raw = txtInput.value || "";
     const res = redact(raw, { mode });
     lastVault = res.vaultEntries;
@@ -200,10 +214,10 @@ document.addEventListener("DOMContentLoaded", () => {
       lastCategoryCounts[c] = (lastCategoryCounts[c] || 0) + 1;
     }
 
-    renderInlineHighlights(inlineHighlights, raw, res.findings);
-    outMasked.textContent = res.maskedText || "(empty)";
+    renderInlineHighlights(inlineHighlights, raw, res.findings, t.waiting);
+    outMasked.textContent = res.maskedText || t.empty;
     outRehydrated.hidden = true;
-    statSummary.textContent = `${res.stats.totalFindings} findings · ${res.stats.durationMs} ms`;
+    statSummary.textContent = `${res.stats.totalFindings} ${t.findingsUnit} · ${res.stats.durationMs} ms`;
     statSummary.className = res.stats.totalFindings > 0 ? "md-pill warn" : "md-pill";
 
     while (catSummary.firstChild) catSummary.removeChild(catSummary.firstChild);
@@ -250,7 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
   btnCopyMasked.addEventListener("click", async () => {
     if (lastMasked && navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(lastMasked);
-      btnCopyMasked.textContent = "Copied";
+      btnCopyMasked.textContent = (UI_TEXT[lang] || UI_TEXT.en).copied;
       setTimeout(() => applyLang(), 1200);
     }
   });
@@ -258,7 +272,7 @@ document.addEventListener("DOMContentLoaded", () => {
   btnRehydrate.addEventListener("click", () => {
     if (!lastMasked) return;
     outRehydrated.hidden = false;
-    outRehydrated.textContent = `AI Reply (Locally Re-hydrated):\n${rehydrate(lastMasked, lastVault)}`;
+    outRehydrated.textContent = `${(UI_TEXT[lang] || UI_TEXT.en).rehydratedPrefix}\n${rehydrate(lastMasked, lastVault)}`;
   });
 
   btnReceipt.addEventListener("click", () => {

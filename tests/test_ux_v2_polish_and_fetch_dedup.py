@@ -381,3 +381,195 @@ def test_options_5_tabs_exclusivity_and_100_percent_tr_en_parity(playwright_brow
     for fname in ("options_1440_dark_tr.png", "options_1440_light_en.png"):
         p = ARTIFACTS_UX_V2 / fname
         assert p.exists() and p.stat().st_size > 2000
+
+
+def test_free_tier_pro_token_mode_never_swallows_paste(playwright_browser, static_server_url, playwright_instance):
+    # 1. Popup in Free mode must NOT persist 'synthetic' or 'code' as active tokenMode
+    saved_patches = []
+    ctx = playwright_browser.new_context(viewport={"width": 360, "height": 640}, color_scheme="dark")
+    pop = ctx.new_page()
+    pop.add_init_script(
+        """
+        window.__saved = [];
+        window.chrome = {
+            tabs: { query: async () => [{ id: 1, url: 'https://chatgpt.com/' }] },
+            storage: {
+                local: {
+                    get: async (defs) => ({ ...defs }),
+                    set: async (patch) => { window.__saved.push(patch); }
+                }
+            }
+        };
+        """
+    )
+    pop.goto(f"{static_server_url}/extension/ui/popup.html", wait_until="networkidle")
+    pop.click("#seg-tok-synthetic")
+    saved_patches = pop.evaluate("() => window.__saved")
+    assert all(p.get("tokenMode") not in ("synthetic", "code") for p in saved_patches)
+    assert "Pro" in pop.locator("#hint-token-mode").text_content()
+    ctx.close()
+
+    # 2. Even if storage already contains tokenMode='synthetic' in Free mode, paste MUST NOT be swallowed
+    user_data_dir = tempfile.mkdtemp(prefix="maskdock_free_tok_")
+    ext_ctx = playwright_instance.chromium.launch_persistent_context(
+        user_data_dir,
+        channel="chromium",
+        headless=True,
+        args=[f"--disable-extensions-except={EXT_DIR}", f"--load-extension={EXT_DIR}"],
+    )
+    try:
+        ext_ctx.route("https://chatgpt.com/**", lambda r: r.fulfill(status=200, content_type="text/html", body=MOCK_FETCH_HTML))
+        page = ext_ctx.pages[0] if ext_ctx.pages else ext_ctx.new_page()
+        page.goto("https://chatgpt.com/mock-free-tok", wait_until="domcontentloaded")
+        page.wait_for_function("() => document.documentElement.dataset.maskdockReady === '1'")
+        sw = ext_ctx.service_workers[0]
+        sw.evaluate("() => chrome.storage.local.set({ tokenMode: 'synthetic' })")
+        page.wait_for_timeout(120)
+
+        page.evaluate(
+            """() => {
+                const el = document.getElementById('prompt-textarea');
+                el.focus();
+                const dt = new DataTransfer();
+                dt.setData('text/plain', 'Key AKIA9X7K2M4P8Q1R5T3V');
+                el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }));
+            }"""
+        )
+        page.locator("#maskdock-shadow-host").wait_for(state="attached", timeout=4000)
+        page.locator("#maskdock-shadow-host [data-action='mask']").click()
+        assert "[[MD_AWS_KEY_01]]" in page.locator("#prompt-textarea").input_value()
+    finally:
+        ext_ctx.close()
+        shutil.rmtree(user_data_dir, ignore_errors=True)
+
+
+def test_ignore_session_and_allow_once_propagate_to_fetch_airlock(playwright_instance):
+    user_data_dir = tempfile.mkdtemp(prefix="maskdock_sync_airlock_")
+    captured = []
+    ext_ctx = playwright_instance.chromium.launch_persistent_context(
+        user_data_dir,
+        channel="chromium",
+        headless=True,
+        args=[f"--disable-extensions-except={EXT_DIR}", f"--load-extension={EXT_DIR}"],
+    )
+    try:
+        def handle_route(route):
+            url = route.request.url
+            if url == "https://chatgpt.com/mock-sync":
+                route.fulfill(status=200, content_type="text/html", body=MOCK_FETCH_HTML)
+            else:
+                captured.append(route.request.post_data or "")
+                route.fulfill(status=200, content_type="application/json", body='{"ok":true}')
+
+        ext_ctx.route("https://chatgpt.com/**", handle_route)
+        page = ext_ctx.pages[0] if ext_ctx.pages else ext_ctx.new_page()
+        page.goto("https://chatgpt.com/mock-sync", wait_until="domcontentloaded")
+        page.wait_for_function("() => document.documentElement.dataset.maskdockReady === '1'")
+
+        # 1. Ignore for session -> fetch with JSON wrapping that secret must pass
+        page.evaluate(
+            """() => {
+                const el = document.getElementById('prompt-textarea');
+                el.focus();
+                const dt = new DataTransfer();
+                dt.setData('text/plain', 'Secret AKIA9X7K2M4P8Q1R5T3V');
+                el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }));
+            }"""
+        )
+        page.locator("#maskdock-shadow-host [data-action='ignore-session']").click()
+        page.wait_for_timeout(100)
+
+        s1 = page.evaluate(
+            """async () => {
+                const r = await fetch('https://chatgpt.com/backend-api/conversation', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ messages: [{ parts: ['Secret AKIA9X7K2M4P8Q1R5T3V'] }] }),
+                });
+                return r.status;
+            }"""
+        )
+        assert s1 == 200
+        assert len(captured) == 1
+
+        # Different secret must STILL be blocked
+        err2 = page.evaluate(
+            """async () => {
+                try {
+                    await fetch('https://chatgpt.com/backend-api/conversation', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ messages: [{ parts: ['sk-proj-TestKey1234567890abcdefghij'] }] }),
+                    });
+                    return null;
+                } catch (e) {
+                    return e.name;
+                }
+            }"""
+        )
+        assert err2 == "AbortError"
+
+        # 2. Allow once -> 1st JSON fetch with that IBAN passes, 2nd is blocked
+        page.evaluate(
+            """() => {
+                const el = document.getElementById('prompt-textarea');
+                el.value = '';
+                el.focus();
+                const dt = new DataTransfer();
+                dt.setData('text/plain', 'IBAN TR330006100519786457841326');
+                el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }));
+            }"""
+        )
+        page.locator("#maskdock-shadow-host [data-action='allow-once']").click()
+        page.wait_for_timeout(100)
+
+        s3 = page.evaluate(
+            """async () => {
+                const r = await fetch('https://chatgpt.com/backend-api/conversation', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ messages: [{ parts: ['IBAN TR330006100519786457841326'] }] }),
+                });
+                return r.status;
+            }"""
+        )
+        assert s3 == 200
+        assert len(captured) == 2
+
+        err4 = page.evaluate(
+            """async () => {
+                try {
+                    await fetch('https://chatgpt.com/backend-api/conversation', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ messages: [{ parts: ['IBAN TR330006100519786457841326'] }] }),
+                    });
+                    return null;
+                } catch (e) {
+                    return e.name;
+                }
+            }"""
+        )
+        assert err4 == "AbortError"
+    finally:
+        ext_ctx.close()
+        shutil.rmtree(user_data_dir, ignore_errors=True)
+
+
+def test_onboarding_persists_lang_and_theme_and_site_tr_complete(playwright_browser, static_server_url):
+    ctx = playwright_browser.new_context(viewport={"width": 1280, "height": 800}, color_scheme="dark")
+    page = ctx.new_page()
+    page.goto(f"{static_server_url}/extension/ui/onboarding.html", wait_until="networkidle")
+    page.click("#btn-lang")
+    page.click("#btn-theme")
+    page.reload(wait_until="networkidle")
+    assert page.locator("#btn-lang").text_content() == "TR"
+    assert page.evaluate("() => document.documentElement.getAttribute('data-theme')") == "light"
+    assert "Girdi bekleniyor" in page.locator("#onb-highlights").text_content()
+    ctx.close()
+
+    site_dir = build_site()
+    pg_js = (site_dir / "playground.js").read_text(encoding="utf-8")
+    assert "Girdi bekleniyor..." in pg_js
+    assert "Kopyalandı" in pg_js
+    assert "bulgu" in pg_js
