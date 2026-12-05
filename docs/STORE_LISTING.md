@@ -21,7 +21,7 @@ MaskDock is a **100% local, zero-cloud Manifest V3 privacy airlock** that preven
 
 ### Free vs. Pro
 - **Free Forever ($0):** Unlimited Layer-0/1 text masking on 6 AI sites, manual masking, RAM vault, plaintext file airlock (`.env`, `.txt`, `.json`, `.csv`), up to 5 custom dictionary terms.
-- **Pro ($14 Launch / $19 One-Time):** `.docx`/`.xlsx`/`.pdf` File Airlock, Screenshot Canvas EXIF Redactor, Synthetic & Code-Safe token modes, streaming `<pre><code>` Copy Original, Privacy Receipts, Universal Site Mode (`optional_host_permissions`), work profiles, signed policy JSON export/import, and unlimited dictionary.
+- **Pro ($9 Launch / $19 One-Time):** `.docx`/`.xlsx`/`.pdf` File Airlock, Screenshot Canvas EXIF Redactor, Synthetic token mode (Auto, Bracket and Code-Safe are free), streaming `<pre><code>` Copy Original, Privacy Receipts, Universal Site Mode (`optional_host_permissions`), work profiles, signed policy JSON export/import, and unlimited dictionary.
 
 ---
 

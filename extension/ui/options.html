@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
   <meta charset="utf-8">
+  <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MaskDock — Settings</title>
   <link rel="icon" type="image/svg+xml" href="../icons/logo.svg">
@@ -32,7 +33,7 @@
         <button type="button" id="nav-rules" class="md-nav-link active" role="tab" aria-selected="true" aria-controls="sec-rules" data-tab="rules">General &amp; Detection</button>
         <button type="button" id="nav-profiles" class="md-nav-link" role="tab" aria-selected="false" aria-controls="sec-profiles" data-tab="profiles">Dictionary &amp; Profiles</button>
         <button type="button" id="nav-sites" class="md-nav-link" role="tab" aria-selected="false" aria-controls="sec-sites" data-tab="sites">Sites (Pro)</button>
-        <button type="button" id="nav-advanced" class="md-nav-link" role="tab" aria-selected="false" aria-controls="sec-advanced" data-tab="advanced">Advanced / Enterprise</button>
+        <button type="button" id="nav-advanced" class="md-nav-link" role="tab" aria-selected="false" aria-controls="sec-advanced" data-tab="advanced">Advanced &amp; Enterprise</button>
         <button type="button" id="nav-license" class="md-nav-link" role="tab" aria-selected="false" aria-controls="sec-license" data-tab="license">License &amp; Pro</button>
       </nav>
 
@@ -92,6 +93,7 @@
             <button type="button" id="prof-accounting" class="md-seg-btn" aria-pressed="false" data-profile="accounting">Accounting &amp; Legal</button>
           </div>
           <p id="msg-profile" class="md-subtitle" hidden></p>
+          <p id="profile-summary" class="md-subtitle"></p>
 
           <hr style="border: none; border-top: 1px solid var(--md-border); width: 100%; margin: 4px 0;">
 
@@ -107,6 +109,7 @@
             <button type="button" id="btn-add-term" class="md-btn">Add</button>
           </div>
           <p id="msg-custom-term" class="md-subtitle" hidden></p>
+          <p id="dict-empty" class="md-subtitle" hidden></p>
           <div id="list-custom-terms" class="md-chip-list"></div>
         </section>
 
@@ -125,10 +128,10 @@
           <div id="list-custom-domains" class="md-chip-list"></div>
         </section>
 
-        <!-- Tab 4: Advanced / Enterprise -->
+        <!-- Tab 4: Advanced &amp; Enterprise -->
         <section id="sec-advanced" class="md-card md-stack" role="tabpanel" aria-labelledby="nav-advanced" data-tab="advanced" hidden>
           <div>
-            <h2 id="sec-advanced-title" class="md-title">Advanced / Enterprise</h2>
+            <h2 id="sec-advanced-title" class="md-title">Advanced &amp; Enterprise</h2>
             <p id="sec-advanced-desc" class="md-subtitle">Audit exports, signed team policies, crypto wallet protection, and Pro reply restoration.</p>
           </div>
 
@@ -191,7 +194,7 @@
           <div class="md-row">
             <div class="md-row-tight">
               <button type="button" id="btn-verify-license" class="md-btn md-btn-ghost">Verify Offline Token</button>
-              <a id="lnk-upgrade-pro" class="md-btn md-btn-safe" target="_blank" rel="noopener noreferrer">Upgrade to Pro ($14 Launch)</a>
+              <a id="lnk-upgrade-pro" class="md-btn md-btn-safe" target="_blank" rel="noopener noreferrer">Upgrade to Pro ($9 Launch)</a>
             </div>
             <span id="msg-license" class="md-subtitle"></span>
           </div>

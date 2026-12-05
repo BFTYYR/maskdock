@@ -33,6 +33,29 @@ export function sanitizeCategoryCounts(rawCounts = {}) {
   return clean;
 }
 
+function engineVersion() {
+  return globalThis.chrome?.runtime?.getManifest?.().version || "1.0.0";
+}
+
+const HTML_TEXT = Object.freeze({
+  en: {
+    title: "MaskDock Local Privacy Receipt", badge: "Zero-Cloud Verified · 0 Raw Secrets Stored",
+    sub: "Generated locally in browser memory. Zero external network calls were made.",
+    category: "Protected Category", count: "Redacted Count", empty: "No findings recorded in this session.",
+    generated: "Generated (UTC)", version: "Engine Version", total: "Total Redacted Items", tokens: "Active RAM Tokens",
+    attest: "Attestation", stored: "raw secrets stored", calls: "external network calls",
+    vault: "chrome.storage.session (TRUSTED_CONTEXTS RAM-only)",
+  },
+  tr: {
+    title: "MaskDock Yerel Gizlilik Makbuzu", badge: "Buluta veri gitmedi · 0 ham sır saklandı",
+    sub: "Tarayıcı belleğinde yerel olarak üretildi. Dışarıya ağ çağrısı yapılmadı.",
+    category: "Korunan Kategori", count: "Maskelenen Adet", empty: "Bu oturumda bulgu kaydedilmedi.",
+    generated: "Üretim zamanı (UTC)", version: "Motor sürümü", total: "Toplam maskelenen", tokens: "RAM'deki etkin token",
+    attest: "Beyan", stored: "ham sır saklandı", calls: "dış ağ çağrısı",
+    vault: "chrome.storage.session — TRUSTED_CONTEXTS (yalnızca RAM)",
+  },
+});
+
 export function buildPrivacyReceipt(input = {}) {
   const categories = sanitizeCategoryCounts(input.categoryCounts || input.categories || {});
   const blockedCount = Number.isFinite(Number(input.blockedCount))
@@ -45,7 +68,7 @@ export function buildPrivacyReceipt(input = {}) {
   return {
     schema: "maskdock.receipt.v1",
     generatedAtUtc: new Date().toISOString(),
-    engineVersion: String(input.engineVersion || "0.2.0"),
+    engineVersion: engineVersion(),
     mode: String(input.mode || "standard"),
     blockedCount,
     tokenCount,
@@ -53,23 +76,28 @@ export function buildPrivacyReceipt(input = {}) {
     attestation: {
       rawSecretsStored: 0,
       externalNetworkCalls: 0,
-      vaultStorage: "chrome.storage.session (TRUSTED_CONTEXTS RAM-only)",
+      vaultStorage: (HTML_TEXT[input.lang] || HTML_TEXT.en).vault,
     },
   };
 }
 
-export function renderPrivacyReceiptHtml(receipt) {
+export function renderPrivacyReceiptHtml(receipt, lang = "en") {
+  const text = HTML_TEXT[lang] || HTML_TEXT.en;
   const r = receipt?.schema === "maskdock.receipt.v1" ? receipt : buildPrivacyReceipt(receipt);
   const rows = Object.entries(r.categories)
     .map(([cat, count]) => `<tr><td>${escapeHtml(cat)}</td><td>${escapeHtml(count)}</td></tr>`)
-    .join("") || '<tr><td colspan="2">No findings recorded in this session.</td></tr>';
+    .join("") || `<tr><td colspan="2">${text.empty}</td></tr>`;
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang === "tr" ? "tr" : "en"}" translate="no">
 <head>
   <meta charset="utf-8">
-  <title>MaskDock Local Privacy Receipt</title>
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${text.title}</title>
   <style>
+    * { box-sizing: border-box; }
+    .cert, .meta, .meta div, th, td { overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #F8FAFC; color: #0F172A; margin: 0; padding: 32px; }
     .cert { max-width: 680px; margin: 0 auto; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 28px; }
     h1 { margin: 0 0 6px; font-size: 22px; }
@@ -83,18 +111,18 @@ export function renderPrivacyReceiptHtml(receipt) {
 </head>
 <body>
   <article class="cert">
-    <span class="badge">Zero-Cloud Verified • 0 Raw Secrets Stored</span>
-    <h1>MaskDock Local Privacy Receipt</h1>
-    <p class="sub">Generated locally in browser memory. Zero external network calls were made.</p>
+    <span class="badge">${text.badge}</span>
+    <h1>${text.title}</h1>
+    <p class="sub">${text.sub}</p>
     <table>
-      <thead><tr><th>Protected Category</th><th>Redacted Count</th></tr></thead>
+      <thead><tr><th>${text.category}</th><th>${text.count}</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
     <div class="meta">
-      <div><strong>Generated (UTC):</strong> ${escapeHtml(r.generatedAtUtc)}</div>
-      <div><strong>Engine Version:</strong> ${escapeHtml(r.engineVersion)} (${escapeHtml(r.mode)})</div>
-      <div><strong>Total Redacted Items:</strong> ${escapeHtml(r.blockedCount)} | <strong>Active RAM Tokens:</strong> ${escapeHtml(r.tokenCount)}</div>
-      <div><strong>Attestation:</strong> ${escapeHtml(r.attestation.rawSecretsStored)} raw secrets stored • ${escapeHtml(r.attestation.externalNetworkCalls)} external network calls • ${escapeHtml(r.attestation.vaultStorage)}</div>
+      <div><strong>${text.generated}:</strong> ${escapeHtml(r.generatedAtUtc)}</div>
+      <div><strong>${text.version}:</strong> ${escapeHtml(r.engineVersion)} (${escapeHtml(r.mode)})</div>
+      <div><strong>${text.total}:</strong> ${escapeHtml(r.blockedCount)} | <strong>${text.tokens}:</strong> ${escapeHtml(r.tokenCount)}</div>
+      <div><strong>${text.attest}:</strong> ${escapeHtml(r.attestation.rawSecretsStored)} ${text.stored} • ${escapeHtml(r.attestation.externalNetworkCalls)} ${text.calls} • ${escapeHtml(text.vault)}</div>
     </div>
   </article>
 </body>

@@ -23,7 +23,7 @@ async function getSettings() {
     actionMode: "review",
     tokenMode: "standard",
     theme: "auto",
-    lang: "en",
+    lang: resolveLang(),
     customDomains: [],
     proLicense: null,
     licenseToken: "",
@@ -95,7 +95,7 @@ function isCustomDomainHost(hostname, customDomains) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   const settings = await getSettings();
-  let lang = resolveLang(settings.lang || "en");
+  let lang = resolveLang(settings.lang);
   applyTheme(settings.theme || "auto");
 
   const ent = await resolveEntitlements({
@@ -149,7 +149,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const activeTab = await getActiveTabInfo();
   let lastMaskedOutput = "";
   let localPreviewVault = [];
-  let previewTokenMode = (!ent.isPro && (settings.tokenMode === "code" || settings.tokenMode === "synthetic"))
+  let previewTokenMode = (!ent.isPro && settings.tokenMode === "synthetic")
     ? "standard"
     : (settings.tokenMode || "standard");
 
@@ -168,7 +168,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
     if (hintTokenMode) {
       const baseDesc = t(tokHintMap[tokMode] || "hintTokStandard", {}, lang);
-      if (!ent.isPro && (tokMode === "code" || tokMode === "synthetic")) {
+      if (!ent.isPro && tokMode === "synthetic") {
         hintTokenMode.textContent = `${baseDesc} (${t("proFeatureGate", {}, lang)})`;
       } else {
         hintTokenMode.textContent = baseDesc;
@@ -374,8 +374,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     btn.addEventListener("click", async () => {
       const chosen = btn.dataset.tokenMode;
       previewTokenMode = chosen;
-      if (!ent.isPro && (chosen === "code" || chosen === "synthetic")) {
-        syncSegmented(segTokBtns, "tokenMode", settings.tokenMode || "standard");
+      if (!ent.isPro && chosen === "synthetic") {
+        const kept = settings.tokenMode === "synthetic" ? "standard" : settings.tokenMode;
+        syncSegmented(segTokBtns, "tokenMode", kept || "standard");
         syncModeHints();
         return;
       }
@@ -481,7 +482,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   syncSegmented(segActionBtns, "actionMode", settings.actionMode || "review");
-  syncSegmented(segTokBtns, "tokenMode", settings.tokenMode || "standard");
+  syncSegmented(segTokBtns, "tokenMode", previewTokenMode);
   applyI18n();
   await refreshStatsAndVault();
 });

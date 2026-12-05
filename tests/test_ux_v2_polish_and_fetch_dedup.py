@@ -39,7 +39,8 @@ def test_design_md_brand_tokens_single_logo_and_production_pubkey():
     logo_svg = EXT_DIR / "icons" / "logo.svg"
     assert logo_svg.exists()
     svg_txt = logo_svg.read_text(encoding="utf-8")
-    assert "#0B1220" in svg_txt and "#F8FAFC" in svg_txt and "#2563EB" in svg_txt and "#10B981" in svg_txt
+    assert "#0B1220" in svg_txt and "#F8FAFC" in svg_txt and "#2563EB" in svg_txt
+    assert "#10B981" not in svg_txt and "<circle" not in svg_txt and "rgba(255,255,255,0.12)" in svg_txt
 
     for sz in (16, 32, 48, 128):
         icon_path = EXT_DIR / "icons" / f"icon{sz}.png"
@@ -239,7 +240,7 @@ def test_popup_chrome_extension_guard_single_line_switch_hints_and_vault(playwri
         ("dark", "en", "popup_360_dark_en.png"),
         ("light", "tr", "popup_360_light_tr.png"),
     ):
-        ctx = playwright_browser.new_context(viewport={"width": 360, "height": 640}, color_scheme=theme)
+        ctx = playwright_browser.new_context(locale="en-US", viewport={"width": 360, "height": 640}, color_scheme=theme)
         page = ctx.new_page()
         errors = []
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -340,7 +341,7 @@ def test_options_5_tabs_exclusivity_and_100_percent_tr_en_parity(playwright_brow
         ("dark", "tr", "options_1440_dark_tr.png"),
         ("light", "en", "options_1440_light_en.png"),
     ):
-        ctx = playwright_browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme=theme)
+        ctx = playwright_browser.new_context(locale="en-US", viewport={"width": 1440, "height": 900}, color_scheme=theme)
         page = ctx.new_page()
         errors = []
         failed_reqs = []
@@ -384,7 +385,7 @@ def test_options_5_tabs_exclusivity_and_100_percent_tr_en_parity(playwright_brow
 
 
 def test_free_tier_pro_token_mode_never_swallows_paste(playwright_browser, static_server_url, playwright_instance):
-    # 1. Popup in Free mode must NOT persist 'synthetic' or 'code' as active tokenMode
+    # 1. Popup in Free mode must NOT persist 'synthetic' (Pro) as active tokenMode
     saved_patches = []
     ctx = playwright_browser.new_context(viewport={"width": 360, "height": 640}, color_scheme="dark")
     pop = ctx.new_page()
@@ -405,7 +406,7 @@ def test_free_tier_pro_token_mode_never_swallows_paste(playwright_browser, stati
     pop.goto(f"{static_server_url}/extension/ui/popup.html", wait_until="networkidle")
     pop.click("#seg-tok-synthetic")
     saved_patches = pop.evaluate("() => window.__saved")
-    assert all(p.get("tokenMode") not in ("synthetic", "code") for p in saved_patches)
+    assert all(p.get("tokenMode") != "synthetic" for p in saved_patches)
     assert "Pro" in pop.locator("#hint-token-mode").text_content()
     ctx.close()
 
@@ -557,7 +558,7 @@ def test_ignore_session_and_allow_once_propagate_to_fetch_airlock(playwright_ins
 
 
 def test_onboarding_persists_lang_and_theme_and_site_tr_complete(playwright_browser, static_server_url):
-    ctx = playwright_browser.new_context(viewport={"width": 1280, "height": 800}, color_scheme="dark")
+    ctx = playwright_browser.new_context(locale="en-US", viewport={"width": 1280, "height": 800}, color_scheme="dark")
     page = ctx.new_page()
     page.goto(f"{static_server_url}/extension/ui/onboarding.html", wait_until="networkidle")
     page.click("#btn-lang")

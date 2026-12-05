@@ -117,17 +117,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       case "MASK_TEXT": {
         const ent = await getEntitlements();
         const reqMode = message.mode || "standard";
-        if (reqMode === "code") {
-          const gate = checkFeatureGate(ent, "code_token_mode");
-          if (!gate.allowed) {
-            return {
-              ok: false,
-              upgradeRequired: true,
-              checkoutUrl: CHECKOUT_URL,
-              error: gate.reason,
-            };
-          }
-        }
         if (reqMode === "synthetic") {
           const gate = checkFeatureGate(ent, "synthetic_mode");
           if (!gate.allowed) {

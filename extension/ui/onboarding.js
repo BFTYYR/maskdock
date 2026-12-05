@@ -34,7 +34,7 @@ function renderInlineHighlights(container, rawText, findings, lang = "en") {
 const hasChromeStorage = typeof chrome !== "undefined" && Boolean(chrome.storage?.local);
 
 async function loadPrefs() {
-  const defaults = { lang: "en", theme: "auto" };
+  const defaults = { lang: resolveLang(), theme: "auto" };
   if (hasChromeStorage) {
     return await chrome.storage.local.get(defaults);
   }
@@ -65,7 +65,7 @@ function applyTheme(theme) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   const prefs = await loadPrefs();
-  let lang = resolveLang(prefs.lang || "en");
+  let lang = resolveLang(prefs.lang);
   applyTheme(prefs.theme || "auto");
   let mode = "standard";
   let lastVault = {};

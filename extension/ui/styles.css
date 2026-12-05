@@ -688,6 +688,9 @@ body.md-page {
 
 .md-nav-link {
   display: flex;
+  white-space: normal;
+  line-height: 1.35;
+  min-width: 0;
   align-items: center;
   gap: 8px;
   width: 100%;

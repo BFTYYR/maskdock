@@ -4,7 +4,8 @@ import { verifyLicenseToken } from "./license_verifier.js";
 import { t, resolveLang } from "./i18n.js";
 
 const HTTPS_SCHEME = "https:" + "//";
-export const CHECKOUT_URL = `${HTTPS_SCHEME}polar.sh/maskdock/pro`;
+// Single source for every upgrade link (extension buttons and gate messages).
+export const CHECKOUT_URL = `${HTTPS_SCHEME}maskdock.pages.dev/#pricing`;
 export const POLAR_API_VALIDATE_URL = `${HTTPS_SCHEME}api.polar.sh/v1/customer-portal/license-keys/validate`;
 export const POLAR_ORIGIN_PATTERN = `${HTTPS_SCHEME}api.polar.sh/*`;
 export const FREE_CUSTOM_TERMS_LIMIT = 5;
@@ -14,7 +15,6 @@ export const PRO_FEATURES = Object.freeze([
   "auto_rehydrate",
   "unlimited_dictionary",
   "profiles",
-  "code_token_mode",
   "universal_site_mode",
   "policy_export_import",
   "synthetic_mode",
@@ -81,7 +81,7 @@ export async function resolveEntitlements(storageData = {}, options = {}) {
       auto_rehydrate: isPro,
       unlimited_dictionary: isPro,
       profiles: isPro,
-      code_token_mode: isPro,
+      code_token_mode: true,
       universal_site_mode: isPro,
       policy_export_import: isPro,
       synthetic_mode: isPro,

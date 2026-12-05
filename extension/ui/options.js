@@ -21,7 +21,7 @@ const PROFILE_PRESETS = {
 
 const DEFAULT_OPTIONS = {
   theme: "auto",
-  lang: "en",
+  lang: resolveLang(),
   profile: "default",
   autoRehydrate: false,
   categories: { ...PROFILE_PRESETS.default },
@@ -111,7 +111,7 @@ function downloadBlob(content, mimeType, fileName) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   const state = await loadOptions();
-  let lang = resolveLang(state.lang || "en");
+  let lang = resolveLang(state.lang);
   applyTheme(state.theme || "auto");
 
   const navTabs = Array.from(document.querySelectorAll(".md-sidebar .md-nav-link[data-tab]"));
@@ -217,6 +217,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     document.getElementById("sec-profiles-title").textContent = t("secProfilesTitle", {}, lang);
     document.getElementById("sec-profiles-desc").textContent = t("secProfilesDesc", {}, lang);
+    renderProfileSummary();
     document.getElementById("prof-default").textContent = t("profDefault", {}, lang);
     document.getElementById("prof-developer").textContent = t("profDeveloper", {}, lang);
     document.getElementById("prof-accounting").textContent = t("profAccounting", {}, lang);
@@ -287,7 +288,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  function renderProfileSummary() {
+    const preset = PROFILE_PRESETS[state.profile] || PROFILE_PRESETS.default;
+    const names = Object.keys(preset).filter((key) => preset[key]).map((key) => t(`cat_${key}`, {}, lang));
+    document.getElementById("profile-summary").textContent = t("profSummary", { list: names.join(", ") }, lang);
+    const empty = document.getElementById("dict-empty");
+    empty.textContent = t("dictEmpty", {}, lang);
+    empty.hidden = state.customTerms.length > 0;
+  }
+
   function syncInputs() {
+    renderProfileSummary();
     for (const [key, sw] of Object.entries(catSwitches)) {
       if (sw) sw.setAttribute("aria-checked", state.categories[key] ? "true" : "false");
     }
@@ -501,7 +512,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
       if (res?.ok) data = res;
     }
-    return buildPrivacyReceipt(data);
+    return buildPrivacyReceipt({ ...data, lang });
   }
 
   btnReceiptJson.addEventListener("click", async () => {
@@ -513,7 +524,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   btnReceiptHtml.addEventListener("click", async () => {
     const receipt = await buildCurrentReceipt();
-    downloadBlob(renderPrivacyReceiptHtml(receipt), "text/html", "maskdock-privacy-receipt.html");
+    downloadBlob(renderPrivacyReceiptHtml(receipt, lang), "text/html", "maskdock-privacy-receipt.html");
     msgReceipt.hidden = false;
     msgReceipt.textContent = t("msgReceiptHtmlExported", {}, lang);
   });

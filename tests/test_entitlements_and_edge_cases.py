@@ -55,7 +55,7 @@ def test_options_ui_enforces_five_custom_terms_in_free_mode(playwright_browser, 
     assert page.locator("#list-custom-terms .md-chip").count() == 5
     msg = page.locator("#msg-custom-term").text_content()
     assert "Pro" in msg
-    assert "polar.sh" in msg
+    assert "maskdock.pages.dev/#pricing" in msg
     context.close()
 
 
@@ -103,7 +103,7 @@ def test_valid_ecdsa_p256_license_unlocks_pro_features_and_rejects_tamper(engine
 
 
 def test_polar_activation_flow_success_and_rejection_in_options_ui(playwright_browser, static_server_url):
-    context = playwright_browser.new_context(viewport={"width": 1024, "height": 800})
+    context = playwright_browser.new_context(locale="en-US", viewport={"width": 1024, "height": 800})
     page = context.new_page()
     page.goto(f"{static_server_url}/extension/ui/options.html", wait_until="networkidle")
     page.click("#btn-lang")  # Switch to TR locale for Turkish badge assertions

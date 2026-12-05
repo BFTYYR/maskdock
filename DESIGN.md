@@ -8,9 +8,10 @@
 - **Surfaces & Borders**: Dark card `#111827`, surface `#1E293B`; Light card `#FFFFFF`, surface `#F1F5F9`.
 
 ## 2. Single-Source Logo (`extension/icons/logo.svg`)
-- Rounded obsidian square (`#0B1220`, `#334155` border) for crisp separation on both light and dark Chrome toolbars.
-- High-contrast Ice White geometric "M" mask-lock monogram + Electric Cobalt dock-lock base bar + top-right Cobalt/Emerald protection notch.
-- Deterministic PNG rasterization (`16/32/48/128`) via `python tools/generate_icons.py`.
+
+- Visor-M: deep obsidian rounded square (`#0B1220`) with a thin inner border (`rgba(255,255,255,0.12)`).
+- Two ice-white pillars (`#F8FAFC`) joined by one electric-cobalt visor cut (`#2563EB`); aligned to a 4-unit grid for 16px.
+- No notification dot, no underline bar.
 - Shared across extension icons, `popup.html`, `options.html`, `onboarding.html`, `playground/index.html`, `dist/site/` favicon, and store showcase assets.
 
 ## 3. Layout, Typography & Zero-Cloud Rules

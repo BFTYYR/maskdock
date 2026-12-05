@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.0.0] UX v3
+- Visor-M logo; Code-Safe token mode is free (Synthetic stays Pro); $9 launch price and pricing link; TR/EN copy and browser-language default; localized privacy receipt with manifest version; profile summary.
+
 ## [1.0.0] - Final Release (Tur 7 Autonomous UX, Flake-Free Suite & Release Seal)
 - **Autonomous UX Layer (`redactor.js`, `content.js`, `shadow_bar.js`, `popup`, `options`)**: Added smart `Auto` token routing (`detectContentKind` selecting `synthetic`/`code` for structured/code text and `bracket` for prose; 4-button Popup Token Format bar); `Auto-Shield` non-blocking 5s `[Undo] · [Ignore]` toast; Pro `autoRehydrate` local ghost restoration (`md-ghost-hydrated`); and Sun/Moon SVG theme icon sync (`theme_icon.js`).
 - **Flake-Free Suite & Release Manifest (`test_engine_validators.py`, `test_editor_and_airlock_e2e.py`, `build_store_zip.py`)**: Added deterministic V8 JIT warmup before 100 KB `< 80 ms` SLA measurement and deterministic `maskdockReady` wait in MV3 E2E tests; generated `dist/release_manifest.json` and sealed `v1.0.0`.

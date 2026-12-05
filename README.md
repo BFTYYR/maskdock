@@ -16,7 +16,7 @@ MaskDock is a zero-cloud, zero-dependency Manifest V3 browser extension (Chrome 
 ## Run Tests, Build Site & Package
 ```powershell
 python -m pytest tests -v
-python tools/build_site.py --site-url https://maskdock.pages.dev --checkout-url https://polar.sh/maskdock/pro
+python tools/build_site.py --site-url https://maskdock.pages.dev
 python tools/generate_store_assets.py
 python tools/build_store_zip.py
 ```
