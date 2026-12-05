@@ -14,7 +14,7 @@ DIST_SITE = REPO_ROOT / "dist" / "site"
 
 # Empty means "not available yet": the site then shows an honest disabled label, never a payment page.
 CHROME_WEB_STORE_URL = ""
-POLAR_PRO_URL = "https://polar.sh/maskdock/pro"
+POLAR_PRO_URL = ""
 POLAR_TEAM_URL = ""
 
 
@@ -416,7 +416,7 @@ def build_index_html(
           <li>Streaming &lt;pre&gt;&lt;code&gt; Copy Original &amp; Privacy Receipt</li>
           <li>Universal Site Mode &amp; unlimited dictionary</li>
         </ul>
-        {_cta("cta-pro", "md-btn md-btn-safe", checkout_url, "Get Pro Lifetime", "Pro — Coming Soon")}
+        {_cta("cta-pro", "md-btn md-btn-safe", checkout_url, "Get Pro Lifetime", "Pro ($9 Launch — Opening Soon)")}
       </article>
 
       <article class="md-card md-stack">
@@ -448,7 +448,8 @@ def build_index_html(
 
 
 def build_playground_js(engine_prefix: str = "./engine/", ui_prefix: str = "./ui/",
-                        store_url: str = CHROME_WEB_STORE_URL) -> str:
+                        store_url: str = CHROME_WEB_STORE_URL,
+                        checkout_url: str = POLAR_PRO_URL) -> str:
     script = f"""import {{ redact, rehydrate }} from "{engine_prefix}redactor.js";
 import {{ processBrowserFile }} from "{engine_prefix}file_airlock.js";
 import {{ buildPrivacyReceipt }} from "{engine_prefix}receipt.js";
@@ -484,6 +485,7 @@ const UI_TEXT = {{
     heroTitle: "Stop Leaking Secrets to AI. Re-hydrate Replies Locally.",
     heroSub: "55+ secret detectors, .docx/.xlsx/.pdf Office Airlock, Screenshot EXIF Redactor, and format-preserving Synthetic tokens — zero bytes ever touch our servers.",
     ctaPrimary: "Install Free Extension", ctaSecondary: "Try Live Below ↓",
+    ctaPro: "Get Pro Lifetime",
     pgTitle: "Interactive Zero-Server Workbench", pgSub: "Runs the exact MaskDock ES modules locally in your browser tab.",
     pgLeft: "1. Raw Input & Live Detection", pgRight: "2. What AI Sees & Local Re-hydration",
     lblInline: "Inline Leak Highlights", btnMask: "Mask Locally", btnCopy: "Copy Masked",
@@ -509,6 +511,7 @@ const UI_TEXT = {{
     heroTitle: "Yapay Zekaya Sır Sızdırmayı Durdurun. Yanıtları Yerel Geri Açın.",
     heroSub: "55+ sır algılayıcı, .docx/.xlsx/.pdf Ofis Kilidi, Ekran Görüntüsü EXIF Sansürü ve sentetik tokenlar — sunucularımıza tek bayt gitmez.",
     ctaPrimary: "Ücretsiz Eklentiyi Kur", ctaSecondary: "Aşağıda Canlı Dene ↓",
+    ctaPro: "Pro Ömür Boyu Al",
     pgTitle: "Etkileşimli Sıfır-Sunucu Çalışma Masası", pgSub: "MaskDock ES modüllerini doğrudan tarayıcınızda yerel çalıştırır.",
     pgLeft: "1. Ham Girdi & Canlı Algılama", pgRight: "2. AI'nın Gördüğü & Yerel Geri Açma",
     lblInline: "Satır İçi Sızıntı Vurguları", btnMask: "Yerel Maskele", btnCopy: "Maskeliyi Kopyala",
@@ -626,6 +629,8 @@ document.addEventListener("DOMContentLoaded", () => {{
     document.getElementById("hero-sub").textContent = t.heroSub;
     document.getElementById("cta-hero-primary").textContent = t.ctaPrimary;
     document.getElementById("cta-hero-secondary").textContent = t.ctaSecondary;
+    const ctaProEl = document.getElementById("cta-pro");
+    if (ctaProEl) ctaProEl.textContent = t.ctaPro;
     document.getElementById("pg-title").textContent = t.pgTitle;
     document.getElementById("pg-sub").textContent = t.pgSub;
     document.getElementById("pg-left-title").textContent = t.pgLeft;
@@ -799,6 +804,10 @@ document.addEventListener("DOMContentLoaded", () => {{
                          ("Install Free Extension", "Chrome Web Store — Coming Soon"),
                          ("Ücretsiz Eklentiyi Kur", "Chrome Web Store — Çok Yakında")):
             script = script.replace(f'"{old}"', f'"{new}"')
+    if not checkout_url:
+        for old, new in (("Get Pro Lifetime", "Pro ($9 Launch — Opening Soon)"),
+                         ("Pro Ömür Boyu Al", "Pro ($9 Lansman — Çok Yakında)")):
+            script = script.replace(f'"{old}"', f'"{new}"')
     return script
 
 
@@ -897,7 +906,10 @@ def build_site(
         encoding="utf-8",
     )
     (DIST_SITE / "privacy.html").write_text(PRIVACY_HTML, encoding="utf-8")
-    (DIST_SITE / "playground.js").write_text(build_playground_js("./engine/", "./ui/", store_url), encoding="utf-8")
+    (DIST_SITE / "playground.js").write_text(
+        build_playground_js("./engine/", "./ui/", store_url, checkout_url),
+        encoding="utf-8",
+    )
 
     return DIST_SITE
 
