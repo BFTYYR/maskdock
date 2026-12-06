@@ -9,6 +9,7 @@
     "pytest",
     "-q"
   ],
+  "test_timeout_sec": 300,
   "forbidden_paths": [
     "secrets/**"
   ],
