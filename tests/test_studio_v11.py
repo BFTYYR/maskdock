@@ -471,4 +471,4 @@ def test_a_new_real_looking_key_still_fails_the_scan():
 def test_cartridge_contract():
     card = json.loads((ROOT / ".ai_company_cartridge.json").read_text(encoding="utf-8"))
     assert card == {"name": "maskdock", "slot_id": "P2", "slot_group": "COMMERCIAL_LIVE", "stack": "web",
-                    "test_cmd": "pytest -q", "forbidden_paths": ["secrets/**"], "zero_external_cdn": True}
+                    "test_cmd": ["python", "-m", "pytest", "-q"], "forbidden_paths": ["secrets/**"], "zero_external_cdn": True}

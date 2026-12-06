@@ -54,5 +54,6 @@ def test_issue_refuses_a_key_the_extension_would_reject(tmp_path):
     shutil.copy2(li.VERIFIER, verifier)
     li.keygen(tmp_path / "a.pem", verifier)
     shutil.copy2(li.VERIFIER, verifier)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError) as refused:
         li.issue("pro", 1, key_path=tmp_path / "a.pem", verifier=verifier)
+    assert str(refused.value)

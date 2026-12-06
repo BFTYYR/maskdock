@@ -329,6 +329,7 @@ def test_service_worker_reload_preserves_session_vault_rehydration(ext_page):
     page.wait_for_function(
         "() => document.getElementById('ai-reply').textContent.includes('TR330006100519786457841326')"
     )
+    assert "TR330006100519786457841326" in page.inner_text("#ai-reply")
 
 
 def test_main_world_blocks_fetch_request_object_and_xhr(ext_page):

@@ -128,27 +128,28 @@ def _run_page_audit(playwright_browser, url: str, width: int, height: int, theme
     assert res["rawSelects"] == 0, f"Raw <select> found on {url}"
     assert res["visibleFileInputs"] == 0, f"Visible raw file input found on {url}"
     assert res["wcagFailures"] == [], f"WCAG AA failures on {url} ({theme} {width}x{height}): {res['wcagFailures']}"
+    return res
 
 
 @pytest.mark.parametrize("theme", ["dark", "light"])
 def test_popup_380_dark_and_light_audit(playwright_browser, static_server_url, theme):
-    _run_page_audit(playwright_browser, f"{static_server_url}/extension/ui/popup.html", 380, 640, theme)
+    assert _run_page_audit(playwright_browser, f"{static_server_url}/extension/ui/popup.html", 380, 640, theme)["overflow"] is False
 
 
 @pytest.mark.parametrize("width,height,theme", [(1280, 800, "dark"), (1280, 800, "light"), (390, 844, "dark"), (390, 844, "light")])
 def test_options_cockpit_audit(playwright_browser, static_server_url, width, height, theme):
-    _run_page_audit(playwright_browser, f"{static_server_url}/extension/ui/options.html", width, height, theme)
+    assert _run_page_audit(playwright_browser, f"{static_server_url}/extension/ui/options.html", width, height, theme)["overflow"] is False
 
 
 @pytest.mark.parametrize("theme", ["dark", "light"])
 def test_onboarding_sandbox_audit(playwright_browser, static_server_url, theme):
-    _run_page_audit(playwright_browser, f"{static_server_url}/extension/ui/onboarding.html", 1280, 800, theme)
+    assert _run_page_audit(playwright_browser, f"{static_server_url}/extension/ui/onboarding.html", 1280, 800, theme)["overflow"] is False
 
 
 @pytest.mark.parametrize("width,height,theme", [(1440, 900, "dark"), (1440, 900, "light"), (390, 844, "dark"), (390, 844, "light")])
 def test_dist_site_1440_and_mobile_audit(playwright_browser, site_v2_server, width, height, theme):
     _, base_url = site_v2_server
-    _run_page_audit(playwright_browser, f"{base_url}/index.html", width, height, theme)
+    assert _run_page_audit(playwright_browser, f"{base_url}/index.html", width, height, theme)["overflow"] is False
 
 
 def test_popup_3_tabs_vault_receipt_and_screenshots(playwright_browser, static_server_url):

@@ -90,6 +90,7 @@ def _audit_ui_page(playwright_browser, url: str, width: int, height: int, theme:
     context.close()
     assert errors == [], f"Console/Page errors on {url} ({theme} {width}x{height}): {errors}"
     assert overflow is False, f"Horizontal overflow on {url} ({theme} {width}x{height})"
+    return {"errors": errors, "overflow": overflow}
 
 
 def test_popup_light_and_dark_360px_zero_errors_no_overflow(playwright_browser, static_server_url):
@@ -116,8 +117,9 @@ def test_popup_light_and_dark_360px_zero_errors_no_overflow(playwright_browser, 
 
 def test_options_desktop_and_mobile_light_dark_zero_errors(playwright_browser, static_server_url):
     url = f"{static_server_url}/extension/ui/options.html"
-    _audit_ui_page(playwright_browser, url, 1440, 900, "light")
-    _audit_ui_page(playwright_browser, url, 390, 844, "dark")
+    desktop_light = _audit_ui_page(playwright_browser, url, 1440, 900, "light")
+    mobile_dark = _audit_ui_page(playwright_browser, url, 390, 844, "dark")
+    assert desktop_light["errors"] == [] and mobile_dark["errors"] == []
 
 
 def test_playground_desktop_and_mobile_light_dark_zero_errors(playwright_browser, static_server_url):

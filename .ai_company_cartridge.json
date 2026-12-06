@@ -3,7 +3,12 @@
   "slot_id": "P2",
   "slot_group": "COMMERCIAL_LIVE",
   "stack": "web",
-  "test_cmd": "pytest -q",
+  "test_cmd": [
+    "python",
+    "-m",
+    "pytest",
+    "-q"
+  ],
   "forbidden_paths": [
     "secrets/**"
   ],
