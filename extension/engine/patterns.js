@@ -520,7 +520,7 @@ export function buildCustomTermPatterns(customTerms = []) {
       category: "custom",
       priority: 78,
       confidence: "medium",
-      regex: new RegExp(`\\b${escaped}\\b`, "gi"),
+      regex: new RegExp(`(?<![\\p{L}\\p{N}_])${escaped}(?![\\p{L}\\p{N}_])`, "giu"),
     };
   });
 }

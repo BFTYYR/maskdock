@@ -227,17 +227,19 @@ def test_wcag_aa_contrast_concentric_radius_and_no_overflow(
 
 def test_install_pro_and_team_buttons_never_share_the_payment_page():
     waiting = build_index_html()
-    assert '<span id="cta-hero-primary"' in waiting
-    assert '<span id="cta-pro"' in waiting
-    assert '<span id="cta-team"' in waiting
-    assert "Pro ($9 Launch — Opening Soon)" in waiting
+    assert '<a id="cta-hero-primary" class="md-btn" href="#playground"' in waiting
+    assert '<button type="button" id="cta-pro"' in waiting
+    assert '<button type="button" id="cta-team"' in waiting
+    assert "Get Pro Lifetime — $9" in waiting and "CWS Review Pending" in waiting
+    assert "Coming Soon" not in waiting and "Opening Soon" not in waiting
     assert "polar.sh" not in waiting
     live = build_index_html(
         checkout_url="https://buy.polar.sh/test-pro",
         store_url="https://store.example/md",
         team_url="https://team.example/md",
     )
-    assert 'id="cta-hero-primary" class="md-btn" href="https://store.example/md"' in live
-    assert 'id="cta-team" class="md-btn md-btn-ghost" href="https://team.example/md"' in live
-    assert 'id="cta-pro" class="md-btn md-btn-safe" href="https://buy.polar.sh/test-pro"' in live
+    assert '<a id="cta-hero-primary" class="md-btn" href="#playground"' in live
+    assert 'id="cta-store" class="site-link" href="https://store.example/md"' in live
+    assert '<a id="cta-team" class="md-btn md-btn-ghost" href="https://team.example/md"' in live
+    assert '<a id="cta-pro" class="md-btn md-btn-safe" href="https://buy.polar.sh/test-pro"' in live
     assert live.count('href="https://buy.polar.sh/test-pro"') == 1

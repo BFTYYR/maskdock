@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MaskDock — Local AI Privacy Studio</title>
+  <meta name="description" content="Mask secrets before they reach an AI chat, re-hydrate the reply, and black out screenshots. Runs in your browser, works offline.">
+  <meta name="theme-color" content="#0B1220">
+  <link rel="canonical" href="{{SITE_URL}}/">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./theme_boot.js"></script>
+</head>
+<body class="md-site md-stack">
+  <header class="site-header">
+    <a class="site-brand" href="#top">
+      <img class="md-brand-logo" src="./logo.svg" width="28" height="28" alt="" aria-hidden="true">
+      <strong class="md-title">MaskDock</strong>
+    </a>
+    <nav class="site-nav-links" aria-label="Main Navigation">
+      <a id="nav-pg" class="site-link site-nav-desktop" href="#playground" data-tr="Çalışma Masası">Workbench</a>
+      <a id="nav-airlock" class="site-link site-nav-desktop" href="#file-airlock" data-tr="Dosya ve Görsel">Files &amp; Screenshots</a>
+      <a id="nav-proof" class="site-link site-nav-desktop" href="#proof" data-tr="Çevrimdışı Kanıtı">Offline Proof</a>
+      <a id="nav-pricing" class="site-link site-nav-desktop" href="#pricing" data-tr="Fiyatlandırma">Pricing</a>
+      <a id="nav-privacy" class="site-link site-nav-desktop" href="./privacy.html" data-tr="Gizlilik">Privacy</a>
+      <button type="button" id="btn-lang" class="md-btn md-btn-ghost" aria-label="Switch Language">EN</button>
+      <button type="button" id="btn-theme" class="md-btn md-btn-ghost md-btn-icon" aria-label="Toggle theme" title="Toggle theme"></button>
+      <a id="cta-nav-install" class="md-btn" href="#pricing" data-tr="Fiyatlar">Pricing</a>
+    </nav>
+  </header>
+
+  <section id="top" class="site-hero">
+    <div class="site-hero-main">
+      <h1 id="hero-title" data-tr="Yapay Zekaya Sır Sızdırmayı Durdurun. Yanıtları Yerel Geri Açın.">Stop Leaking Secrets to AI. Re-hydrate Replies Locally.</h1>
+      <p id="hero-sub" data-tr="Metni, Office dosyasını ve ekran görüntüsünü tarayıcınızın içinde temizleyin. Sunucu yok, hesap yok.">Clean text, Office files and screenshots inside your browser. No server, no account.</p>
+      <ul class="site-hero-proof" aria-label="What this page does not do">
+        <li data-tr="Metin ve dosya yüklenmez">No text or file upload</li>
+        <li data-tr="Analitik ve çerez yok">No analytics, no cookies</li>
+        <li data-tr="İlk ziyaretten sonra çevrimdışı">Offline after the first visit</li>
+      </ul>
+    </div>
+    <div class="site-hero-actions">
+      <div class="site-cta-row">
+        <a id="cta-hero-primary" class="md-btn" href="#playground" data-tr="Web Çalışma Masasını Aç">Launch Web Workbench</a>
+        <button type="button" id="btn-install-pwa" class="md-btn md-btn-ghost" data-tr="Çevrimdışı Uygulamayı Kur">Install Offline App (PWA)</button>
+        <a id="cta-download-ext" class="md-btn md-btn-ghost" href="./downloads/{{ZIP_NAME}}" download data-tr="Eklentiyi İndir (.zip)">Download Extension (.zip)</a>
+      </div>
+      <p id="install-hint" class="md-subtitle" role="status" hidden></p>
+      <p class="md-subtitle site-note">
+        <span data-tr="Zip'i açın, Edge veya Chrome'da Geliştirici modu → Paketlenmemiş öğe yükle. Firefox henüz doğrulanmadı.">Unzip, then in Edge or Chrome: Developer mode → Load unpacked. Firefox is not verified yet.</span>
+        {{STORE_NOTE}}
+      </p>
+    </div>
+  </section>
+
+  <section id="playground" class="md-stack" tabindex="-1">
+    <div class="site-section-head">
+      <h2 id="pg-title" class="site-section-title" data-tr="Etkileşimli Sıfır-Sunucu Çalışma Masası">Interactive Zero-Server Workbench</h2>
+      <span id="stat-summary" class="site-counter" role="status">0 secrets caught · 0 bytes sent</span>
+    </div>
+    <div class="site-toolbar">
+      <div class="site-presets">
+        <button type="button" id="btn-hero-sample" class="md-btn md-btn-ghost" data-tr="Örnek Mesaj">Sample Message</button>
+        <button type="button" id="btn-sample" class="md-btn md-btn-ghost">Developer .env</button>
+        <button type="button" id="preset-finance" class="md-btn md-btn-ghost" data-tr="Finans IBAN/Kart">Finance IBAN/Card</button>
+        <button type="button" id="preset-json" class="md-btn md-btn-ghost">JSON Config</button>
+        <button type="button" id="preset-clear" class="md-btn md-btn-ghost" data-tr="Temizle">Clear</button>
+      </div>
+      <div class="md-segmented site-modes" role="group" aria-label="Token Format">
+        <button type="button" id="seg-mode-standard" class="md-seg-btn" aria-pressed="true" data-mode="standard">[[Bracket]]</button>
+        <button type="button" id="seg-mode-code" class="md-seg-btn" aria-pressed="false" data-mode="code">Code-Safe</button>
+        <button type="button" id="seg-mode-synthetic" class="md-seg-btn" aria-pressed="false" data-mode="synthetic">Synthetic</button>
+      </div>
+    </div>
+
+    <div class="site-split">
+      <article class="md-card md-stack">
+        <label id="pg-left-title" class="md-title" for="txt-input" data-tr="1. Ham metniniz">1. Your raw text</label>
+        <textarea id="txt-input" class="md-textarea" rows="7" spellcheck="false" placeholder="Paste API keys, IBANs, cards, e-mails or .env content..." data-tr-ph="API anahtarı, IBAN, kart, e-posta veya .env içeriği yapıştırın..."></textarea>
+        <span id="lbl-inline" class="md-subtitle" data-tr="Yakalanan yerler">What was caught</span>
+        <div id="inline-highlights" class="md-highlight-box"></div>
+      </article>
+      <article class="md-card md-stack">
+        <div class="site-card-head">
+          <strong id="pg-right-title" class="md-title" data-tr="2. Yapay zekanın göreceği">2. What the AI sees</strong>
+          <button type="button" id="btn-copy-masked" class="md-btn md-btn-safe" data-tr="Maskeliyi Kopyala">Copy Masked</button>
+        </div>
+        <div id="cat-summary" class="md-chip-list" hidden></div>
+        <pre id="out-masked" class="md-pre"></pre>
+        <div class="site-cta-row">
+          <button type="button" id="btn-mask" class="md-btn md-btn-ghost" data-tr="Yeniden Maskele">Mask Again</button>
+          <button type="button" id="btn-receipt" class="md-btn md-btn-ghost" data-tr="Gizlilik Fişi İndir">Download Privacy Receipt</button>
+        </div>
+      </article>
+    </div>
+
+    <div class="site-split">
+      <article class="md-card md-stack">
+        <label class="md-title" for="txt-reply" data-tr="3. Yapay zeka yanıtını yapıştırın">3. Paste the AI reply</label>
+        <textarea id="txt-reply" class="md-textarea" rows="4" spellcheck="false" placeholder="Paste a reply that contains the tokens. Empty = simulate with the masked text." data-tr-ph="Token içeren yanıtı yapıştırın. Boşsa maskeli metinle benzetilir."></textarea>
+        <button type="button" id="btn-rehydrate" class="md-btn" data-tr="Yanıtı Geri Aç">Re-hydrate Reply</button>
+      </article>
+      <article class="md-card md-stack">
+        <strong class="md-title" data-tr="4. Gerçek değerlerle, yalnız sizde">4. Real values, only on your screen</strong>
+        <pre id="out-rehydrated" class="md-pre" hidden></pre>
+        <p id="rehydrate-empty" class="md-subtitle" data-tr="Soldaki düğmeye basınca yanıt burada geri açılır.">Press the button on the left to restore the reply here.</p>
+      </article>
+    </div>
+
+    <article class="md-card md-stack" id="dictionary">
+      <div class="site-card-head">
+        <strong class="md-title" data-tr="Yerel Özel Sözlük">Local Custom Entities</strong>
+        <button type="button" id="btn-terms-clear" class="md-btn md-btn-ghost" data-tr="Tümünü Sil">Delete All</button>
+      </div>
+      <p class="md-subtitle" data-tr="Şirket, müşteri veya proje adlarınız. Yalnız bu tarayıcının yerel deposunda durur.">Your company, client or project names. Stored only in this browser.</p>
+      <form id="form-term" class="site-term-form">
+        <input id="inp-term" class="md-input" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Northwind Traders" data-tr-ph="ör. Şahin Lojistik" aria-label="Custom entity">
+        <button type="submit" id="btn-term-add" class="md-btn" data-tr="Ekle">Add</button>
+      </form>
+      <div id="term-list" class="md-chip-list"></div>
+    </article>
+  </section>
+
+  <section id="file-airlock" class="md-stack">
+    <h2 id="airlock-sec-title" class="site-section-title" data-tr="Office Dosyası ve Ekran Görüntüsü Hava Kilidi">Office File &amp; Screenshot Airlock</h2>
+    <div class="site-airlock">
+      <article class="md-card md-stack">
+        <strong id="file-card-title" class="md-title" data-tr="Yerel-ZIP Dosya Hava Kilidi">Native-ZIP File Airlock</strong>
+        <p id="file-card-sub" class="md-subtitle" data-tr="Belgeyi yapay zekaya yüklemeden önce bellekte temizleyin (en çok 5 MB).">Sanitize a document in memory before uploading it to an AI chat (max 5 MB).</p>
+        <label id="dropzone" class="md-dropzone" for="inp-file">
+          <span id="dropzone-label" data-tr="Dosyayı buraya bırakın veya seçmek için tıklayın">Drop a file here or click to browse</span>
+          <span class="md-ext-badges">
+            <span class="md-ext-badge">.ENV</span><span class="md-ext-badge">.JSON</span><span class="md-ext-badge">.CSV</span>
+            <span class="md-ext-badge">.DOCX</span><span class="md-ext-badge">.XLSX</span><span class="md-ext-badge">.PDF</span>
+          </span>
+          <input type="file" id="inp-file" class="md-file-input-hidden" accept=".env,.txt,.csv,.json,.yaml,.yml,.sql,.md,.xml,.docx,.xlsx,.pdf">
+        </label>
+        <pre id="out-file" class="md-pre" hidden></pre>
+        <a id="lnk-download" class="md-btn md-btn-safe" hidden>Download Clean File</a>
+      </article>
+
+      <article class="md-card md-stack">
+        <strong id="shot-card-title" class="md-title" data-tr="Ekran Görüntüsü Sansürü ve EXIF Temizliği">Screenshot Redactor + EXIF Strip</strong>
+        <p id="shot-card-sub" class="md-subtitle" data-tr="Görselin üzerinde sürükleyin. İndirilen PNG yeniden çizilir; EXIF ve GPS taşımaz. Sırlar için Karartma kullanın; pikselleme geri tahmin edilebilir.">Drag on the image. The downloaded PNG is redrawn, so it carries no EXIF or GPS. Use Blackout for secrets; pixelation can sometimes be guessed back.</p>
+        <div class="site-toolbar">
+          <div class="md-segmented site-modes" role="group" aria-label="Redaction style">
+            <button type="button" id="seg-shot-solid" class="md-seg-btn" aria-pressed="true" data-shot="solid" data-tr="Karartma">Blackout</button>
+            <button type="button" id="seg-shot-blur" class="md-seg-btn" aria-pressed="false" data-shot="blur" data-tr="Pikselle">Pixelate</button>
+          </div>
+          <div class="site-presets">
+            <button type="button" id="btn-studio-undo" class="md-btn md-btn-ghost" data-tr="Geri Al" disabled>Undo</button>
+            <button type="button" id="btn-studio-reset" class="md-btn md-btn-ghost" data-tr="Sıfırla" disabled>Reset</button>
+            <label class="md-btn md-btn-ghost" for="inp-shot-file">
+              <span id="lbl-upload-shot" data-tr="Görsel Yükle">Upload Image</span>
+              <input type="file" id="inp-shot-file" class="md-file-input-hidden" accept="image/png,image/jpeg,image/webp">
+            </label>
+          </div>
+        </div>
+        <div class="site-canvas-wrap"><canvas id="studio-canvas" width="560" height="240" aria-label="Screenshot redaction canvas"></canvas></div>
+        <p id="studio-status" class="md-subtitle" role="status"></p>
+        <div class="site-cta-row">
+          <button type="button" id="btn-studio-download" class="md-btn md-btn-safe" data-tr="Temiz PNG İndir">Download Clean PNG</button>
+          <button type="button" id="btn-sample-screenshot" class="md-btn md-btn-ghost" data-tr="Örneği Tam Ekran Düzenle">Open Sample Full-Screen</button>
+        </div>
+        <pre id="out-shot" class="md-pre" hidden></pre>
+        <a id="lnk-shot-download" class="md-btn md-btn-safe" hidden>Download Clean EXIF-Free PNG</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="proof" class="md-card md-stack">
+    <h2 id="proof-title" class="md-title" data-tr="Kendiniz Doğrulayın — Çevrimdışı Kanıtı">Verify It Yourself — Offline Proof</h2>
+    <dl class="site-proof-grid">
+      <div><dt data-tr="Çevrimdışı çalışan">Offline worker</dt><dd id="proof-sw">—</dd></div>
+      <div><dt data-tr="Cihaza alınan dosya">Files stored on device</dt><dd id="proof-cache">—</dd></div>
+      <div><dt data-tr="Bu sayfanın dış adres isteği">Requests to other hosts</dt><dd id="proof-external">—</dd></div>
+      <div><dt data-tr="Son tarama süresi">Last scan time</dt><dd id="proof-ms">—</dd></div>
+    </dl>
+    <p id="proof-sub" class="md-subtitle" data-tr="Sayılar bu sekmede ölçülür. Asıl sınama: Wi-Fi'yi kapatın, sayfayı yenileyin, metin, dosya ve görsel araçlarını kullanın.">These values are measured in this tab. The real test: turn Wi-Fi off, reload, and use the text, file and screenshot tools.</p>
+    <button type="button" id="btn-proof-refresh" class="md-btn md-btn-ghost" data-tr="Yeniden Ölç">Measure Again</button>
+  </section>
+
+  <section id="pricing" class="md-stack">
+    <h2 id="pricing-title" class="site-section-title" data-tr="Basit, Çevrimdışı Öncelikli Fiyatlandırma">Simple, Offline-First Pricing</h2>
+    <div class="site-grid-3">
+      <article class="md-card md-stack">
+        <strong class="md-title">Free Forever</strong>
+        <div class="site-price">$0</div>
+        <p class="md-subtitle" data-tr="Her geliştirici için temel yerel koruma.">Essential local protection for every developer.</p>
+        <ul class="site-list">
+          <li>Auto, [[Bracket]] &amp; Code-Safe token modes</li>
+          <li>Unlimited Layer-0/1 text masking on 6 AI sites</li>
+          <li>55+ detectors (API keys, cards, IBAN, TCKN/SSN)</li>
+          <li>RAM-only vault &amp; plaintext files (.env, .json, .csv)</li>
+          <li>Up to 5 custom dictionary terms in the extension</li>
+        </ul>
+        <a id="cta-free" class="md-btn" href="#playground" data-tr="Ücretsiz Başla">Start Free Now</a>
+      </article>
+      <article class="md-card md-stack site-pro-card">
+        <strong class="md-title">Pro Lifetime</strong>
+        <div class="site-price">$9 <span class="md-subtitle" data-tr="tek sefer (normal $19)">one-time (reg. $19)</span></div>
+        <p class="md-subtitle" data-tr="Extension içinde tam Office, görsel ve sentetik akış.">Full Office, screenshot and synthetic workflow in the extension.</p>
+        <ul class="site-list">
+          <li>.docx &amp; .xlsx Native-ZIP + PDF FlateDecode Airlock</li>
+          <li>Screenshot Canvas Redactor (100% EXIF strip)</li>
+          <li>Synthetic format-preserving tokens</li>
+          <li>Streaming &lt;pre&gt;&lt;code&gt; Copy Original &amp; Privacy Receipt</li>
+          <li>Universal Site Mode &amp; unlimited dictionary</li>
+        </ul>
+        {{PRO_CTA}}
+        <button type="button" id="btn-license-open" class="md-btn md-btn-ghost" data-tr="Lisans Anahtarım Var — Çevrimdışı Etkinleştir">Have a License Key? Activate Offline</button>
+      </article>
+      <article class="md-card md-stack">
+        <strong class="md-title">Team</strong>
+        <div class="site-price">$7 <span class="md-subtitle" data-tr="/ kişi / ay">/ seat / month</span></div>
+        <p class="md-subtitle" data-tr="Güvenlik ekipleri için telemetrisiz yaygınlaştırma.">Zero-telemetry rollout for security teams.</p>
+        <ul class="site-list">
+          <li>All Pro features + multi-seat offline ECDSA tokens</li>
+          <li>Shared signed policy JSON bundles</li>
+          <li>Zero-network compliance &amp; Privacy Receipts</li>
+        </ul>
+        {{TEAM_CTA}}
+      </article>
+    </div>
+  </section>
+
+  <dialog id="license-dialog" class="site-dialog" aria-labelledby="license-title">
+    <div class="md-stack">
+      <strong id="license-title" class="md-title" data-tr="Çevrimdışı lisans doğrulama">Offline license check</strong>
+      <p id="license-soon" class="md-subtitle" data-tr="Polar ödeme sayfası yakında aktif — lisans anahtarın varsa buradan gir." hidden>Polar checkout is not live yet — if you already have a license key, enter it here.</p>
+      <label class="md-subtitle" for="inp-license" data-tr="Çevrimdışı lisans jetonu (P-256). Hiçbir yere gönderilmez.">Offline license token (P-256). It is never sent anywhere.</label>
+      <textarea id="inp-license" class="md-textarea" rows="4" spellcheck="false"></textarea>
+      <p id="license-result" class="md-subtitle" role="status"></p>
+      <div class="site-cta-row">
+        <button type="button" id="btn-license-verify" class="md-btn" data-tr="Doğrula">Verify</button>
+        <button type="button" class="md-btn md-btn-ghost" data-close data-tr="Kapat">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="team-dialog" class="site-dialog" aria-labelledby="team-title">
+    <div class="md-stack">
+      <strong id="team-title" class="md-title" data-tr="Ekip pilotu talebi">Team pilot request</strong>
+      <p class="md-subtitle" data-tr="Bu form hiçbir yere veri göndermez. Metni kopyalayın veya e-posta uygulamanızda açın.">Nothing is sent from this page. Copy the text or open it in your mail app.</p>
+      <textarea id="txt-team" class="md-textarea" rows="7" spellcheck="false">MaskDock Team pilot request
+
+Company:
+Number of seats:
+AI tools in use:
+Browsers (Edge / Chrome):
+What must never leave our machines:</textarea>
+      <p id="team-status" class="md-subtitle" role="status"></p>
+      <div class="site-cta-row">
+        <button type="button" id="btn-team-copy" class="md-btn" data-tr="Şablonu Kopyala">Copy Template</button>
+        <a id="lnk-team-mail" class="md-btn md-btn-ghost" href="mailto:{{TEAM_EMAIL}}" data-email="{{TEAM_EMAIL}}" data-tr="E-posta Uygulamasında Aç">Open in Mail App</a>
+        <button type="button" class="md-btn md-btn-ghost" data-close data-tr="Kapat">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="md-footer-trust">
+    <span id="footer-copy" data-tr="Metin ve dosyalarınız cihazınızdan çıkmaz">Your text and files stay on your device</span> ·
+    <a class="site-link" href="./privacy.html" data-tr="Gizlilik Politikası">Privacy Policy</a>
+  </footer>
+
+  <script type="module" src="./playground.js"></script>
+</body>
+</html>

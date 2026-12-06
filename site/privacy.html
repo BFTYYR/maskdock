@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MaskDock — Privacy Policy &amp; Permissions Disclosure</title>
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="md-page md-stack">
+  <header class="md-row">
+    <div class="md-row-tight">
+      <img class="md-brand-logo" src="./logo.svg" width="28" height="28" alt="" aria-hidden="true">
+      <div>
+        <h1 class="md-title">MaskDock Privacy Policy</h1>
+        <p class="md-subtitle">Zero Data Collection · 100% Local Processing · MV3 Minimal Permissions</p>
+      </div>
+    </div>
+    <a class="md-btn md-btn-ghost" href="./index.html">Back to Home</a>
+  </header>
+
+  <section class="md-card md-stack">
+    <h2 class="md-title">1. Zero Data Collection &amp; Zero Telemetry</h2>
+    <p class="md-subtitle">
+      MaskDock does not collect, transmit, sell, or log any personal data, prompts, files, secrets, or browsing history.
+      All secret detection, file sanitization (.env, .csv, .docx, .xlsx, .pdf), screenshot EXIF stripping,
+      and token re-hydration execute 100% locally inside your browser.
+    </p>
+  </section>
+
+  <section class="md-card md-stack">
+    <h2 class="md-title">2. RAM-Only Secret Vault (chrome.storage.session)</h2>
+    <p class="md-subtitle">
+      Temporary mappings between masked tokens and original values are stored exclusively in volatile
+      chrome.storage.session with TRUSTED_CONTEXTS access level inside the extension Service Worker.
+      They are never written to disk and are cleared when the tab or browser closes.
+    </p>
+  </section>
+
+  <section class="md-card md-stack">
+    <h2 class="md-title">3. Exact Permission Justifications (Chrome Web Store &amp; Edge Add-ons)</h2>
+    <ul class="site-list">
+      <li><strong>storage:</strong> Stores local user preferences in chrome.storage.local and ephemeral token maps in chrome.storage.session.</li>
+      <li><strong>activeTab:</strong> Allows the popup to read current-tab redaction stats and clear the active tab's RAM vault on user click.</li>
+      <li><strong>host_permissions (6 AI chat hosts only):</strong> Scoped strictly to chatgpt.com, claude.ai, gemini.google.com, chat.deepseek.com, perplexity.ai, and copilot.microsoft.com.</li>
+      <li><strong>optional_host_permissions (https://*/*):</strong> Never requested automatically. Requested one-time via chrome.permissions.request() only when a Pro user explicitly adds a custom domain or clicks Activate with Polar Key.</li>
+    </ul>
+  </section>
+
+  <section class="md-card md-stack">
+    <h2 class="md-title">The Web Studio (this website)</h2>
+    <p class="md-subtitle">
+      The web workbench keeps your theme choice and your custom dictionary in this browser's localStorage; "Delete All"
+      removes the dictionary. A service worker stores the site's own files so it works offline. The offline license
+      check and the screenshot redactor run in the page and send nothing. The site sets no cookies and loads no
+      analytics or third-party resources. Our hosting provider receives ordinary web requests when files are downloaded.
+    </p>
+  </section>
+
+  <section class="md-card md-stack">
+    <h2 class="md-title">4. Network Use &amp; License Activation</h2>
+    <p class="md-subtitle">
+      Secret detection and sanitization make no network requests. Offline license tokens are verified inside the
+      browser. Only if you choose to activate with a Polar license key, the extension sends that key (and the
+      organization ID, if you enter one) to api.polar.sh to validate it. No prompts, files or secrets are sent.
+    </p>
+  </section>
+
+  <footer class="md-footer-trust">
+    MaskDock · Zero-Cloud AI Privacy Airlock · Last Updated: 2026
+  </footer>
+</body>
+</html>

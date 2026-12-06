@@ -1,7 +1,7 @@
 // Shadow DOM Canvas Screenshot Redactor with 100% EXIF/GPS metadata stripping via canvas.toBlob("image/png")
 import { t } from "../engine/i18n.js";
 
-function applyRedactionRegion(ctx, canvas, region, mode) {
+export function applyRedactionRegion(ctx, canvas, region, mode) {
   const x = Math.max(0, Math.round(Math.min(region.x, region.x + region.w)));
   const y = Math.max(0, Math.round(Math.min(region.y, region.y + region.h)));
   const w = Math.min(canvas.width - x, Math.round(Math.abs(region.w)));
@@ -9,7 +9,7 @@ function applyRedactionRegion(ctx, canvas, region, mode) {
   if (w < 2 || h < 2) return;
 
   if (mode === "blur") {
-    const block = 10;
+    const block = region.block || 10;
     const imgData = ctx.getImageData(x, y, w, h);
     const data = imgData.data;
     for (let by = 0; by < h; by += block) {

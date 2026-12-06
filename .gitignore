@@ -7,6 +7,7 @@ __pycache__/
 Thumbs.db
 dist/
 artifacts/
+.wrangler/
 secrets/
 *.pem
 *.key

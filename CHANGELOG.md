@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.0] Privacy Studio
+- Web studio rebuilt from `site/` sources: wide layout, saved dark/light theme, sample masked on first paint, paste-reply re-hydration, local custom dictionary.
+- Interactive screenshot redactor (blackout, pixelate, undo, reset, metadata-free PNG) and an offline PWA with a cache-first service worker and a strict CSP.
+- Pricing buttons all do something; the Pro button opens the offline license dialog until `POLAR_CHECKOUT_URL` is set. Extension package is downloadable from the site.
+- Fix: custom dictionary terms that start or end with non-ASCII letters (for example Turkish names) are now matched.
+
 ## [1.0.0] UX v3
 - Visor-M logo; Code-Safe token mode is free (Synthetic stays Pro); $9 launch price and pricing link; TR/EN copy and browser-language default; localized privacy receipt with manifest version; profile summary.
 
