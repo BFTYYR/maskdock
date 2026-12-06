@@ -207,13 +207,15 @@ def test_options_and_onboarding_interactive_and_screenshots(playwright_browser, 
     ctx2.close()
 
 
-def test_site_playground_inline_highlights_synthetic_canvas_i18n_and_screenshots(playwright_browser, site_v2_server):
+def test_site_playground_inline_highlights_synthetic_canvas_i18n_and_screenshots(playwright_browser, site_v2_server, unlock_pro):
     ARTIFACTS_V2.mkdir(parents=True, exist_ok=True)
     _, base_url = site_v2_server
 
-    ctx = playwright_browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme="dark")
+    ctx = playwright_browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme="dark", service_workers="block")
+    unlock_pro(ctx)  # Synthetic mode is a Pro feature
     page = ctx.new_page()
     page.goto(f"{base_url}/index.html", wait_until="networkidle")
+    page.wait_for_function("() => document.documentElement.dataset.plan === 'pro'")
 
     # Preset -> inline <mark> highlights -> Synthetic -> Rehydrate
     page.click("#btn-sample")

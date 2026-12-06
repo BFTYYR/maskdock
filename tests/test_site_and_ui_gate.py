@@ -158,11 +158,13 @@ def test_dist_site_policy_and_zero_404(dist_site_server, playwright_browser):
         context.close()
 
 
-def test_dist_site_live_playground_and_docx_airlock(dist_site_server, playwright_browser, tmp_path):
+def test_dist_site_live_playground_and_docx_airlock(dist_site_server, playwright_browser, tmp_path, unlock_pro):
     _, base_url = dist_site_server
-    context = playwright_browser.new_context(viewport={"width": 1280, "height": 800})
+    context = playwright_browser.new_context(viewport={"width": 1280, "height": 800}, service_workers="block")
+    unlock_pro(context)  # own .docx upload is a Pro feature
     page = context.new_page()
     page.goto(f"{base_url}/index.html", wait_until="networkidle")
+    page.wait_for_function("() => document.documentElement.dataset.plan === 'pro'")
 
     page.click("#btn-sample")
     masked = page.locator("#out-masked").text_content()

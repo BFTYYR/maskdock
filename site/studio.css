@@ -80,3 +80,10 @@ body.md-site .md-footer-trust .site-link { vertical-align: middle; }
   .site-presets > * { flex: 1 1 calc(50% - 8px); }
   .site-modes { width: 100%; }
 }
+
+/* Free / Pro boundary */
+html:not([data-plan="pro"]) .pro-only { display: none !important; }
+html[data-plan="pro"] .free-only { display: none !important; }
+.site-lock { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid currentColor; border-radius: 4px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; }
+.site-card-head .site-lock { color: var(--md-warn-text); }
+#team-email { overflow-wrap: anywhere; color: var(--md-text); }

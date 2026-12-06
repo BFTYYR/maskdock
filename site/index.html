@@ -72,7 +72,7 @@
       <div class="md-segmented site-modes" role="group" aria-label="Token Format">
         <button type="button" id="seg-mode-standard" class="md-seg-btn" aria-pressed="true" data-mode="standard">[[Bracket]]</button>
         <button type="button" id="seg-mode-code" class="md-seg-btn" aria-pressed="false" data-mode="code">Code-Safe</button>
-        <button type="button" id="seg-mode-synthetic" class="md-seg-btn" aria-pressed="false" data-mode="synthetic">Synthetic</button>
+        <button type="button" id="seg-mode-synthetic" class="md-seg-btn" aria-pressed="false" data-mode="synthetic">Synthetic <span class="site-lock free-only">PRO</span></button>
       </div>
     </div>
 
@@ -92,7 +92,7 @@
         <pre id="out-masked" class="md-pre"></pre>
         <div class="site-cta-row">
           <button type="button" id="btn-mask" class="md-btn md-btn-ghost" data-tr="Yeniden Maskele">Mask Again</button>
-          <button type="button" id="btn-receipt" class="md-btn md-btn-ghost" data-tr="Gizlilik Fişi İndir">Download Privacy Receipt</button>
+          <button type="button" id="btn-receipt" class="md-btn md-btn-ghost"><span data-tr="Gizlilik Makbuzu İndir">Download Privacy Receipt</span> <span class="site-lock free-only">PRO</span></button>
         </div>
       </article>
     </div>
@@ -113,6 +113,7 @@
     <article class="md-card md-stack" id="dictionary">
       <div class="site-card-head">
         <strong class="md-title" data-tr="Yerel Özel Sözlük">Local Custom Entities</strong>
+        <span id="term-quota" class="md-pill"></span>
         <button type="button" id="btn-terms-clear" class="md-btn md-btn-ghost" data-tr="Tümünü Sil">Delete All</button>
       </div>
       <p class="md-subtitle" data-tr="Şirket, müşteri veya proje adlarınız. Yalnız bu tarayıcının yerel deposunda durur.">Your company, client or project names. Stored only in this browser.</p>
@@ -128,15 +129,24 @@
     <h2 id="airlock-sec-title" class="site-section-title" data-tr="Office Dosyası ve Ekran Görüntüsü Hava Kilidi">Office File &amp; Screenshot Airlock</h2>
     <div class="site-airlock">
       <article class="md-card md-stack">
-        <strong id="file-card-title" class="md-title" data-tr="Yerel-ZIP Dosya Hava Kilidi">Native-ZIP File Airlock</strong>
+        <div class="site-card-head">
+          <strong id="file-card-title" class="md-title" data-tr="Office Dosya Hava Kilidi">Office File Airlock</strong>
+          <span class="site-lock free-only">PRO</span>
+        </div>
         <p id="file-card-sub" class="md-subtitle" data-tr="Belgeyi yapay zekaya yüklemeden önce bellekte temizleyin (en çok 5 MB).">Sanitize a document in memory before uploading it to an AI chat (max 5 MB).</p>
+        <p class="md-subtitle free-only" data-tr="Ücretsiz: yerleşik örnek ve düz metin dosyaları (.env, .json, .csv). Kendi .docx, .xlsx ve .pdf dosyanız Pro ile.">Free: the built-in sample and plain-text files (.env, .json, .csv). Your own .docx, .xlsx and .pdf files need Pro.</p>
+        <div class="site-cta-row">
+          <button type="button" id="btn-office-sample" class="md-btn md-btn-ghost" data-tr="Yerleşik Örneği Ücretsiz Dene">Try Built-in Sample Free</button>
+          <button type="button" id="cta-unlock-file" class="md-btn md-btn-safe free-only" data-tr="Kendi Dosyanı Yükle — $9">Unlock Custom File Upload — $9</button>
+        </div>
         <label id="dropzone" class="md-dropzone" for="inp-file">
-          <span id="dropzone-label" data-tr="Dosyayı buraya bırakın veya seçmek için tıklayın">Drop a file here or click to browse</span>
+          <span id="dropzone-label" class="free-only" data-tr="Düz metin dosyanızı bırakın veya seçin">Drop a plain-text file or click to browse</span>
+          <span class="pro-only" data-tr="Dosyayı buraya bırakın veya seçmek için tıklayın">Drop any supported file or click to browse</span>
           <span class="md-ext-badges">
             <span class="md-ext-badge">.ENV</span><span class="md-ext-badge">.JSON</span><span class="md-ext-badge">.CSV</span>
-            <span class="md-ext-badge">.DOCX</span><span class="md-ext-badge">.XLSX</span><span class="md-ext-badge">.PDF</span>
+            <span class="md-ext-badge">.DOCX <span class="free-only">PRO</span></span><span class="md-ext-badge">.XLSX <span class="free-only">PRO</span></span><span class="md-ext-badge">.PDF <span class="free-only">PRO</span></span>
           </span>
-          <input type="file" id="inp-file" class="md-file-input-hidden" accept=".env,.txt,.csv,.json,.yaml,.yml,.sql,.md,.xml,.docx,.xlsx,.pdf">
+          <input type="file" id="inp-file" class="md-file-input-hidden" accept=".env,.txt,.csv,.json,.yaml,.yml,.sql,.md,.xml">
         </label>
         <pre id="out-file" class="md-pre" hidden></pre>
         <a id="lnk-download" class="md-btn md-btn-safe" hidden>Download Clean File</a>
@@ -186,29 +196,30 @@
   <section id="pricing" class="md-stack">
     <h2 id="pricing-title" class="site-section-title" data-tr="Basit, Çevrimdışı Öncelikli Fiyatlandırma">Simple, Offline-First Pricing</h2>
     <div class="site-grid-3">
-      <article class="md-card md-stack">
+      <article id="card-free" class="md-card md-stack">
         <strong class="md-title">Free Forever</strong>
         <div class="site-price">$0</div>
-        <p class="md-subtitle" data-tr="Her geliştirici için temel yerel koruma.">Essential local protection for every developer.</p>
+        <p class="md-subtitle" data-tr="Günlük yerel koruma, hesap açmadan.">Everyday local protection, no account.</p>
         <ul class="site-list">
-          <li>Auto, [[Bracket]] &amp; Code-Safe token modes</li>
-          <li>Unlimited Layer-0/1 text masking on 6 AI sites</li>
-          <li>55+ detectors (API keys, cards, IBAN, TCKN/SSN)</li>
-          <li>RAM-only vault &amp; plaintext files (.env, .json, .csv)</li>
-          <li>Up to 5 custom dictionary terms in the extension</li>
+          <li data-tr="[[Bracket]] ve Code-Safe metin maskeleme">[[Bracket]] and Code-Safe text masking</li>
+          <li data-tr="Yapay zeka yanıtını yapıştırıp geri açma (web stüdyosu)">Paste-and-restore re-hydration (web studio)</li>
+          <li data-tr="Web stüdyosunda ekran görüntüsü sansürü: karartma, pikselleme, EXIF'siz PNG">Screenshot Redactor in the web studio: blackout, pixelate, EXIF-free PNG</li>
+          <li data-tr="Düz metin dosyaları (.env, .json, .csv)">Plain-text files (.env, .json, .csv)</li>
+          <li data-tr="Yerel özel sözlük: en çok 5 terim">Local custom dictionary: up to 5 terms</li>
+          <li data-tr="Office Dosya Hava Kilidi: yerleşik örnek önizlemesi">Office File Airlock: built-in sample preview</li>
         </ul>
         <a id="cta-free" class="md-btn" href="#playground" data-tr="Ücretsiz Başla">Start Free Now</a>
       </article>
-      <article class="md-card md-stack site-pro-card">
+      <article id="card-pro" class="md-card md-stack site-pro-card">
         <strong class="md-title">Pro Lifetime</strong>
         <div class="site-price">$9 <span class="md-subtitle" data-tr="tek sefer (normal $19)">one-time (reg. $19)</span></div>
-        <p class="md-subtitle" data-tr="Extension içinde tam Office, görsel ve sentetik akış.">Full Office, screenshot and synthetic workflow in the extension.</p>
+        <p class="md-subtitle" data-tr="Ücretsizdeki her şey, artı:">Everything in Free, plus:</p>
         <ul class="site-list">
-          <li>.docx &amp; .xlsx Native-ZIP + PDF FlateDecode Airlock</li>
-          <li>Screenshot Canvas Redactor (100% EXIF strip)</li>
-          <li>Synthetic format-preserving tokens</li>
-          <li>Streaming &lt;pre&gt;&lt;code&gt; Copy Original &amp; Privacy Receipt</li>
-          <li>Universal Site Mode &amp; unlimited dictionary</li>
+          <li data-tr="Office Dosya Hava Kilidi: kendi .docx, .xlsx, .pdf dosyanız ve temiz indirme">Office File Airlock: your own .docx, .xlsx and .pdf files, clean download</li>
+          <li data-tr="Biçimi koruyan Synthetic modu">Synthetic format-preserving mode</li>
+          <li data-tr="Sınırsız yerel özel sözlük">Unlimited local custom dictionary</li>
+          <li data-tr="İndirilebilir Gizlilik Makbuzu">Downloadable Privacy Receipt</li>
+          <li data-tr="Eklentide: sohbete yapıştırılan görseli sansürleme, otomatik geri açma, tüm sitelerde mod, profiller, politika dışa aktarma">In the extension: in-chat screenshot paste redaction, automatic re-hydration, universal site mode, profiles, policy export</li>
         </ul>
         {{PRO_CTA}}
         <button type="button" id="btn-license-open" class="md-btn md-btn-ghost" data-tr="Lisans Anahtarım Var — Çevrimdışı Etkinleştir">Have a License Key? Activate Offline</button>
@@ -236,6 +247,20 @@
       <p id="license-result" class="md-subtitle" role="status"></p>
       <div class="site-cta-row">
         <button type="button" id="btn-license-verify" class="md-btn" data-tr="Doğrula">Verify</button>
+        <button type="button" id="btn-license-remove" class="md-btn md-btn-ghost pro-only" data-tr="Lisansı Kaldır">Remove License</button>
+        <button type="button" class="md-btn md-btn-ghost" data-close data-tr="Kapat">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="pro-dialog" class="site-dialog" aria-labelledby="pro-title">
+    <div class="md-stack">
+      <strong id="pro-title" class="md-title">MaskDock Pro — $9</strong>
+      <p id="pro-reason" class="md-subtitle"></p>
+      <pre id="pro-preview" class="md-pre" hidden></pre>
+      <div class="site-cta-row">
+        <button type="button" id="btn-pro-buy" class="md-btn md-btn-safe" data-tr="Pro Al — $9">Get Pro — $9</button>
+        <button type="button" id="btn-pro-have" class="md-btn md-btn-ghost" data-tr="Lisans Anahtarım Var">I Have a License Key</button>
         <button type="button" class="md-btn md-btn-ghost" data-close data-tr="Kapat">Close</button>
       </div>
     </div>
@@ -245,6 +270,7 @@
     <div class="md-stack">
       <strong id="team-title" class="md-title" data-tr="Ekip pilotu talebi">Team pilot request</strong>
       <p class="md-subtitle" data-tr="Bu form hiçbir yere veri göndermez. Metni kopyalayın veya e-posta uygulamanızda açın.">Nothing is sent from this page. Copy the text or open it in your mail app.</p>
+      <p class="md-subtitle"><span data-tr="Alıcı:">Send to:</span> <strong id="team-email">{{TEAM_EMAIL}}</strong></p>
       <textarea id="txt-team" class="md-textarea" rows="7" spellcheck="false">MaskDock Team pilot request
 
 Company:
@@ -254,7 +280,7 @@ Browsers (Edge / Chrome):
 What must never leave our machines:</textarea>
       <p id="team-status" class="md-subtitle" role="status"></p>
       <div class="site-cta-row">
-        <button type="button" id="btn-team-copy" class="md-btn" data-tr="Şablonu Kopyala">Copy Template</button>
+        <button type="button" id="btn-team-copy" class="md-btn" data-tr="E-postayı ve Şablonu Kopyala">Copy Email + Template</button>
         <a id="lnk-team-mail" class="md-btn md-btn-ghost" href="mailto:{{TEAM_EMAIL}}" data-email="{{TEAM_EMAIL}}" data-tr="E-posta Uygulamasında Aç">Open in Mail App</a>
         <button type="button" class="md-btn md-btn-ghost" data-close data-tr="Kapat">Close</button>
       </div>

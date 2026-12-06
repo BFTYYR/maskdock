@@ -1,5 +1,9 @@
 import functools
 import http.server
+import json
+import os
+import shutil
+import sys
 import socketserver
 import threading
 from pathlib import Path
@@ -50,3 +54,41 @@ def engine_page(playwright_browser, static_server_url):
     page.goto(f"{static_server_url}/tests/harness_blank.html")
     yield page
     context.close()
+
+
+def _forbid_secret_reads(event, args):
+    """The test process must never open anything under secrets/."""
+    if event == "open" and args and isinstance(args[0], (str, bytes, os.PathLike)):
+        path = os.path.normcase(os.path.abspath(os.fsdecode(args[0])))
+        if path.startswith(os.path.normcase(str(REPO_ROOT / "secrets")) + os.sep):
+            raise PermissionError("tests must never read secrets/")
+
+
+sys.addaudithook(_forbid_secret_reads)
+
+
+@pytest.fixture(scope="session")
+def test_license(tmp_path_factory):
+    """A throwaway P-256 key pair: (verifier source trusting it, one signed Pro token). The real key is never used."""
+    sys.path.insert(0, str(REPO_ROOT / "tools"))
+    import license_issuer as li
+
+    folder = tmp_path_factory.mktemp("license")
+    verifier, key = folder / "license_verifier.js", folder / "throwaway-signing-key.pem"
+    shutil.copy2(li.VERIFIER, verifier)
+    li.keygen(key, verifier)
+    return verifier.read_text(encoding="utf-8"), li.issue("pro", 1, key_path=key, verifier=verifier)[0]
+
+
+@pytest.fixture()
+def unlock_pro(test_license):
+    verifier_js, token = test_license
+
+    def apply(context, activate=True):
+        context.route("**/engine/license_verifier.js",
+                      lambda route: route.fulfill(status=200, content_type="text/javascript", body=verifier_js))
+        if activate:
+            context.add_init_script(f"localStorage.setItem('maskdock.license', {json.dumps(token)})")
+        return token
+
+    return apply

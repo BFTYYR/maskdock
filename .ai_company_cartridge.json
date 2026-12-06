@@ -1,0 +1,11 @@
+{
+  "name": "maskdock",
+  "slot_id": "P2",
+  "slot_group": "COMMERCIAL_LIVE",
+  "stack": "web",
+  "test_cmd": "pytest -q",
+  "forbidden_paths": [
+    "secrets/**"
+  ],
+  "zero_external_cdn": true
+}

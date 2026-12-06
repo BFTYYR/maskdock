@@ -134,17 +134,28 @@ def write_release_manifest(zip_path: Path, size_bytes: int, sha256: str, version
     return out
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
     try:
         out_path, size_bytes, digest = build_zip()
         manifest = json.loads((EXT_DIR / "manifest.json").read_text(encoding="utf-8"))
-        passed = int(sys.argv[sys.argv.index("--tests-passed") + 1]) if "--tests-passed" in sys.argv else None
+        passed = int(argv[argv.index("--tests-passed") + 1]) if "--tests-passed" in argv else None
         rel_path = write_release_manifest(out_path, size_bytes, digest, manifest.get("version", "1.0.0"), passed)
         print(f"files={assert_clean_zip(out_path)}")
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
-        from license_issuer import status
-        print(status())
+        # The private key is read only when a human asks for it; a normal build never touches secrets/.
+        if "--verify-signing-key" in argv:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from license_issuer import status
+
+            print(status())
+        else:
+            print("signing key check skipped (pass --verify-signing-key to read the private key)")
         print(f"OK path={out_path} bytes={size_bytes} sha256={digest} manifest={rel_path}")
+        return 0
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
-        sys.exit(1)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

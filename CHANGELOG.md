@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.1] Honest Free / Pro boundary
+- Web studio enforces the pricing cards: own Office/PDF upload, Synthetic mode, more than 5 custom terms and receipt download need a P-256 offline license; the web studio screenshot redactor is Free (the extension's in-chat paste redaction stays Pro).
+- Team requests go to a real address, with copy-to-clipboard for visitors without a mail client. `MASKDOCK_POLAR_URL` can override the checkout link.
+- `build_store_zip.py` reads the private signing key only with `--verify-signing-key`.
+
 ## [1.1.0] Privacy Studio
 - Web studio rebuilt from `site/` sources: wide layout, saved dark/light theme, sample masked on first paint, paste-reply re-hydration, local custom dictionary.
 - Interactive screenshot redactor (blackout, pixelate, undo, reset, metadata-free PNG) and an offline PWA with a cache-first service worker and a strict CSP.

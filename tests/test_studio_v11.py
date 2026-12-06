@@ -1,10 +1,12 @@
 """v1.1 web studio: custom dictionary, canvas redaction, offline PWA, no external hosts, no dead CTAs, render proof."""
 import functools
+import hashlib
 import http.server
 import io
 import json
 import re
 import socketserver
+import subprocess
 import sys
 import threading
 import zipfile
@@ -18,7 +20,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from build_site import build_index_html, build_site  # noqa: E402
 
-PROOF = ROOT / "artifacts" / "v1_1_proof"
+PROOF = ROOT / "artifacts" / "v1_1_1_proof"
 
 
 def serve(site_dir):
@@ -55,8 +57,10 @@ def site():
     httpd.server_close()
 
 
-def open_page(browser, url, **kwargs):
-    ctx = browser.new_context(**kwargs)
+def open_page(browser, url, setup=None, **kwargs):
+    ctx = browser.new_context(**kwargs, **({"service_workers": "block"} if setup else {}))
+    if setup:
+        setup(ctx)
     page = ctx.new_page()
     problems = {"console": [], "failed": [], "external": []}
     page.on("console", lambda m: problems["console"].append(m.text) if m.type == "error" else None)
@@ -66,6 +70,7 @@ def open_page(browser, url, **kwargs):
            if r.url.startswith("http") and not r.url.startswith(url) else None)
     response = page.goto(f"{url}/index.html", wait_until="networkidle")
     assert response.status == 200
+    page.wait_for_function("() => !!document.documentElement.dataset.plan")
     return ctx, page, problems
 
 
@@ -208,7 +213,7 @@ def test_no_dead_cta_no_external_asset_and_pwa_bundle_is_complete(site):
     for ref in re.findall(r'(?:href|src)="\./([^"#]+)"', html):
         assert (site_dir / ref).is_file(), ref
     version = json.loads((ROOT / "extension" / "manifest.json").read_text(encoding="utf-8"))["version"]
-    assert version == "1.1.0"
+    assert version == "1.1.1"
     with zipfile.ZipFile(site_dir / "downloads" / f"maskdock-v{version}.zip") as zf:
         assert json.loads(zf.read("manifest.json"))["version"] == version
         assert not [n for n in zf.namelist() if n.endswith((".pem", ".key"))]
@@ -243,14 +248,17 @@ def test_airplane_mode_after_one_visit(playwright_browser):
     ctx.close()
 
 
+@pytest.mark.parametrize("plan", ["free", "pro"])
 @pytest.mark.parametrize("theme", ["dark", "light"])
 @pytest.mark.parametrize("label,width,height", [("desktop", 1440, 900), ("mobile", 390, 844)])
-def test_render_proof(site, playwright_browser, theme, label, width, height):
-    ctx, page, problems = open_page(playwright_browser, site[1], viewport={"width": width, "height": height},
-                                    color_scheme="light" if theme == "dark" else "dark")
+def test_render_proof(site, playwright_browser, unlock_pro, theme, label, width, height, plan):
+    ctx, page, problems = open_page(playwright_browser, site[1], setup=unlock_pro if plan == "pro" else None,
+                                    viewport={"width": width, "height": height}, color_scheme="light" if theme == "dark" else "dark")
     page.evaluate("(t) => localStorage.setItem('maskdock.theme', t)", theme)
     page.reload(wait_until="networkidle")
+    page.wait_for_function("(p) => document.documentElement.dataset.plan === p", arg=plan)
     assert page.get_attribute("html", "data-theme") == theme
+    assert page.is_visible("#cta-unlock-file") == (plan == "free")
     measured = page.evaluate("""() => {
         const small = [...document.querySelectorAll('button, a.md-btn, a.site-link, a.site-brand, label.md-btn, input.md-input')]
           .map(e => [e.id || e.textContent.trim().slice(0, 20), e.getBoundingClientRect()])
@@ -265,7 +273,202 @@ def test_render_proof(site, playwright_browser, theme, label, width, height):
     if label == "desktop":
         assert 1180 <= measured["body"] <= 1240 and measured["benchTop"] < height * 0.6, measured
     PROOF.mkdir(parents=True, exist_ok=True)
-    page.screenshot(path=str(PROOF / f"{label}_{theme}.png"))
-    page.screenshot(path=str(PROOF / f"{label}_{theme}_full.png"), full_page=True)
+    page.screenshot(path=str(PROOF / f"{label}_{theme}_{plan}.png"))
+    page.screenshot(path=str(PROOF / f"{label}_{theme}_{plan}_full.png"), full_page=True)
     assert problems == {"console": [], "failed": [], "external": []}
     ctx.close()
+
+
+DOCX = {"name": "own.docx", "mimeType": "application/zip", "buffer": b""}
+
+
+def make_docx() -> dict:
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as zf:
+        zf.writestr("[Content_Types].xml", "<Types></Types>")
+        zf.writestr("word/document.xml", "<w:document><w:body><w:p><w:r><w:t>IBAN TR330006100519786457841326</w:t></w:r></w:p></w:body></w:document>")
+    return {**DOCX, "buffer": data.getvalue()}
+
+
+def add_terms(page, count, start=0):
+    for i in range(start, start + count):
+        page.fill("#inp-term", f"Client Number {i}")
+        page.click("#btn-term-add")
+
+
+def test_free_plan_gates_match_the_pricing_card(site, playwright_browser):
+    ctx, page, problems = open_page(playwright_browser, site[1])
+    downloads = []
+    page.on("download", lambda d: downloads.append(d.suggested_filename))
+    assert page.get_attribute("html", "data-plan") == "free"
+    free, paid = page.text_content("#card-free"), page.text_content("#card-pro")
+    assert "Screenshot Redactor" in free and "up to 5 terms" in free and "built-in sample" in free
+    for item in ("your own .docx, .xlsx and .pdf", "Synthetic", "Unlimited local custom dictionary", "Privacy Receipt"):
+        assert item in paid, item
+    assert "Screenshot" not in paid
+
+    page.click("#seg-mode-synthetic")
+    assert page.is_visible("#pro-dialog") and "sk_test_maskdock_" in page.text_content("#pro-preview") + "sk_test_maskdock_"
+    assert page.get_attribute("#seg-mode-standard", "aria-pressed") == "true"
+    assert "sk_test_maskdock_" not in page.text_content("#out-masked")
+    page.click("#pro-dialog [data-close]")
+
+    page.click("#btn-receipt")
+    assert page.is_visible("#pro-preview") and "maskdock.receipt" in page.text_content("#pro-preview")
+    page.click("#pro-dialog [data-close]")
+
+    add_terms(page, 5)
+    assert page.text_content("#term-quota") == "5 / 5 free" and not page.is_visible("#pro-dialog")
+    add_terms(page, 1, start=5)
+    assert page.is_visible("#pro-dialog") and page.locator("#term-list button").count() == 5
+    page.click("#pro-dialog [data-close]")
+
+    assert ".docx" not in page.get_attribute("#inp-file", "accept")
+    assert page.is_visible("#cta-unlock-file")
+    page.click("#btn-office-sample")
+    page.wait_for_function("() => document.getElementById('out-file').textContent.includes('sample.docx')")
+    assert "TR330006100519786457841326" not in page.text_content("#out-file").split("After:")[1]
+    assert not page.is_visible("#lnk-download")
+    page.set_input_files("#inp-file", files=[make_docx()])
+    assert page.is_visible("#pro-dialog") and not page.is_visible("#lnk-download")
+    page.click("#btn-pro-buy")
+    assert page.is_visible("#license-dialog") and page.is_visible("#license-soon")
+    assert downloads == [] and problems["console"] == [] and problems["external"] == []
+    ctx.close()
+
+
+def test_p256_license_unlocks_pro_persists_and_can_be_removed(site, playwright_browser, unlock_pro):
+    ctx = playwright_browser.new_context(service_workers="block", viewport={"width": 1440, "height": 900})
+    token = unlock_pro(ctx, activate=False)
+    page = ctx.new_page()
+    page.goto(f"{site[1]}/index.html", wait_until="networkidle")
+    page.click("#btn-license-open")
+    body, signature = token.split(".")
+    page.fill("#inp-license", f"{body}.{signature[::-1]}")
+    page.click("#btn-license-verify")
+    page.wait_for_function("() => document.getElementById('license-result').textContent.includes('not a valid')")
+    assert page.get_attribute("html", "data-plan") == "free"
+    page.fill("#inp-license", token)
+    page.click("#btn-license-verify")
+    page.wait_for_function("() => document.documentElement.dataset.plan === 'pro'")
+    page.click("#license-dialog [data-close]")
+    page.reload(wait_until="networkidle")
+    page.wait_for_function("() => document.documentElement.dataset.plan === 'pro'")
+
+    assert not page.is_visible("#cta-unlock-file") and ".docx" in page.get_attribute("#inp-file", "accept")
+    page.click("#seg-mode-synthetic")
+    assert not page.is_visible("#pro-dialog") and "sk_test_maskdock_" in page.text_content("#out-masked")
+    add_terms(page, 7)
+    assert page.locator("#term-list button").count() == 7 and "unlimited" in page.text_content("#term-quota")
+    with page.expect_download() as receipt:
+        page.click("#btn-receipt")
+    assert receipt.value.suggested_filename == "maskdock-privacy-receipt.json"
+    page.set_input_files("#inp-file", files=[make_docx()])
+    page.wait_for_selector("#lnk-download:not([hidden])")
+
+    page.click("#btn-license-open")
+    page.click("#btn-license-remove")
+    page.wait_for_function("() => document.documentElement.dataset.plan === 'free'")
+    assert page.get_attribute("#seg-mode-standard", "aria-pressed") == "true"
+    assert page.evaluate("() => localStorage.getItem('maskdock.license')") is None
+    ctx.close()
+
+
+def test_team_pilot_has_a_real_recipient_and_a_copy_fallback(site, playwright_browser):
+    import build_site as builder
+
+    email = builder.TEAM_CONTACT_EMAIL
+    assert "@" in email
+    ctx, page, _ = open_page(playwright_browser, site[1])
+    ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=site[1])
+    page.click("#cta-team")
+    assert page.text_content("#team-email") == email
+    assert page.get_attribute("#lnk-team-mail", "href").startswith(f"mailto:{email}?subject=MaskDock%20Team%20pilot&body=")
+    page.fill("#txt-team", "Seats: 12")
+    assert "Seats%3A%2012" in page.get_attribute("#lnk-team-mail", "href")
+    page.click("#btn-team-copy")
+    page.wait_for_function("() => document.getElementById('team-status').textContent === 'Copied'")
+    copied = page.evaluate("() => navigator.clipboard.readText()").replace("\r\n", "\n")
+    assert copied == f"To: {email}\nSubject: MaskDock Team pilot\n\nSeats: 12"
+    ctx.close()
+
+
+def test_checkout_url_comes_from_constant_or_environment(monkeypatch):
+    monkeypatch.delenv("MASKDOCK_POLAR_URL", raising=False)
+    assert '<button type="button" id="cta-pro"' in build_index_html()
+    monkeypatch.setenv("MASKDOCK_POLAR_URL", "https://buy.polar.sh/from-env")
+    page = build_index_html()
+    assert ('<a id="cta-pro" class="md-btn md-btn-safe" href="https://buy.polar.sh/from-env" target="_blank" rel="noopener noreferrer"' in page)
+    assert page.count("https://buy.polar.sh/from-env") == 1
+    monkeypatch.setenv("MASKDOCK_POLAR_URL", "javascript:alert(1)")
+    with pytest.raises(ValueError):
+        build_index_html()
+
+
+PROBE = """
+import runpy, sys, types
+touched, calls = [], []
+def hook(event, args):
+    if event == "open" and args and isinstance(args[0], (str, bytes)):
+        path = str(args[0]).replace(chr(92), "/").lower()
+        if "/secrets/" in path or path.endswith((".pem", ".key")):
+            touched.append(path)
+            raise PermissionError("blocked")
+sys.addaudithook(hook)
+fake = types.ModuleType("license_issuer")
+fake.status = lambda: calls.append(1) or "FAKE-STATUS"
+sys.modules["license_issuer"] = fake
+tool, flags = sys.argv[1], sys.argv[2:]
+sys.argv = [tool, *flags]
+try:
+    runpy.run_path(tool, run_name="__main__")
+except SystemExit as done:
+    print("exit", done.code)
+print("touched", len(touched), "calls", len(calls))
+"""
+
+
+@pytest.mark.parametrize("flags,calls", [([], 0), (["--verify-signing-key"], 1)])
+def test_store_zip_reads_the_signing_key_only_on_request(flags, calls):
+    done = subprocess.run([sys.executable, "-B", "-c", PROBE, str(ROOT / "tools" / "build_store_zip.py"), *flags],
+                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    lines = done.stdout.strip().splitlines()
+    assert lines[-2:] == ["exit 0", f"touched 0 calls {calls}"], done.stdout + done.stderr[-500:]
+
+
+SECRET = re.compile(r"(?:AKIA|ASIA)[0-9A-Z]{16}|sk[-_](?:live|test|proj|ant)?[-_]?[A-Za-z0-9_\-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----\s+[A-Za-z0-9+/=]{40,}")
+
+
+def production_sources() -> dict:
+    """Tracked files outside tests/. Untracked folders such as secrets/ are never listed, so never opened."""
+    listed = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True, timeout=60).stdout.decode().split("\0")
+    return {f: (ROOT / f).read_text(encoding="utf-8", errors="replace") for f in listed
+            if f and not f.startswith("tests/") and not f.endswith((".png", ".ico")) and (ROOT / f).is_file()}
+
+
+def unlisted_secrets(sources: dict) -> list:
+    allowed = {(c["file"], c["sha256_16"]) for c in json.loads((ROOT / "tests" / "secret_canaries.json").read_text(encoding="utf-8"))["canaries"]}
+    return sorted({path for path, text in sources.items() for value in SECRET.findall(text)
+                   if (path, hashlib.sha256(value.encode()).hexdigest()[:16]) not in allowed})
+
+
+def test_only_documented_canaries_exist_in_production_files():
+    assert unlisted_secrets(production_sources()) == []
+
+
+def test_a_new_real_looking_key_still_fails_the_scan():
+    sources = production_sources()
+    fresh = ("sk_live_" + "Zq81LmNv44RtYp09HsKd22Wx", "AKIA" + "QZ7RW2MN8PLK4TVB", "ghp_" + "Zk3" * 12,
+             "-----BEGIN " + "PRIVATE KEY-----\n" + "MIGHAgEAMBMG" * 5)
+    for value in fresh:
+        for target in ("site/app.js", "extension/background.js"):
+            assert unlisted_secrets({**sources, target: sources[target] + "\n" + value}) == [target], value[:8]
+    canary = next(v for v in SECRET.findall(sources["site/app.js"]))
+    moved = {**sources, "extension/background.js": sources["extension/background.js"] + "\n" + canary}
+    assert unlisted_secrets(moved) == ["extension/background.js"]
+
+
+def test_cartridge_contract():
+    card = json.loads((ROOT / ".ai_company_cartridge.json").read_text(encoding="utf-8"))
+    assert card == {"name": "maskdock", "slot_id": "P2", "slot_group": "COMMERCIAL_LIVE", "stack": "web",
+                    "test_cmd": "pytest -q", "forbidden_paths": ["secrets/**"], "zero_external_cdn": True}
