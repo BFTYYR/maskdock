@@ -98,7 +98,13 @@ def build_site(
         shutil.copy2(SITE_SRC / name, DIST_SITE / name)
     shutil.copy2(SITE_SRC / "app.js", DIST_SITE / "playground.js")
 
-    css = (EXT_DIR / "ui" / "styles.css").read_text(encoding="utf-8") + "\n" + (SITE_SRC / "studio.css").read_text(encoding="utf-8")
+    ext_css = (EXT_DIR / "ui" / "styles.css").read_text(encoding="utf-8")
+    # The extension keeps compact 12.5px fields; the public site needs >=16px so iOS Safari does not auto-zoom.
+    compact = "  font-family: inherit;\n  font-size: 12.5px;\n}\n\n.md-textarea {"
+    if ext_css.count(compact) != 1:
+        raise SystemExit("build_site: shared .md-input rule changed; update the 16px site override")
+    ext_css = ext_css.replace(compact, compact.replace("12.5px", "16px"))
+    css = ext_css + "\n" + (SITE_SRC / "studio.css").read_text(encoding="utf-8")
     (DIST_SITE / "styles.css").write_text(css, encoding="utf-8")
     zip_path, _, _ = build_store_zip.build_zip()
     shutil.copy2(zip_path, DIST_SITE / "downloads" / zip_path.name)

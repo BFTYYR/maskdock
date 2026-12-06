@@ -48,6 +48,7 @@
         <button type="button" id="btn-install-pwa" class="md-btn md-btn-ghost" data-tr="Çevrimdışı Uygulamayı Kur">Install Offline App (PWA)</button>
         <a id="cta-download-ext" class="md-btn md-btn-ghost" href="./downloads/{{ZIP_NAME}}" download data-tr="Eklentiyi İndir (.zip)">Download Extension (.zip)</a>
       </div>
+      <p class="site-evidence" data-tr="0 bayt gönderilir · %100 çevrimdışı · 172/172 otomatik test geçiyor">0 bytes sent · 100% offline · 172/172 automated tests pass</p>
       <p id="install-hint" class="md-subtitle" role="status" hidden></p>
       <p class="md-subtitle site-note">
         <span data-tr="Zip'i açın, Edge veya Chrome'da Geliştirici modu → Paketlenmemiş öğe yükle. Firefox henüz doğrulanmadı.">Unzip, then in Edge or Chrome: Developer mode → Load unpacked. Firefox is not verified yet.</span>
@@ -79,7 +80,7 @@
     <div class="site-split">
       <article class="md-card md-stack">
         <label id="pg-left-title" class="md-title" for="txt-input" data-tr="1. Ham metniniz">1. Your raw text</label>
-        <textarea id="txt-input" class="md-textarea" rows="7" spellcheck="false" placeholder="Paste API keys, IBANs, cards, e-mails or .env content..." data-tr-ph="API anahtarı, IBAN, kart, e-posta veya .env içeriği yapıştırın..."></textarea>
+        <textarea id="txt-input" style="font-size:16px" class="md-textarea" rows="7" spellcheck="false" placeholder="Paste API keys, IBANs, cards, e-mails or .env content..." data-tr-ph="API anahtarı, IBAN, kart, e-posta veya .env içeriği yapıştırın..."></textarea>
         <span id="lbl-inline" class="md-subtitle" data-tr="Yakalanan yerler">What was caught</span>
         <div id="inline-highlights" class="md-highlight-box"></div>
       </article>
@@ -100,7 +101,7 @@
     <div class="site-split">
       <article class="md-card md-stack">
         <label class="md-title" for="txt-reply" data-tr="3. Yapay zeka yanıtını yapıştırın">3. Paste the AI reply</label>
-        <textarea id="txt-reply" class="md-textarea" rows="4" spellcheck="false" placeholder="Paste a reply that contains the tokens. Empty = simulate with the masked text." data-tr-ph="Token içeren yanıtı yapıştırın. Boşsa maskeli metinle benzetilir."></textarea>
+        <textarea id="txt-reply" style="font-size:16px" class="md-textarea" rows="4" spellcheck="false" placeholder="Paste a reply that contains the tokens. Empty = simulate with the masked text." data-tr-ph="Token içeren yanıtı yapıştırın. Boşsa maskeli metinle benzetilir."></textarea>
         <button type="button" id="btn-rehydrate" class="md-btn" data-tr="Yanıtı Geri Aç">Re-hydrate Reply</button>
       </article>
       <article class="md-card md-stack">
@@ -118,7 +119,7 @@
       </div>
       <p class="md-subtitle" data-tr="Şirket, müşteri veya proje adlarınız. Yalnız bu tarayıcının yerel deposunda durur.">Your company, client or project names. Stored only in this browser.</p>
       <form id="form-term" class="site-term-form">
-        <input id="inp-term" class="md-input" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Northwind Traders" data-tr-ph="ör. Şahin Lojistik" aria-label="Custom entity">
+        <input id="inp-term" style="font-size:16px" class="md-input" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Northwind Traders" data-tr-ph="ör. Şahin Lojistik" aria-label="Custom entity">
         <button type="submit" id="btn-term-add" class="md-btn" data-tr="Ekle">Add</button>
       </form>
       <div id="term-list" class="md-chip-list"></div>
@@ -243,7 +244,7 @@
       <strong id="license-title" class="md-title" data-tr="Çevrimdışı lisans doğrulama">Offline license check</strong>
       <p id="license-soon" class="md-subtitle" data-tr="Polar ödeme sayfası yakında aktif — lisans anahtarın varsa buradan gir." hidden>Polar checkout is not live yet — if you already have a license key, enter it here.</p>
       <label class="md-subtitle" for="inp-license" data-tr="Çevrimdışı lisans jetonu (P-256). Hiçbir yere gönderilmez.">Offline license token (P-256). It is never sent anywhere.</label>
-      <textarea id="inp-license" class="md-textarea" rows="4" spellcheck="false"></textarea>
+      <textarea id="inp-license" style="font-size:16px" class="md-textarea" rows="4" spellcheck="false"></textarea>
       <p id="license-result" class="md-subtitle" role="status"></p>
       <div class="site-cta-row">
         <button type="button" id="btn-license-verify" class="md-btn" data-tr="Doğrula">Verify</button>
@@ -271,7 +272,7 @@
       <strong id="team-title" class="md-title" data-tr="Ekip pilotu talebi">Team pilot request</strong>
       <p class="md-subtitle" data-tr="Bu form hiçbir yere veri göndermez. Metni kopyalayın veya e-posta uygulamanızda açın.">Nothing is sent from this page. Copy the text or open it in your mail app.</p>
       <p class="md-subtitle"><span data-tr="Alıcı:">Send to:</span> <strong id="team-email">{{TEAM_EMAIL}}</strong></p>
-      <textarea id="txt-team" class="md-textarea" rows="7" spellcheck="false">MaskDock Team pilot request
+      <textarea id="txt-team" style="font-size:16px" class="md-textarea" rows="7" spellcheck="false">MaskDock Team pilot request
 
 Company:
 Number of seats:

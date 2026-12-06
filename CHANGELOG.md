@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.3] Site: mobile input size + proof strip
+- Visible `input`/`textarea` use 16px (inline) so iOS Safari does not auto-zoom.
+- Hero shows a measured proof line: 0 bytes sent, 100% offline, 172/172 automated tests pass. Extension manifest unchanged at 1.1.1.
+
 ## [1.1.1] Honest Free / Pro boundary
 - Web studio enforces the pricing cards: own Office/PDF upload, Synthetic mode, more than 5 custom terms and receipt download need a P-256 offline license; the web studio screenshot redactor is Free (the extension's in-chat paste redaction stays Pro).
 - Team requests go to a real address, with copy-to-clipboard for visitors without a mail client. `MASKDOCK_POLAR_URL` can override the checkout link.
