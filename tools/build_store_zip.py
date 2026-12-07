@@ -1,8 +1,9 @@
-"""Builds dist/maskdock-v<version>.zip for Chrome Web Store & Edge Add-ons.
+"""Builds store zip packages for Chrome Web Store, Edge Add-ons, and Firefox AMO.
 
 Runs pre-package policy checks (manifest permissions, icons, zero unsafe DOM/eval)
 and outputs archive size + SHA-256 digest.
 """
+import argparse
 import hashlib
 import json
 import re
@@ -15,6 +16,13 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXT_DIR = REPO_ROOT / "extension"
 DIST_DIR = REPO_ROOT / "dist"
+ARTIFACTS_DIR = REPO_ROOT / "artifacts"
+SUPPORTED_BROWSERS = ("chromium", "firefox")
+FIREFOX_GECKO_SETTINGS = {
+    "id": "maskdock@maskdock.dev",
+    "strict_min_version": "140.0",
+    "data_collection_permissions": {"required": ["none"]},
+}
 
 FORBIDDEN_PERMS = {"<all_urls>", "tabs", "cookies", "history", "webRequest", "declarativeNetRequest"}
 FORBIDDEN_JS = [
@@ -58,7 +66,7 @@ def validate_extension() -> dict:
     return manifest
 
 
-FORBIDDEN_NAME = re.compile(r"(^|/)(\.env[^/]*|secrets|tests?)(/|$)|\.(pem|key|p8|py|pyc)$", re.IGNORECASE)
+FORBIDDEN_NAME = re.compile(r"(^|/)(\.env[^/]*|secrets|tests?|\.git)(/|$)|\.(pem|key|p8|py|pyc)$", re.IGNORECASE)
 
 
 # A real key block, not the detector patterns that merely name the header.
@@ -76,18 +84,56 @@ def assert_clean_zip(zip_path: Path) -> int:
     return len(names)
 
 
-def build_zip() -> tuple[Path, int, str]:
+def transform_manifest_for_browser(manifest: dict, browser: str) -> dict:
+    """Return browser-specific manifest dictionary without mutating disk files."""
+    if browser not in SUPPORTED_BROWSERS:
+        raise ValueError(f"Unsupported browser: {browser}")
+    if browser == "chromium":
+        return manifest
+
+    patched = json.loads(json.dumps(manifest))
+    bss = patched.setdefault("browser_specific_settings", {})
+    gecko = bss.setdefault("gecko", {})
+    gecko["id"] = FIREFOX_GECKO_SETTINGS["id"]
+    gecko["strict_min_version"] = FIREFOX_GECKO_SETTINGS["strict_min_version"]
+    gecko["data_collection_permissions"] = {
+        "required": list(FIREFOX_GECKO_SETTINGS["data_collection_permissions"]["required"])
+    }
+
+    bg = patched.get("background")
+    if isinstance(bg, dict) and bg.get("service_worker"):
+        bg["scripts"] = [bg["service_worker"]]
+
+    return patched
+
+
+def build_zip(browser: str = "chromium", output_dir: Path | None = None) -> tuple[Path, int, str]:
+    """Package the extension into a validated Chromium or Firefox archive."""
+    if browser not in SUPPORTED_BROWSERS:
+        raise ValueError(f"Unsupported browser: {browser}")
+
     manifest = validate_extension()
     version = manifest.get("version", "0.1.0")
-    DIST_DIR.mkdir(parents=True, exist_ok=True)
-    zip_path = DIST_DIR / f"maskdock-v{version}.zip"
+    if browser == "firefox":
+        target_dir = output_dir if output_dir is not None else (ARTIFACTS_DIR / "firefox_submission")
+        zip_path = target_dir / f"maskdock-firefox-v{version}.zip"
+        patched_manifest = transform_manifest_for_browser(manifest, "firefox")
+        manifest_bytes = (json.dumps(patched_manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    else:
+        target_dir = output_dir if output_dir is not None else DIST_DIR
+        zip_path = target_dir / f"maskdock-v{version}.zip"
+        manifest_bytes = None
 
+    target_dir.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for file_path in sorted(EXT_DIR.rglob("*")):
             if file_path.is_dir():
                 continue
             rel = file_path.relative_to(EXT_DIR).as_posix()
-            zf.write(file_path, rel)
+            if rel == "manifest.json" and manifest_bytes is not None:
+                zf.writestr(rel, manifest_bytes)
+            else:
+                zf.write(file_path, rel)
 
     assert_clean_zip(zip_path)
     raw = zip_path.read_bytes()
@@ -134,23 +180,42 @@ def write_release_manifest(zip_path: Path, size_bytes: int, sha256: str, version
     return out
 
 
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse CLI flags for store package generation."""
+    parser = argparse.ArgumentParser(description="Build clean browser store extension packages.")
+    parser.add_argument("--browser", choices=SUPPORTED_BROWSERS, default="chromium")
+    parser.add_argument("--out-dir", default=None)
+    parser.add_argument("--tests-passed", type=int, default=None)
+    parser.add_argument("--verify-signing-key", action="store_true")
+    return parser.parse_args(argv)
+
+
 def main(argv: list[str] | None = None) -> int:
+    """Build requested store zip and print verification summary."""
     argv = sys.argv[1:] if argv is None else argv
     try:
-        out_path, size_bytes, digest = build_zip()
+        args = parse_args(argv)
+        out_dir = Path(args.out_dir) if args.out_dir else None
+        out_path, size_bytes, digest = build_zip(browser=args.browser, output_dir=out_dir)
         manifest = json.loads((EXT_DIR / "manifest.json").read_text(encoding="utf-8"))
-        passed = int(argv[argv.index("--tests-passed") + 1]) if "--tests-passed" in argv else None
-        rel_path = write_release_manifest(out_path, size_bytes, digest, manifest.get("version", "1.0.0"), passed)
+        rel_path = None
+        if args.browser == "chromium" and out_dir is None:
+            rel_path = write_release_manifest(
+                out_path, size_bytes, digest, manifest.get("version", "1.0.0"), args.tests_passed
+            )
         print(f"files={assert_clean_zip(out_path)}")
         # The private key is read only when a human asks for it; a normal build never touches secrets/.
-        if "--verify-signing-key" in argv:
+        if args.verify_signing_key:
             sys.path.insert(0, str(Path(__file__).resolve().parent))
             from license_issuer import status
 
             print(status())
         else:
             print("signing key check skipped (pass --verify-signing-key to read the private key)")
-        print(f"OK path={out_path} bytes={size_bytes} sha256={digest} manifest={rel_path}")
+        msg = f"OK browser={args.browser} path={out_path} bytes={size_bytes} sha256={digest}"
+        if rel_path is not None:
+            msg += f" manifest={rel_path}"
+        print(msg)
         return 0
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
