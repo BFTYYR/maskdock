@@ -1,11 +1,9 @@
-import json
 import re
 import shutil
 import sys
 import tempfile
 from pathlib import Path
 
-import pytest
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -15,7 +13,6 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 import license_issuer  # noqa: E402
 from build_site import build_site  # noqa: E402
-
 
 MOCK_FETCH_HTML = """<!doctype html>
 <html lang="en">
@@ -243,8 +240,8 @@ def test_popup_chrome_extension_guard_single_line_switch_hints_and_vault(playwri
         ctx = playwright_browser.new_context(locale="en-US", viewport={"width": 360, "height": 640}, color_scheme=theme)
         page = ctx.new_page()
         errors = []
-        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("console", lambda m, errors=errors: errors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
         page.add_init_script(mock_ext_tab_script)
 
         page.goto(f"{static_server_url}/extension/ui/popup.html", wait_until="networkidle")
@@ -345,9 +342,9 @@ def test_options_5_tabs_exclusivity_and_100_percent_tr_en_parity(playwright_brow
         page = ctx.new_page()
         errors = []
         failed_reqs = []
-        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-        page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("response", lambda r: failed_reqs.append((r.status, r.url)) if r.status >= 400 else None)
+        page.on("console", lambda m, errors=errors: errors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
+        page.on("response", lambda r, failed_reqs=failed_reqs: failed_reqs.append((r.status, r.url)) if r.status >= 400 else None)
 
         page.goto(f"{static_server_url}/extension/ui/options.html", wait_until="networkidle")
         if lang_target == "tr":

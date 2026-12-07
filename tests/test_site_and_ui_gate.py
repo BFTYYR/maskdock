@@ -1,6 +1,5 @@
 import functools
 import http.server
-import io
 import re
 import socketserver
 import sys
@@ -138,7 +137,7 @@ def test_dist_site_policy_and_zero_404(dist_site_server, playwright_browser):
             assert not re.search(r"\binnerHTML\b", txt), f"innerHTML in {f}"
             assert not re.search(r"\bouterHTML\b", txt), f"outerHTML in {f}"
             assert not re.search(r"\beval\s*\(", txt), f"eval in {f}"
-            assert not re.search(r"\bonclick\s*=", txt, re.I), f"inline onclick in {f}"
+            assert not re.search(r"\bonclick\s*=", txt, re.IGNORECASE), f"inline onclick in {f}"
 
     for page_name in ("index.html", "privacy.html"):
         context = playwright_browser.new_context(viewport={"width": 1440, "height": 900})
@@ -146,10 +145,10 @@ def test_dist_site_policy_and_zero_404(dist_site_server, playwright_browser):
         failed_requests = []
         console_errors = []
 
-        page.on("response", lambda r: failed_requests.append((r.status, r.url)) if r.status >= 400 else None)
-        page.on("requestfailed", lambda r: failed_requests.append(("FAILED", r.url)))
-        page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
-        page.on("pageerror", lambda e: console_errors.append(str(e)))
+        page.on("response", lambda r, failed_requests=failed_requests: failed_requests.append((r.status, r.url)) if r.status >= 400 else None)
+        page.on("requestfailed", lambda r, failed_requests=failed_requests: failed_requests.append(("FAILED", r.url)))
+        page.on("console", lambda m, console_errors=console_errors: console_errors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e, console_errors=console_errors: console_errors.append(str(e)))
 
         resp = page.goto(f"{base_url}/{page_name}", wait_until="networkidle")
         assert resp.status == 200

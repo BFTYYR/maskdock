@@ -74,7 +74,7 @@ def build_index_html(
         store = '<span id="store-note" data-tr="Chrome Web Store: inceleme bekliyor.">Chrome Web Store: CWS Review Pending.</span>'
     values = {
         "SITE_URL": html.escape(site_url.rstrip("/")),
-        "ZIP_NAME": f"maskdock-v{extension_version()}.zip",
+        "ZIP_NAME": build_store_zip.package_name("chromium", extension_version()),
         "STORE_NOTE": store,
         "PRO_CTA": _cta("cta-pro", "md-btn md-btn-safe", checkout_url, PRO_LABEL),
         "TEAM_CTA": _cta("cta-team", "md-btn md-btn-ghost", team_url, TEAM_LABEL),
@@ -119,7 +119,7 @@ def build_site(
     shutil.copy2(zip_path, DIST_SITE / "downloads" / zip_path.name)
 
     files = sorted("./" + p.relative_to(DIST_SITE).as_posix() for p in DIST_SITE.rglob("*") if p.is_file() and p.name != "_headers")
-    files = ["./"] + files
+    files = ["./", *files]
     page = build_index_html(checkout_url, site_url, store_url, team_url, precache=len(files))
     (DIST_SITE / "index.html").write_text(page, encoding="utf-8")
 
@@ -149,6 +149,6 @@ if __name__ == "__main__":
                          store_url=args.store_url, team_url=args.team_url)
         files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
         print(f"OK site={out} files={len(files)}")
-    except Exception as exc:
+    except (OSError, ValueError, KeyError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(1)

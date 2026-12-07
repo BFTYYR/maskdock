@@ -35,7 +35,7 @@ MaskDock is a **100% local, zero-cloud Manifest V3 privacy airlock** that preven
 ---
 
 ## 5-Minute Live Release Checklist (Desktop Chrome / Edge)
-1. Install `dist/maskdock-v1.1.1.zip` (or load unpacked `extension/`) and verify the non-intrusive `onboarding.html` 3-step sandbox.
+1. Install `dist/maskdock-edge-v1.1.2.zip` (or load unpacked `extension/`) and verify the non-intrusive `onboarding.html` 3-step sandbox.
 2. Open the `380px` Popup -> verify `Shield | Vault | Quick Scan` tabs, `EN|TR` & Theme icon toggles, and zero console errors.
 3. On `chatgpt.com` / `claude.ai`, paste an AWS key + IBAN -> click **Mask & Continue** -> verify `Copy Original` on the `<pre><code>` response.
 4. Paste a PNG screenshot (Pro) -> draw a Solid Black / Blur box -> click **Apply & Attach Clean PNG** -> verify EXIF-free upload.

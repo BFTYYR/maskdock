@@ -3,10 +3,11 @@ import http.server
 import json
 import os
 import shutil
-import sys
 import socketserver
+import sys
 import threading
 from pathlib import Path
+
 import pytest
 from playwright.sync_api import sync_playwright
 

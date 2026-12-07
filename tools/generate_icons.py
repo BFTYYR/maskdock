@@ -60,6 +60,6 @@ if __name__ == "__main__":
         for p in paths:
             with Image.open(p) as im:
                 print(f"OK {p} size={im.size} bytes={p.stat().st_size}")
-    except Exception as exc:
+    except (OSError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(1)

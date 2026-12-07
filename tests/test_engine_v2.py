@@ -18,20 +18,7 @@ def test_engine_v2_has_50_plus_signatures_and_categories(engine_page):
 
 
 def test_new_saas_cloud_and_webhook_signatures(engine_page):
-    sample = "\n".join([
-        "GL=glpat-AbCdEfGhIjKlMnOpQrSt12",
-        "SG=SG.abcdefghijklmnop1234.uvwxyz0123456789ABCDEFGH",
-        "CF=cf_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789",
-        "SB=sbp_0123456789abcdef0123456789abcdef01234567",
-        "VC=vercel_AbCdEfGhIjKlMnOpQrStUvWxYz",
-        "HF=hf_AbCdEfGhIjKlMnOpQrStUvWxYz012345",
-        "TW=SK0123456789abcdef0123456789abcdef",
-        "NPM=npm_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789",
-        "PYPI=pypi-AgEIcHlwaS5vcmcCJGYwYjE1N2I2LWRhM2UtNGI5MC04M2Q2LTEyMzQ1Njc4OTAxMg",
-        'GCP={"private_key_id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"}',
-        "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
-        "Authorization: Basic dXNlcjpzdXBlcnNlY3JldHBhc3M=",
-    ])
+    sample = 'GL=glpat-AbCdEfGhIjKlMnOpQrSt12\nSG=SG.abcdefghijklmnop1234.uvwxyz0123456789ABCDEFGH\nCF=cf_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789\nSB=sbp_0123456789abcdef0123456789abcdef01234567\nVC=vercel_AbCdEfGhIjKlMnOpQrStUvWxYz\nHF=hf_AbCdEfGhIjKlMnOpQrStUvWxYz012345\nTW=SK0123456789abcdef0123456789abcdef\nNPM=npm_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789\nPYPI=pypi-AgEIcHlwaS5vcmcCJGYwYjE1N2I2LWRhM2UtNGI5MC04M2Q2LTEyMzQ1Njc4OTAxMg\nGCP={"private_key_id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"}\nAuthorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c\nAuthorization: Basic dXNlcjpzdXBlcnNlY3JldHBhc3M='
     res = engine_page.evaluate(
         """async (txt) => {
             const r = await import('/extension/engine/redactor.js');
@@ -102,12 +89,7 @@ def test_bip39_seed_phrase_detected_but_normal_prose_ignored(engine_page):
 
 
 def test_structural_key_value_awareness_json_yaml_env_toml(engine_page):
-    txt = "\n".join([
-        '{"api_key": "prod_custom_val_987654", "version": "v1.2.3"}',
-        "db_password: MyUltraSecretPassword!99",
-        "APP_COOKIE=session_cookie_value_xyz123",
-        'access_key = "toml_access_secret_4567"',
-    ])
+    txt = '{"api_key": "prod_custom_val_987654", "version": "v1.2.3"}\ndb_password: MyUltraSecretPassword!99\nAPP_COOKIE=session_cookie_value_xyz123\naccess_key = "toml_access_secret_4567"'
     res = engine_page.evaluate(
         """async (txt) => {
             const r = await import('/extension/engine/redactor.js');

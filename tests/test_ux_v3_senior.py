@@ -10,7 +10,7 @@ PRICING = "https://maskdock.pages.dev/#pricing"
 def mock_chrome(mode):
     return """window.__saved = [];
     window.chrome = {tabs: {query: async () => [{id: 1, url: 'https://chatgpt.com/'}]},
-      storage: {local: {get: async (d) => ({...d, tokenMode: '%s'}), set: async (p) => { window.__saved.push(p); }}}};""" % mode
+      storage: {local: {get: async (d) => ({...d, tokenMode: 'MODE'}), set: async (p) => { window.__saved.push(p); }}}};""".replace("MODE", mode)
 
 
 def test_free_code_safe_is_selectable_and_stale_synthetic_is_not_lit(playwright_browser, static_server_url):
@@ -65,8 +65,8 @@ def test_receipt_version_and_no_overflow(engine_page, playwright_browser, lang):
         const receipt = r.buildPrivacyReceipt({categoryCounts: {api: 2}, engineVersion: '0.2.0', lang});
         return {receipt, html: r.renderPrivacyReceiptHtml(receipt, lang)};
     }""", lang)
-    assert res["receipt"]["engineVersion"] == "1.1.1"
-    assert "0.2.0" not in res["html"] and "1.1.1" in res["html"]
+    assert res["receipt"]["engineVersion"] == "1.1.2"
+    assert "0.2.0" not in res["html"] and "1.1.2" in res["html"]
     if lang == "tr":
         assert "TRUSTED_CONTEXTS (yaln\u0131zca RAM)" in res["html"]
     page = playwright_browser.new_page(viewport={"width": 320, "height": 640})

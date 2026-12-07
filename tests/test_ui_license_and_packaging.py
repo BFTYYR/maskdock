@@ -6,8 +6,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
-from sign_license_dev import generate_ephemeral_keypair, sign_license_payload  # noqa: E402
 from build_store_zip import build_zip  # noqa: E402
+from sign_license_dev import generate_ephemeral_keypair, sign_license_payload  # noqa: E402
 
 
 def test_ecdsa_p256_valid_license_accepted(engine_page):
@@ -38,7 +38,8 @@ def test_ecdsa_p256_tampered_payload_rejected(engine_page):
         "seats": 1,
     })
     _, sig = token.split(".")
-    import base64, json
+    import base64
+    import json
     tampered_payload = base64.urlsafe_b64encode(
         json.dumps({"tier": "enterprise", "exp": int(time.time()) + 999999, "seats": 999}).encode()
     ).rstrip(b"=").decode()

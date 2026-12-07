@@ -11,6 +11,7 @@ import sys
 import threading
 import zipfile
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 from PIL import Image
@@ -29,7 +30,7 @@ def serve(site_dir):
                if line.startswith("  ")]
 
     class Handler(http.server.SimpleHTTPRequestHandler):
-        extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
+        extensions_map: ClassVar[dict[str, str]] = {**http.server.SimpleHTTPRequestHandler.extensions_map,
                           ".js": "text/javascript", ".webmanifest": "application/manifest+json"}
 
         def log_message(self, format, *args):
@@ -207,14 +208,14 @@ def test_no_dead_cta_no_external_asset_and_pwa_bundle_is_complete(site):
     for icon in manifest["icons"]:
         assert (site_dir / icon["src"]).is_file(), icon
     worker = (site_dir / "sw.js").read_text(encoding="utf-8")
-    listed = json.loads(re.search(r"const FILES = (\[.*?\]);", worker, re.S).group(1))
+    listed = json.loads(re.search(r"const FILES = (\[.*?\]);", worker, re.DOTALL).group(1))
     on_disk = {"./" + p.relative_to(site_dir).as_posix() for p in site_dir.rglob("*") if p.is_file()}
     assert set(listed) == (on_disk - {"./sw.js", "./_headers", "./index.html"}) | {"./"}
     for ref in re.findall(r'(?:href|src)="\./([^"#]+)"', html):
         assert (site_dir / ref).is_file(), ref
     version = json.loads((ROOT / "extension" / "manifest.json").read_text(encoding="utf-8"))["version"]
-    assert version == "1.1.1"
-    with zipfile.ZipFile(site_dir / "downloads" / f"maskdock-v{version}.zip") as zf:
+    assert version == "1.1.2"
+    with zipfile.ZipFile(site_dir / "downloads" / f"maskdock-edge-v{version}.zip") as zf:
         assert json.loads(zf.read("manifest.json"))["version"] == version
         assert not [n for n in zf.namelist() if n.endswith((".pem", ".key"))]
     assert 'href="https://buy.polar.sh/x"' in build_index_html(checkout_url="https://buy.polar.sh/x")
@@ -432,7 +433,7 @@ print("touched", len(touched), "calls", len(calls))
 @pytest.mark.parametrize("flags,calls", [([], 0), (["--verify-signing-key"], 1)])
 def test_store_zip_reads_the_signing_key_only_on_request(flags, calls):
     done = subprocess.run([sys.executable, "-B", "-c", PROBE, str(ROOT / "tools" / "build_store_zip.py"), *flags],
-                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, check=False)
     lines = done.stdout.strip().splitlines()
     assert lines[-2:] == ["exit 0", f"touched 0 calls {calls}"], done.stdout + done.stderr[-500:]
 

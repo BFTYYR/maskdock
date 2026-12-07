@@ -4,8 +4,8 @@ import shutil
 import tempfile
 import zipfile
 from pathlib import Path
+
 import pytest
-from playwright.sync_api import sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXT_DIR = REPO_ROOT / "extension"
@@ -254,10 +254,11 @@ def test_file_airlock_env_and_docx_upload_sanitized(ext_page, tmp_path):
     assert "[[MD_OPENAI_KEY_01]]" in uploaded_env
 
     # Activate Pro entitlement for Office (.docx/.xlsx) Airlock
-    import hashlib, time
+    import hashlib
+    import time
     validated_at = int(time.time())
     key = "MD-E2E-PRO"
-    integrity_hash = hashlib.sha256(f"maskdock.polar.v1|{key}||{validated_at}".encode("utf-8")).hexdigest()
+    integrity_hash = hashlib.sha256(f"maskdock.polar.v1|{key}||{validated_at}".encode()).hexdigest()
     sw = page.context.service_workers[0]
     sw.evaluate(
         "(rec) => chrome.storage.local.set({ proLicense: rec })",

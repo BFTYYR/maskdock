@@ -10,7 +10,7 @@ import re
 import subprocess
 import sys
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -111,6 +111,13 @@ def transform_manifest_for_browser(manifest: dict, browser: str) -> dict:
     return patched
 
 
+def package_name(browser: str, version: str) -> str:
+    """Single source for store package file names; the version always comes from extension/manifest.json."""
+    if browser not in SUPPORTED_BROWSERS:
+        raise ValueError(f"Unsupported browser: {browser}")
+    return f"maskdock-{'firefox' if browser == 'firefox' else 'edge'}-v{version}.zip"
+
+
 def build_zip(browser: str = "chromium", output_dir: Path | None = None) -> tuple[Path, int, str]:
     """Package the extension into a validated Chromium or Firefox archive."""
     if browser not in SUPPORTED_BROWSERS:
@@ -120,12 +127,12 @@ def build_zip(browser: str = "chromium", output_dir: Path | None = None) -> tupl
     version = manifest.get("version", "0.1.0")
     if browser == "firefox":
         target_dir = output_dir if output_dir is not None else (ARTIFACTS_DIR / "firefox_submission")
-        zip_path = target_dir / f"maskdock-firefox-v{version}.zip"
+        zip_path = target_dir / package_name(browser, version)
         patched_manifest = transform_manifest_for_browser(manifest, "firefox")
         manifest_bytes = (json.dumps(patched_manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     else:
         target_dir = output_dir if output_dir is not None else DIST_DIR
-        zip_path = target_dir / f"maskdock-v{version}.zip"
+        zip_path = target_dir / package_name(browser, version)
         manifest_bytes = None
 
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -162,13 +169,13 @@ def write_release_manifest(zip_path: Path, size_bytes: int, sha256: str, version
             cwd=str(REPO_ROOT),
             text=True,
         ).strip()
-    except Exception:
+    except (OSError, subprocess.SubprocessError):
         git_sha = "unknown"
 
     manifest_obj = {
         "name": "MaskDock",
         "version": version,
-        "generatedAtUtc": datetime.now(timezone.utc).isoformat(),
+        "generatedAtUtc": datetime.now(UTC).isoformat(),
         "gitCommit": git_sha,
         "testsPassed": tests_passed,
         "package": {
@@ -221,7 +228,7 @@ def main(argv: list[str] | None = None) -> int:
             msg += f" manifest={rel_path}"
         print(msg)
         return 0
-    except Exception as exc:
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 

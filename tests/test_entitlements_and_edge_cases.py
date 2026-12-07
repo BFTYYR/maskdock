@@ -1,5 +1,4 @@
 import io
-import json
 import shutil
 import sys
 import tempfile
@@ -7,7 +6,6 @@ import time
 from pathlib import Path
 
 import openpyxl
-import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXT_DIR = REPO_ROOT / "extension"

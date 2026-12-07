@@ -1,4 +1,3 @@
-import pytest
 
 
 def _eval_engine(page, expr: str, arg=None):
@@ -69,13 +68,7 @@ def test_shannon_entropy_and_false_positive_filter(engine_page):
 
 
 def test_detect_aws_openai_anthropic_github_stripe(engine_page):
-    sample = "\n".join([
-        "AWS=AKIA9X7K2M4P8Q1R5T3V",
-        "OAI=sk-proj-TestKey1234567890abcdefghij",
-        "ANT=sk-ant-api03-TestKey1234567890abcdefghij",
-        "GH=ghp_1234567890abcdef1234567890abcdef1234",
-        "ST=sk_live_51TestStripeKey1234567890",
-    ])
+    sample = "AWS=AKIA9X7K2M4P8Q1R5T3V\nOAI=sk-proj-TestKey1234567890abcdefghij\nANT=sk-ant-api03-TestKey1234567890abcdefghij\nGH=ghp_1234567890abcdef1234567890abcdef1234\nST=sk_live_51TestStripeKey1234567890"
     res = _eval_engine(engine_page, "return redactor.redact(arg);", sample)
     assert res["stats"]["totalFindings"] == 5
     for secret in [
@@ -89,13 +82,7 @@ def test_detect_aws_openai_anthropic_github_stripe(engine_page):
 
 
 def test_detect_google_slack_telegram_jwt_db_uri(engine_page):
-    sample = "\n".join([
-        "AIzaSyDummyGoogleApiKey12345678901234567",
-        "xoxb-1234567890-123456789012-abcdefghijklmnopqrstuvwx",
-        "123456789:AAH1234567890abcdefghijklmnopqrstuvw",
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
-        "postgres://admin:supersecret@db.internal:5432/prod",
-    ])
+    sample = "AIzaSyDummyGoogleApiKey12345678901234567\nxoxb-1234567890-123456789012-abcdefghijklmnopqrstuvwx\n123456789:AAH1234567890abcdefghijklmnopqrstuvw\neyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c\npostgres://admin:supersecret@db.internal:5432/prod"
     res = _eval_engine(engine_page, "return redactor.redact(arg);", sample)
     assert res["stats"]["totalFindings"] == 5
     assert "supersecret" not in res["maskedText"]

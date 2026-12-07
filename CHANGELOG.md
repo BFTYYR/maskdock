@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.2] Phone masking + release hygiene
+- Engine masks spaced and national phone numbers (`+90 532 123 45 67`, `0532 123 45 67`); they previously leaked.
+- Store packages are named from `extension/manifest.json` (`maskdock-edge-v<version>.zip`); `tools/store_preflight_audit.py` checks MV3, remote code, unused permissions and CLEAN.
+- `ruff check .` is clean under the minimal `pyproject.toml` config; blind `except Exception` blocks in tools narrowed.
+
 ## [1.1.3] Site: mobile input size + proof strip
 - Visible `input`/`textarea` use 16px (inline) so iOS Safari does not auto-zoom.
 - Hero shows a measured proof line: 0 bytes sent, 100% offline, 172/172 automated tests pass. Extension manifest unchanged at 1.1.1.

@@ -1,4 +1,3 @@
-import io
 import json
 import struct
 import sys

@@ -4,6 +4,7 @@ Does NOT store or commit any private keys to the repository.
 """
 import base64
 import json
+
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature

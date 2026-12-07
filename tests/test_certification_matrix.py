@@ -114,7 +114,7 @@ def test_masks_all_sensitive_values_and_unmasks_with_zero_network(playwright_bro
 
 @pytest.mark.parametrize("width,height", VIEWPORTS)
 def test_masking_still_works_fully_offline(playwright_browser, shipped_site, width, height):
-    context, page, problems, requests = _open(playwright_browser, shipped_site + "/index.html", width, height)
+    context, page, problems, _requests = _open(playwright_browser, shipped_site + "/index.html", width, height)
     page.evaluate("() => navigator.serviceWorker.ready.then(() => 0)")
     page.wait_for_timeout(800)
     context.set_offline(True)

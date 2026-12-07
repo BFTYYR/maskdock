@@ -60,7 +60,7 @@ def _paste_text(page, selector: str, text: str):
 def _activate_pro(page):
     validated_at = int(time.time())
     key = "MD-TUR7-PRO"
-    ih = hashlib.sha256(f"maskdock.polar.v1|{key}||{validated_at}".encode("utf-8")).hexdigest()
+    ih = hashlib.sha256(f"maskdock.polar.v1|{key}||{validated_at}".encode()).hexdigest()
     sw = page.context.service_workers[0]
     sw.evaluate(
         "(rec) => chrome.storage.local.set({ proLicense: rec })",

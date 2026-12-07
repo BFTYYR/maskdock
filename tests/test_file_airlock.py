@@ -1,6 +1,6 @@
 import io
-import zipfile
 import xml.etree.ElementTree as ET
+import zipfile
 
 
 def _run_file_airlock(page, raw_bytes: bytes, file_name: str):

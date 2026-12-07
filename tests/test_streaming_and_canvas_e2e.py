@@ -72,7 +72,7 @@ def spa_ext_page(playwright_instance):
 def _activate_pro_in_sw(page):
     validated_at = int(time.time())
     key = "MD-TUR4-PRO"
-    integrity_hash = hashlib.sha256(f"maskdock.polar.v1|{key}||{validated_at}".encode("utf-8")).hexdigest()
+    integrity_hash = hashlib.sha256(f"maskdock.polar.v1|{key}||{validated_at}".encode()).hexdigest()
     sw = page.context.service_workers[0]
     sw.evaluate(
         "(rec) => chrome.storage.local.set({ proLicense: rec })",

@@ -25,14 +25,14 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sign_license_dev import _b64u, sign_license_payload  # noqa: E402
+from sign_license_dev import _b64u, sign_license_payload
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VERIFIER = REPO_ROOT / "extension" / "engine" / "license_verifier.js"
 DEFAULT_KEY = REPO_ROOT / "secrets" / "maskdock_license_p256.pem"
 # Public half of the example key printed (with its private half) in RFC 7515, appendix A.3.
 RFC7515_EXAMPLE_X = "f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU"
-_JWK_RE = re.compile(r'(DEFAULT_PUBLIC_KEY_JWK = Object\.freeze\(\{.*?\bx: ")([^"]+)(",\s*y: ")([^"]+)(")', re.S)
+_JWK_RE = re.compile(r'(DEFAULT_PUBLIC_KEY_JWK = Object\.freeze\(\{.*?\bx: ")([^"]+)(",\s*y: ")([^"]+)(")', re.DOTALL)
 
 
 def _unb64u(text: str) -> bytes:

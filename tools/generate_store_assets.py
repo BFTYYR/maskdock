@@ -1,6 +1,7 @@
 """Generates Chrome Web Store & Edge Add-ons 1Password-grade showcase PNGs in artifacts/store/."""
 import sys
 from pathlib import Path
+
 from playwright.sync_api import sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -291,6 +292,6 @@ if __name__ == "__main__":
         created = generate_assets()
         for p in created:
             print(f"OK {p} ({p.stat().st_size} bytes)")
-    except Exception as exc:
+    except (OSError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(1)

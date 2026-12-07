@@ -21,7 +21,7 @@ def test_keygen_issue_verify_and_extension_unlock(tmp_path, engine_page):
     tokens = li.issue("pro", 3, key_path=key, verifier=verifier)
     payloads = [li.verify(token, verifier) for token in tokens]
     assert len({p["sub"] for p in payloads}) == 3 and all(p["tier"] == "pro" for p in payloads)
-    body, signature = tokens[0].split(".")
+    _body, signature = tokens[0].split(".")
     assert li.verify(f"{tokens[1].split('.')[0]}.{signature}", verifier) is None
     assert li.verify(tokens[0], verifier, now=payloads[0]["exp"] + 1) is None
 
