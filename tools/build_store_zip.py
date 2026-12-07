@@ -104,6 +104,10 @@ def transform_manifest_for_browser(manifest: dict, browser: str) -> dict:
     if isinstance(bg, dict) and bg.get("service_worker"):
         bg["scripts"] = [bg["service_worker"]]
 
+    options_page = patched.pop("options_page", None)
+    if options_page:
+        patched["options_ui"] = {"page": options_page, "open_in_tab": True}
+
     return patched
 
 

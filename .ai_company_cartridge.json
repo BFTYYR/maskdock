@@ -10,6 +10,17 @@
     "-q"
   ],
   "test_timeout_sec": 300,
+  "fast_test_cmd": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/test_engine_v2.py",
+    "tests/test_firefox_amo_packaging.py",
+    "tests/test_license_issuer.py",
+    "tests/test_store_policy_hygiene.py"
+  ],
+  "fast_test_timeout_sec": 30,
   "forbidden_paths": [
     "secrets/**"
   ],

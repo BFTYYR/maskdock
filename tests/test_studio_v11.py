@@ -394,6 +394,7 @@ def test_team_pilot_has_a_real_recipient_and_a_copy_fallback(site, playwright_br
 
 
 def test_checkout_url_comes_from_constant_or_environment(monkeypatch):
+    monkeypatch.delenv("MASKDOCK_CHECKOUT_URL", raising=False)
     monkeypatch.delenv("MASKDOCK_POLAR_URL", raising=False)
     assert '<button type="button" id="cta-pro"' in build_index_html()
     monkeypatch.setenv("MASKDOCK_POLAR_URL", "https://buy.polar.sh/from-env")
@@ -470,6 +471,24 @@ def test_a_new_real_looking_key_still_fails_the_scan():
 
 def test_cartridge_contract():
     card = json.loads((ROOT / ".ai_company_cartridge.json").read_text(encoding="utf-8"))
-    assert card == {"name": "maskdock", "slot_id": "P2", "slot_group": "COMMERCIAL_LIVE", "stack": "web",
-                    "test_cmd": ["python", "-m", "pytest", "-q"], "test_timeout_sec": 300,
-                    "forbidden_paths": ["secrets/**"], "zero_external_cdn": True}
+    assert card == {
+        "name": "maskdock",
+        "slot_id": "P2",
+        "slot_group": "COMMERCIAL_LIVE",
+        "stack": "web",
+        "test_cmd": ["python", "-m", "pytest", "-q"],
+        "test_timeout_sec": 300,
+        "fast_test_cmd": [
+            "python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_engine_v2.py",
+            "tests/test_firefox_amo_packaging.py",
+            "tests/test_license_issuer.py",
+            "tests/test_store_policy_hygiene.py",
+        ],
+        "fast_test_timeout_sec": 30,
+        "forbidden_paths": ["secrets/**"],
+        "zero_external_cdn": True,
+    }

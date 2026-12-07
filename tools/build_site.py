@@ -20,9 +20,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_store_zip  # noqa: E402
 
-# Paste the Polar checkout link here. While empty, the Pro button opens the offline license dialog instead.
+# Single-line Creem ($9 Pro) checkout configuration; while empty, Pro opens the offline license dialog.
+CHECKOUT_URL = ""
+CHECKOUT_URL_ENV = "MASKDOCK_CHECKOUT_URL"  # overrides the constant above
 POLAR_CHECKOUT_URL = ""
-POLAR_URL_ENV = "MASKDOCK_POLAR_URL"  # overrides the constant above
+POLAR_URL_ENV = "MASKDOCK_POLAR_URL"  # legacy fallback alias
 CHROME_WEB_STORE_URL = ""
 POLAR_TEAM_URL = ""
 TEAM_CONTACT_EMAIL = "behlulfaruktayyar@gmail.com"
@@ -41,7 +43,14 @@ def _cta(element_id: str, classes: str, url: str, label: tuple) -> str:
 
 
 def resolve_checkout_url(explicit: str | None = None) -> str:
-    url = explicit if explicit is not None else os.environ.get(POLAR_URL_ENV, "").strip() or POLAR_CHECKOUT_URL
+    url = (
+        explicit
+        if explicit is not None
+        else os.environ.get(CHECKOUT_URL_ENV, "").strip()
+        or os.environ.get(POLAR_URL_ENV, "").strip()
+        or CHECKOUT_URL
+        or POLAR_CHECKOUT_URL
+    )
     if url and not url.startswith("https://"):
         raise ValueError("the checkout URL must start with https://")
     return url
@@ -131,7 +140,7 @@ def build_site(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build MaskDock static site into dist/site/.")
     parser.add_argument("--site-url", default="https://maskdock.pages.dev", help="Canonical site URL")
-    parser.add_argument("--checkout-url", default=None, help="Polar.sh Pro checkout URL")
+    parser.add_argument("--checkout-url", default=None, help="Creem Pro checkout URL")
     parser.add_argument("--store-url", default=CHROME_WEB_STORE_URL, help="Chrome Web Store listing URL")
     parser.add_argument("--team-url", default=POLAR_TEAM_URL, help="Team checkout URL")
     args = parser.parse_args()

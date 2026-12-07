@@ -56,7 +56,7 @@ const TEXT = {
     licRemoved: "License removed from this browser.", quota: (n) => `${n} / ${FREE_CUSTOM_TERMS_LIMIT} free`, unlimited: (n) => `${n} · unlimited`,
     reason: { synthetic: "Synthetic format-preserving mode is part of Pro. Preview on a built-in sample:", receipt: "Downloading the Privacy Receipt is part of Pro. Sample preview:", terms: "Free keeps up to 5 custom terms. Pro removes the limit.", office: "Uploading your own .docx, .xlsx or .pdf file is part of Pro." },
     sample: "Built-in sample.docx (preview only)", before: "Before", after: "After", proFile: "This file type needs Pro. Nothing was read.",
-    licBad: "This is not a valid offline license token. Polar license keys are activated inside the extension.",
+    licBad: "This is not a valid offline license token. Paste a signed P-256 token or activate in Options → License.",
   },
   tr: {
     caught: (n) => `${n} sır yakalandı · 0 bayt gönderildi`,
@@ -71,7 +71,7 @@ const TEXT = {
     licRemoved: "Lisans bu tarayıcıdan kaldırıldı.", quota: (n) => `${n} / ${FREE_CUSTOM_TERMS_LIMIT} ücretsiz`, unlimited: (n) => `${n} · sınırsız`,
     reason: { synthetic: "Biçimi koruyan Synthetic modu Pro'dadır. Yerleşik örnekte önizleme:", receipt: "Gizlilik Makbuzu indirmek Pro'dadır. Örnek önizleme:", terms: "Ücretsiz sürüm en çok 5 özel terim tutar. Pro sınırı kaldırır.", office: "Kendi .docx, .xlsx veya .pdf dosyanızı yüklemek Pro'dadır." },
     sample: "Yerleşik sample.docx (yalnız önizleme)", before: "Önce", after: "Sonra", proFile: "Bu dosya türü Pro ister. Dosya okunmadı.",
-    licBad: "Geçerli bir çevrimdışı lisans jetonu değil. Polar lisans anahtarları eklentinin içinde etkinleştirilir.",
+    licBad: "Geçerli bir çevrimdışı lisans jetonu değil. İmzalı P-256 anahtarını yapıştırın veya eklentide Ayarlar → Lisans alanını kullanın.",
   },
 };
 
