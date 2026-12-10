@@ -235,6 +235,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     document.getElementById("sec-advanced-title").textContent = t("secAdvancedTitle", {}, lang);
     document.getElementById("sec-advanced-desc").textContent = t("secAdvancedDesc", {}, lang);
+    document.getElementById("sec-veritas-title").textContent = t("secVeritasTitle", {}, lang);
+    document.getElementById("sec-veritas-desc").textContent = t("secVeritasDesc", {}, lang);
+    document.getElementById("sec-veritas-note").textContent = t("secVeritasNote", {}, lang);
     document.getElementById("sec-receipt-title").textContent = t("secReceiptTitle", {}, lang);
     document.getElementById("sec-receipt-desc").textContent = t("secReceiptDesc", {}, lang);
     btnReceiptJson.textContent = t("btnReceiptJson", {}, lang);
