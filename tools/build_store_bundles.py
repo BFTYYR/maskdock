@@ -21,7 +21,7 @@ MAX_BUNDLE_BYTES = 250 * 1024
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 BUNDLES = {"chrome": "chromium", "edge": "chromium", "firefox": "firefox"}
 CLEAN_NAME = re.compile(r"(^|/)(\.git[^/]*|__pycache__|tests?|secrets)(/|$)|\.(pem|key|p8|py|pyc)$", re.IGNORECASE)
-REQUIRED_CSP = ("script-src 'self'", "object-src 'none'", "connect-src 'none'", "base-uri 'none'")
+REQUIRED_CSP = ("script-src 'self'", "style-src 'self'", "object-src 'none'", "connect-src 'none'", "base-uri 'none'")
 FORBIDDEN_CSP = ("unsafe-eval", "unsafe-inline", "wasm-unsafe-eval", "http:", "https:", "*")
 
 

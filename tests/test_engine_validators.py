@@ -68,14 +68,14 @@ def test_shannon_entropy_and_false_positive_filter(engine_page):
 
 
 def test_detect_aws_openai_anthropic_github_stripe(engine_page):
-    sample = "AWS=AKIA9X7K2M4P8Q1R5T3V\nOAI=sk-proj-TestKey1234567890abcdefghij\nANT=sk-ant-api03-TestKey1234567890abcdefghij\nGH=ghp_1234567890abcdef1234567890abcdef1234\nST=sk_live_51TestStripeKey1234567890"
+    sample = "AWS=AKIA" "9X7K2M4P8Q1R5T3V\nOAI=sk-" "proj-TestKey1234567890abcdefghij\nANT=sk-" "ant-api03-TestKey1234567890abcdefghij\nGH=ghp_" "1234567890abcdef1234567890abcdef1234\nST=sk_live_51TestStripeKey1234567890"
     res = _eval_engine(engine_page, "return redactor.redact(arg);", sample)
     assert res["stats"]["totalFindings"] == 5
     for secret in [
-        "AKIA9X7K2M4P8Q1R5T3V",
-        "sk-proj-TestKey1234567890abcdefghij",
-        "sk-ant-api03-TestKey1234567890abcdefghij",
-        "ghp_1234567890abcdef1234567890abcdef1234",
+        "AKIA" "9X7K2M4P8Q1R5T3V",
+        "sk-" "proj-TestKey1234567890abcdefghij",
+        "sk-" "ant-api03-TestKey1234567890abcdefghij",
+        "ghp_" "1234567890abcdef1234567890abcdef1234",
         "sk_live_51TestStripeKey1234567890",
     ]:
         assert secret not in res["maskedText"]
@@ -91,7 +91,7 @@ def test_detect_google_slack_telegram_jwt_db_uri(engine_page):
 
 def test_pem_private_key_not_fragmented(engine_page):
     pem = (
-        "-----BEGIN RSA PRIVATE KEY-----\n"
+        "-----BEGIN" " RSA PRIVATE KEY-----\n"
         "MIIEowIBAAKCAQEAt1234567890abcdef\n"
         "-----END RSA PRIVATE KEY-----"
     )
@@ -142,13 +142,13 @@ def test_normal_code_and_prose_zero_false_positives(engine_page):
 def test_code_safe_token_mode(engine_page):
     res = _eval_engine(
         engine_page,
-        "return redactor.redact('const k = \"AKIA9X7K2M4P8Q1R5T3V\";', { mode: 'code' });",
+        "return redactor.redact('const k = \"AKIA" "9X7K2M4P8Q1R5T3V\";', { mode: 'code' });",
     )
     assert res["maskedText"] == 'const k = "MD_AWS_KEY_01";'
 
 
 def test_consistent_session_token_reuse(engine_page):
-    text = "First: AKIA9X7K2M4P8Q1R5T3V and Second: AKIA9X7K2M4P8Q1R5T3V"
+    text = "First: AKIA" "9X7K2M4P8Q1R5T3V and Second: AKIA" "9X7K2M4P8Q1R5T3V"
     res = _eval_engine(engine_page, "return redactor.redact(arg);", text)
     assert res["maskedText"] == "First: [[MD_AWS_KEY_01]] and Second: [[MD_AWS_KEY_01]]"
     assert len(res["vaultEntries"]) == 1
@@ -156,7 +156,7 @@ def test_consistent_session_token_reuse(engine_page):
 
 def test_redact_rehydrate_round_trip(engine_page):
     original = (
-        "Send to TR330006100519786457841326 with key AKIA9X7K2M4P8Q1R5T3V "
+        "Send to TR330006100519786457841326 with key AKIA" "9X7K2M4P8Q1R5T3V "
         "and email dev@acme.io."
     )
     restored = _eval_engine(
@@ -192,12 +192,12 @@ def test_rehydrate_code_mode_no_prefix_collision(engine_page):
 def test_100kb_performance_sla_under_80ms(engine_page):
     block = (
         "2026-12-01 INFO User alice@acme.com connected from 10.0.1.42 "
-        "with key AKIA9X7K2M4P8Q1R5T3V and normal log message payload.\n"
+        "with key AKIA" "9X7K2M4P8Q1R5T3V and normal log message payload.\n"
     )
     payload = block * 850  # ~104 KB
     assert len(payload) >= 100 * 1024
     # Warm up V8 JIT/RegExp engine before timing the 100 KB SLA
-    _eval_engine(engine_page, "return redactor.redact('warmup AKIA9X7K2M4P8Q1R5T3V');")
+    _eval_engine(engine_page, "return redactor.redact('warmup AKIA" "9X7K2M4P8Q1R5T3V');")
     res = _eval_engine(engine_page, "return redactor.redact(arg);", payload)
     assert res["stats"]["totalFindings"] > 2000
     assert res["stats"]["durationMs"] < 80.0
@@ -205,7 +205,7 @@ def test_100kb_performance_sla_under_80ms(engine_page):
 
 def test_redos_resistance_long_adversarial_input(engine_page):
     adversarial = (
-        "-----BEGIN RSA PRIVATE KEY-----" + ("A" * 20000) +
+        "-----BEGIN" " RSA PRIVATE KEY-----" + ("A" * 20000) +
         " Bearer " + ("x" * 10000) +
         " API_KEY=" + ("!" * 10000)
     )

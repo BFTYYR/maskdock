@@ -736,3 +736,17 @@ body.md-page {
     flex: 0 1 auto;
   }
 }
+
+/* Former inline styles, now classes so the extension CSP can forbid style attributes (style-src 'self'). */
+.md-st-9007b8 { border: none; border-top: 1px solid var(--md-border); width: 100%; margin: 4px 0; }
+.md-st-flex-1 { flex: 1; }
+.md-st-flex-1-min-width-140px { flex: 1; min-width: 140px; }
+.md-st-flex-1-min-width-180px { flex: 1; min-width: 180px; }
+.md-st-flex-2-min-width-180px { flex: 2; min-width: 180px; }
+.md-st-gap-14px { gap: 14px; }
+.md-st-gap-16px { gap: 16px; }
+.md-st-gap-6px { gap: 6px; }
+.md-st-max-width-260px { max-width: 260px; }
+.md-st-nowrap { flex-wrap: nowrap; }
+.md-st-text-align-center { text-align: center; }
+.md-st-text-align-center-padding-12px-0 { text-align: center; padding: 12px 0; }

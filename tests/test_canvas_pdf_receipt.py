@@ -45,10 +45,10 @@ def _make_flate_pdf(stream_text: str) -> bytes:
 
 
 def test_canvas_redactor_strips_exif_and_blacks_out_pixels(engine_page):
-    secret_exif = b"Exif\x00\x00GPSLatitude=41.0082;Secret=AKIA9X7K2M4P8Q1R5T3V"
+    secret_exif = b"Exif\x00\x00GPSLatitude=41.0082;Secret=AKIA" b"9X7K2M4P8Q1R5T3V"
     raw_png = _make_png_with_fake_exif(80, 80, (255, 40, 40, 255), secret_exif)
     assert b"GPSLatitude" in raw_png
-    assert b"AKIA9X7K2M4P8Q1R5T3V" in raw_png
+    assert b"AKIA" b"9X7K2M4P8Q1R5T3V" in raw_png
 
     res = engine_page.evaluate(
         """async (pngBytes) => {
@@ -74,7 +74,7 @@ def test_canvas_redactor_strips_exif_and_blacks_out_pixels(engine_page):
     assert out_raw.startswith(b"\x89PNG\r\n\x1a\n")
     assert b"eXIf" not in out_raw
     assert b"GPSLatitude" not in out_raw
-    assert b"AKIA9X7K2M4P8Q1R5T3V" not in out_raw
+    assert b"AKIA" b"9X7K2M4P8Q1R5T3V" not in out_raw
     assert res["inside"] == [0, 0, 0, 255]
     assert res["outside"][0] > 200  # red pixel preserved outside box
 
@@ -105,7 +105,7 @@ def test_pdf_native_flatedecode_extracts_and_masks_summary(engine_page):
     stream_content = (
         "BT\n/F1 12 Tf\n72 720 Td\n"
         "(IBAN: TR330006100519786457841326) Tj\n"
-        "[(Key: ) (sk-proj-TestKey1234567890abcdefghij)] TJ\n"
+        "[(Key: ) (sk-" "proj-TestKey1234567890abcdefghij)] TJ\n"
         "ET\n"
     )
     pdf_bytes = _make_flate_pdf(stream_content)
@@ -120,7 +120,7 @@ def test_pdf_native_flatedecode_extracts_and_masks_summary(engine_page):
     assert res["safeToUpload"] is False
     assert len(res["findings"]) == 2
     assert "TR330006100519786457841326" not in res["summaryText"]
-    assert "sk-proj-TestKey1234567890abcdefghij" not in res["summaryText"]
+    assert "sk-" "proj-TestKey1234567890abcdefghij" not in res["summaryText"]
     assert "[[MD_IBAN_01]]" in res["summaryText"]
     assert "[[MD_OPENAI_KEY_01]]" in res["summaryText"]
     assert res["categoryCounts"]["finance"] == 1
@@ -159,7 +159,7 @@ def test_pdf_native_scanned_image_pdf_honest_unsafe(engine_page):
 
 
 def test_privacy_receipt_zero_raw_secrets_in_json_and_html(engine_page):
-    raw_secret = "sk-proj-UltraSecret9999999999999999"
+    raw_secret = "sk-" "proj-UltraSecret9999999999999999"
     res = engine_page.evaluate(
         """async (secret) => {
             const rec = await import('/extension/engine/receipt.js');

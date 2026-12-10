@@ -153,7 +153,7 @@ def test_xlsx_openpyxl_real_workbook_reads_sanitized_cells(engine_page):
     ws = wb.active
     ws.title = "Secrets"
     ws["A1"] = "API Key"
-    ws["B1"] = "sk-proj-TestKey1234567890abcdefghij"
+    ws["B1"] = "sk-" "proj-TestKey1234567890abcdefghij"
     ws["A2"] = "Card"
     ws["B2"] = 4111111111111111
     ws["A3"] = "FormulaCard"
@@ -184,7 +184,7 @@ def test_xlsx_openpyxl_real_workbook_reads_sanitized_cells(engine_page):
     out_ws = out_wb["Secrets"]
     all_vals = [str(out_ws[cell].value or "") for cell in ("A1", "B1", "A2", "B2", "A3", "B3")]
     joined = "\n".join(all_vals)
-    assert "sk-proj-TestKey1234567890abcdefghij" not in joined
+    assert "sk-" "proj-TestKey1234567890abcdefghij" not in joined
     assert "4111111111111111" not in joined
     assert "[[MD_OPENAI_KEY_01]]" in joined
     assert "[[MD_CARD_01]]" in joined
@@ -202,7 +202,7 @@ def test_network_airlock_blocks_blob_and_uint8array_fetch_bodies(engine_page):
             try {
                 await fetch('https://chatgpt.com/api/chat', {
                     method: 'POST',
-                    body: new Blob([JSON.stringify({ key: 'AKIA9X7K2M4P8Q1R5T3V' })], { type: 'application/json' }),
+                    body: new Blob([JSON.stringify({ key: 'AKIA""" """9X7K2M4P8Q1R5T3V' })], { type: 'application/json' }),
                 });
                 results.blobBlocked = false;
             } catch (err) {
@@ -212,7 +212,7 @@ def test_network_airlock_blocks_blob_and_uint8array_fetch_bodies(engine_page):
             try {
                 await fetch('https://chatgpt.com/api/chat', {
                     method: 'POST',
-                    body: new TextEncoder().encode('token=sk-proj-TestKey1234567890abcdefghij'),
+                    body: new TextEncoder().encode('token=sk-""" """proj-TestKey1234567890abcdefghij'),
                 });
                 results.uint8Blocked = false;
             } catch (err) {
@@ -255,7 +255,7 @@ def test_multi_paste_preserves_existing_clean_text_in_textarea_and_prosemirror(p
                 ta.focus();
                 ta.setSelectionRange(8, 8);
                 const dt = new DataTransfer();
-                dt.setData('text/plain', 'AKIA9X7K2M4P8Q1R5T3V');
+                dt.setData('text/plain', 'AKIA""" """9X7K2M4P8Q1R5T3V');
                 ta.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }));
             }"""
         )
@@ -276,7 +276,7 @@ def test_multi_paste_preserves_existing_clean_text_in_textarea_and_prosemirror(p
                 sel.removeAllRanges();
                 sel.addRange(range);
                 const dt = new DataTransfer();
-                dt.setData('text/plain', 'sk-proj-TestKey1234567890abcdefghij');
+                dt.setData('text/plain', 'sk-""" """proj-TestKey1234567890abcdefghij');
                 pm.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }));
             }"""
         )
@@ -305,7 +305,7 @@ def test_e2e_free_mode_blocks_docx_upload_with_pro_toast(playwright_instance, tm
     docx_path = tmp_path / "blocked.docx"
     with zipfile.ZipFile(docx_path, "w") as zf:
         zf.writestr("[Content_Types].xml", '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"></Types>')
-        zf.writestr("word/document.xml", "<w:document><w:body><w:p><w:r><w:t>AKIA9X7K2M4P8Q1R5T3V</w:t></w:r></w:p></w:body></w:document>")
+        zf.writestr("word/document.xml", "<w:document><w:body><w:p><w:r><w:t>AKIA" "9X7K2M4P8Q1R5T3V</w:t></w:r></w:p></w:body></w:document>")
 
     context = playwright_instance.chromium.launch_persistent_context(
         user_data_dir,

@@ -168,6 +168,7 @@ def write_release_manifest(zip_path: Path, size_bytes: int, sha256: str, version
             ["git", "rev-parse", "--short", "HEAD"],
             cwd=str(REPO_ROOT),
             text=True,
+            timeout=10,
         ).strip()
     except (OSError, subprocess.SubprocessError):
         git_sha = "unknown"

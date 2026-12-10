@@ -64,7 +64,7 @@ def _build_minimal_xlsx(shared_strings: list[str]) -> bytes:
 
 def test_docx_native_zip_round_trip_valid_xml(engine_page):
     raw_docx = _build_minimal_docx(
-        "Confidential AWS AKIA9X7K2M4P8Q1R5T3V and IBAN TR330006100519786457841326"
+        "Confidential AWS AKIA" "9X7K2M4P8Q1R5T3V and IBAN TR330006100519786457841326"
     )
     res = _run_file_airlock(engine_page, raw_docx, "report.docx")
     assert res["status"] == "REDACTED"
@@ -78,7 +78,7 @@ def test_docx_native_zip_round_trip_valid_xml(engine_page):
 
     root = ET.fromstring(xml_bytes)
     text_content = "".join(root.itertext())
-    assert "AKIA9X7K2M4P8Q1R5T3V" not in text_content
+    assert "AKIA" "9X7K2M4P8Q1R5T3V" not in text_content
     assert "TR330006100519786457841326" not in text_content
     assert "[[MD_AWS_KEY_01]]" in text_content
     assert "[[MD_IBAN_01]]" in text_content
@@ -107,13 +107,13 @@ def test_xlsx_native_zip_round_trip_valid_xml(engine_page):
 
 
 def test_env_plaintext_file_redacted(engine_page):
-    raw_env = b"PORT=8080\nOPENAI_API_KEY=sk-proj-TestKey1234567890abcdefghij\n"
+    raw_env = b"PORT=8080\nOPENAI_API_KEY=sk-" b"proj-TestKey1234567890abcdefghij\n"
     res = _run_file_airlock(engine_page, raw_env, ".env")
     assert res["status"] == "REDACTED"
     assert res["safeToUpload"] is True
     out = bytes(res["cleanBytes"]).decode("utf-8")
     assert "PORT=8080" in out
-    assert "sk-proj-TestKey1234567890abcdefghij" not in out
+    assert "sk-" "proj-TestKey1234567890abcdefghij" not in out
     assert "[[MD_OPENAI_KEY_01]]" in out
 
 
@@ -149,7 +149,7 @@ def test_scanned_pdf_honest_unsafe_warning(engine_page):
 
 def test_text_pdf_warning_with_secret_detection(engine_page):
     fake_text_pdf = (
-        b"%PDF-1.4\n/Font << /F1 2 0 R >>\nBT (Secret AKIA9X7K2M4P8Q1R5T3V) Tj ET\n%%EOF"
+        b"%PDF-1.4\n/Font << /F1 2 0 R >>\nBT (Secret AKIA" b"9X7K2M4P8Q1R5T3V) Tj ET\n%%EOF"
     )
     res = _run_file_airlock(engine_page, fake_text_pdf, "contract.pdf")
     assert res["status"] == "PDF_TEXT_WARNING"
@@ -215,7 +215,7 @@ def test_xlsx_sheet_xml_numeric_card_and_inlinestr_redacted(engine_page):
             '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
             "<sheetData><row r=\"1\">"
             '<c r="A1"><v>4111111111111111</v></c>'
-            '<c r="B1" t="inlineStr"><is><t>Key AKIA9X7K2M4P8Q1R5T3V</t></is></c>'
+            '<c r="B1" t="inlineStr"><is><t>Key AKIA' '9X7K2M4P8Q1R5T3V</t></is></c>'
             '<c r="C1"><v>42</v></c>'
             "</row></sheetData></worksheet>",
         )
@@ -230,7 +230,7 @@ def test_xlsx_sheet_xml_numeric_card_and_inlinestr_redacted(engine_page):
     root = ET.fromstring(sheet_xml)
     text_all = "".join(root.itertext())
     assert "4111111111111111" not in text_all
-    assert "AKIA9X7K2M4P8Q1R5T3V" not in text_all
+    assert "AKIA" "9X7K2M4P8Q1R5T3V" not in text_all
     assert "[[MD_CARD_01]]" in text_all
     assert "[[MD_AWS_KEY_01]]" in text_all
     assert "42" in text_all

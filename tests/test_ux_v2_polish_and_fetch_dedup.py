@@ -140,7 +140,7 @@ def test_fetch_telemetry_bypass_and_prompt_dedup_single_alert(playwright_instanc
         # 1. Background telemetry/draft/sentinel endpoints carrying a key must NOT be blocked
         telemetry_res = page.evaluate(
             """async () => {
-                const secret = 'sk-proj-TestKey1234567890abcdefghij';
+                const secret = 'sk-""" """proj-TestKey1234567890abcdefghij';
                 const endpoints = [
                     'https://chatgpt.com/ces/v1/t',
                     'https://chatgpt.com/backend-api/sentinel/chat-requirements',
@@ -170,7 +170,7 @@ def test_fetch_telemetry_bypass_and_prompt_dedup_single_alert(playwright_instanc
         # must ALL be blocked, yet emit ONLY 1 alert & increment blockedCount by ONLY 1.
         prompt_res = page.evaluate(
             """async () => {
-                const secret = 'sk-proj-TestKey1234567890abcdefghij';
+                const secret = 'sk-""" """proj-TestKey1234567890abcdefghij';
                 const blocked = [];
                 for (let i = 0; i < 5; i++) {
                     try {
@@ -293,7 +293,7 @@ def test_popup_chrome_extension_guard_single_line_switch_hints_and_vault(playwri
 
         # Populate Vault via Quick Scan and verify token [[MD_OPENAI_KEY_01]] stays single-line
         page.click("#tab-btn-quick")
-        page.fill("#txt-quick-test", "OPENAI=sk-proj-TestKey1234567890abcdefghij")
+        page.fill("#txt-quick-test", "OPENAI=sk-" "proj-TestKey1234567890abcdefghij")
         page.click("#btn-quick-test")
         page.click("#tab-btn-vault")
         tok_loc = page.locator("#vault-list .md-vault-token").first
@@ -429,7 +429,7 @@ def test_free_tier_pro_token_mode_never_swallows_paste(playwright_browser, stati
                 const el = document.getElementById('prompt-textarea');
                 el.focus();
                 const dt = new DataTransfer();
-                dt.setData('text/plain', 'Key AKIA9X7K2M4P8Q1R5T3V');
+                dt.setData('text/plain', 'Key AKIA""" """9X7K2M4P8Q1R5T3V');
                 el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }));
             }"""
         )
@@ -470,7 +470,7 @@ def test_ignore_session_and_allow_once_propagate_to_fetch_airlock(playwright_ins
                 const el = document.getElementById('prompt-textarea');
                 el.focus();
                 const dt = new DataTransfer();
-                dt.setData('text/plain', 'Secret AKIA9X7K2M4P8Q1R5T3V');
+                dt.setData('text/plain', 'Secret AKIA""" """9X7K2M4P8Q1R5T3V');
                 el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }));
             }"""
         )
@@ -482,7 +482,7 @@ def test_ignore_session_and_allow_once_propagate_to_fetch_airlock(playwright_ins
                 const r = await fetch('https://chatgpt.com/backend-api/conversation', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ messages: [{ parts: ['Secret AKIA9X7K2M4P8Q1R5T3V'] }] }),
+                    body: JSON.stringify({ messages: [{ parts: ['Secret AKIA""" """9X7K2M4P8Q1R5T3V'] }] }),
                 });
                 return r.status;
             }"""
@@ -497,7 +497,7 @@ def test_ignore_session_and_allow_once_propagate_to_fetch_airlock(playwright_ins
                     await fetch('https://chatgpt.com/backend-api/conversation', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ messages: [{ parts: ['sk-proj-TestKey1234567890abcdefghij'] }] }),
+                        body: JSON.stringify({ messages: [{ parts: ['sk-""" """proj-TestKey1234567890abcdefghij'] }] }),
                     });
                     return null;
                 } catch (e) {

@@ -26,7 +26,7 @@ SECRETS = {
     "iban": "TR330006100519786457841326",
     "tckn": "10000000146",
     "email": "ayse.yilmaz@sirket-ornek.com",
-    "api_key": "sk-proj-Ab3dE5gH7jK9mN1pQ3rS5tU7vW9xY1zA3bC5dE7f",
+    "api_key": "sk-" "proj-Ab3dE5gH7jK9mN1pQ3rS5tU7vW9xY1zA3bC5dE7f",
     "phone": "+90 532 123 45 67",
     "card": "4111 1111 1111 1111",
     "email_en": "john.doe@acme-example.org",

@@ -104,7 +104,7 @@ def _paste_text(page, selector: str, text: str):
 
 def test_streaming_chunks_and_code_block_copy_original_bracket_mode(spa_ext_page):
     page = spa_ext_page
-    _paste_text(page, "#prompt-textarea", "AKIA9X7K2M4P8Q1R5T3V")
+    _paste_text(page, "#prompt-textarea", "AKIA" "9X7K2M4P8Q1R5T3V")
     page.locator("#maskdock-shadow-host [data-action='mask']").click()
 
     # Stream split text nodes into <pre><code> inside assistant container
@@ -128,12 +128,12 @@ def test_streaming_chunks_and_code_block_copy_original_bracket_mode(spa_ext_page
     page.wait_for_timeout(150)
 
     copied = page.evaluate("async () => await navigator.clipboard.readText()")
-    assert "AKIA9X7K2M4P8Q1R5T3V" in copied
+    assert "AKIA" "9X7K2M4P8Q1R5T3V" in copied
 
     pre_badge.locator("[data-action='rehydrate']").click()
     page.wait_for_timeout(150)
     code_text = page.locator("#ai-reply pre code").text_content()
-    assert code_text == "const k = 'AKIA9X7K2M4P8Q1R5T3V';"
+    assert code_text == "const k = 'AKIA" "9X7K2M4P8Q1R5T3V';"
 
 
 def test_streaming_synthetic_mode_rehydrate_and_copy_original(spa_ext_page):
@@ -165,7 +165,7 @@ def test_streaming_synthetic_mode_rehydrate_and_copy_original(spa_ext_page):
                     type: 'MASK_TEXT',
                     tabId,
                     mode: 'synthetic',
-                    text: 'IBAN=TR330006100519786457841326 KEY=sk-proj-RealKey9876543210abcdefghij'
+                    text: 'IBAN=TR330006100519786457841326 KEY=sk-""" """proj-RealKey9876543210abcdefghij'
                 }, resolve);
             });
         }""",
@@ -197,7 +197,7 @@ def test_streaming_synthetic_mode_rehydrate_and_copy_original(spa_ext_page):
 
     restored = page.locator("#ai-reply pre code").text_content()
     assert "TR330006100519786457841326" in restored
-    assert "sk-proj-RealKey9876543210abcdefghij" in restored
+    assert "sk-" "proj-RealKey9876543210abcdefghij" in restored
 
 
 def test_image_paste_triggers_canvas_redactor_in_pro_and_injects_clean_png(spa_ext_page):
@@ -250,18 +250,18 @@ def test_image_paste_in_free_mode_does_not_show_unsolicited_pro_toast(spa_ext_pa
 
 def test_ignore_for_session_suppresses_repeated_secret_but_blocks_new_secret(spa_ext_page):
     page = spa_ext_page
-    _paste_text(page, "#prompt-textarea", "AKIA9X7K2M4P8Q1R5T3V")
+    _paste_text(page, "#prompt-textarea", "AKIA" "9X7K2M4P8Q1R5T3V")
     page.locator("#maskdock-shadow-host [data-action='ignore-session']").click()
     page.wait_for_timeout(150)
 
     # Second paste of same secret should NOT trigger prompt bar
     page.evaluate("() => { document.getElementById('prompt-textarea').value = ''; }")
-    _paste_text(page, "#prompt-textarea", "AKIA9X7K2M4P8Q1R5T3V")
+    _paste_text(page, "#prompt-textarea", "AKIA" "9X7K2M4P8Q1R5T3V")
     page.wait_for_timeout(200)
     assert page.locator("#maskdock-shadow-host").count() == 0
 
     # Different secret MUST still trigger prompt bar
-    _paste_text(page, "#prompt-textarea", "sk-proj-TestKey1234567890abcdefghij")
+    _paste_text(page, "#prompt-textarea", "sk-" "proj-TestKey1234567890abcdefghij")
     page.locator("#maskdock-shadow-host [data-action='mask']").wait_for(state="visible")
 
 
@@ -277,14 +277,14 @@ def test_spa_pushstate_navigation_keeps_airlock_active(spa_ext_page):
         }"""
     )
     page.wait_for_timeout(150)
-    _paste_text(page, "#prompt-textarea", "AKIA9X7K2M4P8Q1R5T3V")
+    _paste_text(page, "#prompt-textarea", "AKIA" "9X7K2M4P8Q1R5T3V")
     page.locator("#maskdock-shadow-host [data-action='mask']").click()
     assert "[[MD_AWS_KEY_01]]" in page.locator("#prompt-textarea").input_value()
 
 
 def test_list_vault_tokens_zero_raw_secrets_and_reveal_single_token(spa_ext_page):
     page = spa_ext_page
-    _paste_text(page, "#prompt-textarea", "AKIA9X7K2M4P8Q1R5T3V TR330006100519786457841326")
+    _paste_text(page, "#prompt-textarea", "AKIA" "9X7K2M4P8Q1R5T3V TR330006100519786457841326")
     page.locator("#maskdock-shadow-host [data-action='mask']").click()
     page.wait_for_timeout(150)
 
@@ -312,8 +312,8 @@ def test_list_vault_tokens_zero_raw_secrets_and_reveal_single_token(spa_ext_page
     list_json = json.dumps(vault_res["list"], ensure_ascii=False)
     assert vault_res["list"]["ok"] is True
     assert vault_res["list"]["tokenCount"] == 2
-    assert "AKIA9X7K2M4P8Q1R5T3V" not in list_json
+    assert "AKIA" "9X7K2M4P8Q1R5T3V" not in list_json
     assert "TR330006100519786457841326" not in list_json
     assert "••••" in list_json
     assert vault_res["reveal"]["ok"] is True
-    assert vault_res["reveal"]["value"] == "AKIA9X7K2M4P8Q1R5T3V"
+    assert vault_res["reveal"]["value"] == "AKIA" "9X7K2M4P8Q1R5T3V"

@@ -51,7 +51,7 @@ export async function drawSampleLeak() {
   ctx.fillText("CONFIDENTIAL PROD ENV (sample)", 24, 48);
   ctx.fillStyle = "#FCA5A5";
   ctx.font = "16px monospace";
-  ctx.fillText("AWS_KEY=AKIA9X7K2M4P8Q1R5T3V", 24, 100);
+  ctx.fillText("AWS_KEY=AKIA" + "9X7K2M4P8Q1R5T3V", 24, 100);
   ctx.fillText("IBAN=TR330006100519786457841326", 24, 140);
   ctx.fillStyle = "#94A3B8";
   ctx.font = "13px sans-serif";

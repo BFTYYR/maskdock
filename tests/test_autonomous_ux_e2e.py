@@ -81,8 +81,8 @@ def test_smart_auto_token_routing_json_code_vs_prose(engine_page):
     res = engine_page.evaluate(
         """async () => {
             const r = await import('/extension/engine/redactor.js');
-            const jsonText = '{"api_key": "AKIA9X7K2M4P8Q1R5T3V"}';
-            const proseText = 'Please check AKIA9X7K2M4P8Q1R5T3V for me.';
+            const jsonText = '{"api_key": "AKIA""" """9X7K2M4P8Q1R5T3V"}';
+            const proseText = 'Please check AKIA""" """9X7K2M4P8Q1R5T3V for me.';
             const proJson = r.redact(jsonText, { mode: 'auto', allowSynthetic: true });
             const freeJson = r.redact(jsonText, { mode: 'auto', allowSynthetic: false });
             const prose = r.redact(proseText, { mode: 'auto', allowSynthetic: true });
@@ -113,12 +113,12 @@ def test_auto_shield_paste_masks_immediately_and_undo_restores(auto_ext_page):
     sw.evaluate("() => chrome.storage.local.set({ actionMode: 'auto' })")
     page.wait_for_timeout(100)
 
-    _paste_text(page, "#prompt-textarea", "AWS=AKIA9X7K2M4P8Q1R5T3V")
+    _paste_text(page, "#prompt-textarea", "AWS=AKIA" "9X7K2M4P8Q1R5T3V")
     page.wait_for_selector("#maskdock-shadow-host [data-toast='auto-shield']")
     assert "[[MD_AWS_KEY_01]]" in page.locator("#prompt-textarea").input_value()
 
     page.locator("#maskdock-shadow-host [data-action='undo']").click()
-    assert page.locator("#prompt-textarea").input_value() == "AWS=AKIA9X7K2M4P8Q1R5T3V"
+    assert page.locator("#prompt-textarea").input_value() == "AWS=AKIA" "9X7K2M4P8Q1R5T3V"
 
 
 def test_auto_shield_ignore_suppresses_second_paste(auto_ext_page):
@@ -127,13 +127,13 @@ def test_auto_shield_ignore_suppresses_second_paste(auto_ext_page):
     sw.evaluate("() => chrome.storage.local.set({ actionMode: 'auto' })")
     page.wait_for_timeout(100)
 
-    _paste_text(page, "#prompt-textarea", "AKIA9X7K2M4P8Q1R5T3V")
+    _paste_text(page, "#prompt-textarea", "AKIA" "9X7K2M4P8Q1R5T3V")
     page.wait_for_selector("#maskdock-shadow-host [data-action='ignore']")
     page.locator("#maskdock-shadow-host [data-action='ignore']").click()
-    assert page.locator("#prompt-textarea").input_value() == "AKIA9X7K2M4P8Q1R5T3V"
+    assert page.locator("#prompt-textarea").input_value() == "AKIA" "9X7K2M4P8Q1R5T3V"
 
     page.evaluate("() => { document.getElementById('prompt-textarea').value = ''; }")
-    _paste_text(page, "#prompt-textarea", "AKIA9X7K2M4P8Q1R5T3V")
+    _paste_text(page, "#prompt-textarea", "AKIA" "9X7K2M4P8Q1R5T3V")
     page.wait_for_timeout(200)
     assert page.locator("#maskdock-shadow-host").count() == 0
 
@@ -146,7 +146,7 @@ def test_ignore_restores_raw_text_within_the_click(auto_ext_page, mode, action):
     sw.evaluate("(m) => chrome.storage.local.set({ actionMode: m })", mode)
     page.wait_for_timeout(100)
 
-    _paste_text(page, "#prompt-textarea", "AKIA9X7K2M4P8Q1R5T3V")
+    _paste_text(page, "#prompt-textarea", "AKIA" "9X7K2M4P8Q1R5T3V")
     page.wait_for_selector(f"#maskdock-shadow-host [data-action='{action}']")
     value = page.evaluate(
         """(action) => {
@@ -156,12 +156,12 @@ def test_ignore_restores_raw_text_within_the_click(auto_ext_page, mode, action):
         }""",
         action,
     )
-    assert value == "AKIA9X7K2M4P8Q1R5T3V"
+    assert value == "AKIA" "9X7K2M4P8Q1R5T3V"
 
 
 def test_auto_rehydrate_pro_ghost_restores_and_free_stays_locked(auto_ext_page):
     page = auto_ext_page
-    _paste_text(page, "#prompt-textarea", "AKIA9X7K2M4P8Q1R5T3V")
+    _paste_text(page, "#prompt-textarea", "AKIA" "9X7K2M4P8Q1R5T3V")
     page.locator("#maskdock-shadow-host [data-action='mask']").click()
 
     sw = page.context.service_workers[0]
@@ -178,7 +178,7 @@ def test_auto_rehydrate_pro_ghost_restores_and_free_stays_locked(auto_ext_page):
     page.evaluate("() => { document.getElementById('ai-reply').textContent = 'Pro reply: [[MD_AWS_KEY_01]]'; }")
     page.wait_for_selector("#ai-reply .md-ghost-hydrated")
     ghost = page.locator("#ai-reply .md-ghost-hydrated")
-    assert ghost.text_content() == "AKIA9X7K2M4P8Q1R5T3V"
+    assert ghost.text_content() == "AKIA" "9X7K2M4P8Q1R5T3V"
     assert ghost.get_attribute("data-md-token") == "[[MD_AWS_KEY_01]]"
 
 

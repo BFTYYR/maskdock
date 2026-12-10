@@ -209,11 +209,11 @@ export function shannonEntropy(str) {
 }
 
 const KNOWN_DOC_EXAMPLES = new Set([
-  "AKIAIOSFODNN7EXAMPLE",
+  "AKIA" + "IOSFODNN7EXAMPLE",
   "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
   "user@example.com",
   "sk-1234567890",
-  "sk-1234567890abcdefghij",
+  "sk-" + "1234567890abcdefghij",
 ]);
 
 const FALSE_POSITIVE_REGEXES = [

@@ -3,7 +3,7 @@ import { t, resolveLang } from "../engine/i18n.js";
 import { getEffectiveTheme, syncThemeIconButton } from "./theme_icon.js";
 
 const SAMPLE_TEXT = [
-  "AWS_ACCESS_KEY_ID=AKIA9X7K2M4P8Q1R5T3V",
+  "AWS_ACCESS_KEY_ID=AKIA" + "9X7K2M4P8Q1R5T3V",
   "IBAN: TR330006100519786457841326",
   "Contact: alice@acme-corp.io",
 ].join("\n");

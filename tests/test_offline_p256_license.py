@@ -114,5 +114,5 @@ def test_keygen_refuses_every_location_inside_the_repository(tmp_path, capsys):
     assert outside["kty"] == "EC"
     with pytest.raises(FileExistsError):
         li.keygen_to_dir(tmp_path / "keys")
-    tracked = subprocess.run(["git", "ls-files"], cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    tracked = subprocess.run(["git", "ls-files"], cwd=REPO_ROOT, capture_output=True, text=True, check=True, timeout=30).stdout.splitlines()
     assert not [name for name in tracked if name.endswith((".pem", ".key", ".p8"))]

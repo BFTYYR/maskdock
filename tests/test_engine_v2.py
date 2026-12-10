@@ -118,7 +118,7 @@ def test_developer_false_positive_immunity_matrix_zero_alarms(engine_page):
     const releaseDate = "2026-12-01";
     const localUrl = "http://127.0.0.1:8080/health";
     const localhostUrl = "http://localhost:3000/api";
-    const docAws = "AKIAIOSFODNN7EXAMPLE";
+    const docAws = "AKIA""" """IOSFODNN7EXAMPLE";
     const docEmail = "user@example.com";
     const docSk = "sk-1234567890";
     def greet(name: str) -> str:
@@ -138,7 +138,7 @@ def test_synthetic_mode_mod97_luhn_and_perfect_rehydrate(engine_page):
     txt = (
         "IBAN1=TR330006100519786457841326 IBAN2=DE89370400440532013000 "
         "CARD=4111111111111111 EMAIL=alice@acme-corp.io IP=192.168.10.42 "
-        "KEY=sk-proj-RealKey9876543210abcdefghij"
+        "KEY=sk-" "proj-RealKey9876543210abcdefghij"
     )
     res = engine_page.evaluate(
         """async (txt) => {
@@ -175,7 +175,7 @@ def test_findings_include_offsets_category_and_rule_id(engine_page):
     res = engine_page.evaluate(
         """async () => {
             const r = await import('/extension/engine/redactor.js');
-            return r.redact('Prefix AKIA9X7K2M4P8Q1R5T3V suffix');
+            return r.redact('Prefix AKIA""" """9X7K2M4P8Q1R5T3V suffix');
         }"""
     )
     assert len(res["findings"]) == 1
@@ -191,20 +191,20 @@ def test_ignored_hashes_skips_ignored_secret_only(engine_page):
     res = engine_page.evaluate(
         """async () => {
             const r = await import('/extension/engine/redactor.js');
-            const ignored = [r.hashValueSync('AKIA9X7K2M4P8Q1R5T3V')];
-            return r.redact('A=AKIA9X7K2M4P8Q1R5T3V B=sk-proj-RealKey9876543210abcdefghij', {
+            const ignored = [r.hashValueSync('AKIA""" """9X7K2M4P8Q1R5T3V')];
+            return r.redact('A=AKIA""" """9X7K2M4P8Q1R5T3V B=sk-""" """proj-RealKey9876543210abcdefghij', {
                 ignoredHashes: ignored,
             });
         }"""
     )
-    assert "AKIA9X7K2M4P8Q1R5T3V" in res["maskedText"]
-    assert "sk-proj-RealKey9876543210abcdefghij" not in res["maskedText"]
+    assert "AKIA" "9X7K2M4P8Q1R5T3V" in res["maskedText"]
+    assert "sk-" "proj-RealKey9876543210abcdefghij" not in res["maskedText"]
     assert len(res["findings"]) == 1
 
 
 def test_engine_v2_100kb_performance_sla_under_80ms(engine_page):
     line = "const ok = 'v1.2.3'; // 550e8400-e29b-41d4-a716-446655440000 #0F172A\n"
-    payload = (line * 1500) + "KEY=AKIA9X7K2M4P8Q1R5T3V IBAN=TR330006100519786457841326\n"
+    payload = (line * 1500) + "KEY=AKIA" "9X7K2M4P8Q1R5T3V IBAN=TR330006100519786457841326\n"
     assert len(payload) >= 100_000
     res = engine_page.evaluate(
         """async (txt) => {

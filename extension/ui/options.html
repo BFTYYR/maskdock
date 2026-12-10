@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="md-page">
-  <main class="md-stack" style="gap: 16px;">
+  <main class="md-stack md-st-gap-16px">
     <header class="md-row">
       <div class="md-row-tight">
         <img class="md-brand-logo" src="../icons/logo.svg" width="28" height="28" alt="" aria-hidden="true">
@@ -37,7 +37,7 @@
         <button type="button" id="nav-license" class="md-nav-link" role="tab" aria-selected="false" aria-controls="sec-license" data-tab="license">License &amp; Pro</button>
       </nav>
 
-      <div class="md-stack" style="gap: 14px;">
+      <div class="md-stack md-st-gap-14px">
         <!-- Tab 1: General & Detection -->
         <section id="sec-rules" class="md-card md-stack" role="tabpanel" aria-labelledby="nav-rules" data-tab="rules">
           <div>
@@ -95,7 +95,7 @@
           <p id="msg-profile" class="md-subtitle" hidden></p>
           <p id="profile-summary" class="md-subtitle"></p>
 
-          <hr style="border: none; border-top: 1px solid var(--md-border); width: 100%; margin: 4px 0;">
+          <hr class="md-st-9007b8">
 
           <div class="md-row">
             <div>
@@ -105,7 +105,7 @@
             <span id="badge-dict-limit" class="md-pill">0 / 5 (Free)</span>
           </div>
           <div class="md-row">
-            <input type="text" id="inp-custom-term" class="md-input" style="flex: 1; min-width: 180px;" placeholder="e.g., Acme Holding Inc. or Project Falcon">
+            <input type="text" id="inp-custom-term" class="md-input md-st-flex-1-min-width-180px" placeholder="e.g., Acme Holding Inc. or Project Falcon">
             <button type="button" id="btn-add-term" class="md-btn">Add</button>
           </div>
           <p id="msg-custom-term" class="md-subtitle" hidden></p>
@@ -121,7 +121,7 @@
           </div>
           <p id="sec-sites-desc" class="md-subtitle">Add custom internal AI or SaaS domains (requests one-time browser permission only when you click Add).</p>
           <div class="md-row">
-            <input type="text" id="inp-custom-domain" class="md-input" style="flex: 1; min-width: 180px;" placeholder="e.g., chat.internal.corp">
+            <input type="text" id="inp-custom-domain" class="md-input md-st-flex-1-min-width-180px" placeholder="e.g., chat.internal.corp">
             <button type="button" id="btn-add-domain" class="md-btn md-btn-ghost">Add Domain</button>
           </div>
           <p id="msg-domain" class="md-subtitle" hidden></p>
@@ -194,8 +194,8 @@
           </div>
           <p id="sec-license-desc" class="md-subtitle">Two-path offline-first activation: (1) Offline ECDSA P-256 token (0 network), or (2) Polar.sh license key (requests one-time api.polar.sh permission only on click).</p>
           <div class="md-row">
-            <input type="text" id="inp-polar-key" class="md-input" style="flex: 2; min-width: 180px;" placeholder="Polar.sh License Key...">
-            <input type="text" id="inp-polar-org" class="md-input" style="flex: 1; min-width: 140px;" placeholder="Organization ID (optional)">
+            <input type="text" id="inp-polar-key" class="md-input md-st-flex-2-min-width-180px" placeholder="Polar.sh License Key...">
+            <input type="text" id="inp-polar-org" class="md-input md-st-flex-1-min-width-140px" placeholder="Organization ID (optional)">
             <button type="button" id="btn-activate-polar" class="md-btn">Activate with Polar Key</button>
           </div>
           <textarea id="txt-license" class="md-textarea" placeholder="Paste offline ECDSA P-256 token (base64urlPayload.base64urlSig)..."></textarea>

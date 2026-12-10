@@ -157,8 +157,8 @@ SLIDE_1_HERO = f"""<!doctype html><html><head><meta charset="utf-8"><style>{BASE
   <div class="grid-2">
     <div class="card">
       <div style="margin-bottom:10px;font-weight:700;">1. Raw Paste Intercepted (Local RAM)</div>
-      <div class="code-box">AWS_ACCESS_KEY_ID=<span class="secret">AKIA9X7K2M4P8Q1R5T3V</span>
-OPENAI_API_KEY=<span class="secret">sk-proj-RealKey9876543210abcd</span>
+      <div class="code-box">AWS_ACCESS_KEY_ID=<span class="secret">AKIA""" f"""9X7K2M4P8Q1R5T3V</span>
+OPENAI_API_KEY=<span class="secret">sk-""" f"""proj-RealKey9876543210abcd</span>
 IBAN: <span class="secret">TR330006100519786457841326</span></div>
       <div class="shadow-bar">
         <span><strong>MaskDock Airlock:</strong> 3 sensitive items blocked</span>

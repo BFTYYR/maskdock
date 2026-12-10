@@ -11,12 +11,12 @@
 <body class="md-popup">
   <main class="md-stack">
     <header class="md-row md-popup-header">
-      <div class="md-row-tight" style="flex-wrap: nowrap;">
+      <div class="md-row-tight md-st-nowrap">
         <img class="md-brand-logo" src="../icons/logo.svg" width="24" height="24" alt="" aria-hidden="true">
         <strong class="md-title">MaskDock</strong>
         <span id="badge-plan" class="md-pill">FREE</span>
       </div>
-      <div class="md-row-tight" style="flex-wrap: nowrap;">
+      <div class="md-row-tight md-st-nowrap">
         <button type="button" id="btn-lang" class="md-btn md-btn-ghost md-btn-sm" aria-label="Switch Language">EN</button>
         <button type="button" id="btn-theme" class="md-btn md-btn-ghost md-btn-icon" aria-label="Toggle theme" title="Toggle theme">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -48,7 +48,7 @@
 
     <!-- Tab 1: Shield -->
     <section id="panel-shield" class="md-card md-stack" role="tabpanel" aria-labelledby="tab-btn-shield">
-      <div class="md-stack" style="gap: 6px;">
+      <div class="md-stack md-st-gap-6px">
         <span id="lbl-action-mode" class="md-subtitle">Action Mode</span>
         <div class="md-segmented" role="group" aria-label="Action Mode">
           <button type="button" id="seg-action-review" class="md-seg-btn" aria-pressed="true" data-action-mode="review">Review</button>
@@ -57,7 +57,7 @@
         <p id="hint-action-mode" class="md-mode-hint"></p>
       </div>
 
-      <div class="md-stack" style="gap: 6px;">
+      <div class="md-stack md-st-gap-6px">
         <span id="lbl-token-mode" class="md-subtitle">Token Format</span>
         <div class="md-segmented" role="group" aria-label="Token Format">
           <button type="button" id="seg-tok-auto" class="md-seg-btn" aria-pressed="false" data-token-mode="auto">Auto</button>
@@ -78,15 +78,15 @@
           <div id="lbl-stat-vault" class="md-stat-label">RAM Vault Items</div>
         </div>
       </div>
-      <div id="lbl-layers-summary" class="md-subtitle" style="text-align: center;">55+ Rules · Office Airlock · Canvas EXIF</div>
+      <div id="lbl-layers-summary" class="md-subtitle md-st-text-align-center">55+ Rules · Office Airlock · Canvas EXIF</div>
     </section>
 
     <!-- Tab 2: Vault -->
     <section id="panel-vault" class="md-card md-stack" role="tabpanel" aria-labelledby="tab-btn-vault" hidden>
       <div id="vault-list" class="md-vault-list"></div>
-      <p id="vault-empty" class="md-subtitle" style="text-align: center; padding: 12px 0;">No active tokens in this tab's RAM vault.</p>
+      <p id="vault-empty" class="md-subtitle md-st-text-align-center-padding-12px-0">No active tokens in this tab's RAM vault.</p>
       <div class="md-row">
-        <button type="button" id="btn-export-receipt" class="md-btn md-btn-ghost md-btn-sm" style="flex: 1;">Export Privacy Receipt</button>
+        <button type="button" id="btn-export-receipt" class="md-btn md-btn-ghost md-btn-sm md-st-flex-1">Export Privacy Receipt</button>
         <button type="button" id="btn-clear-vault" class="md-btn md-btn-danger md-btn-sm">Wipe RAM Vault</button>
       </div>
     </section>
@@ -95,7 +95,7 @@
     <section id="panel-quick" class="md-card md-stack" role="tabpanel" aria-labelledby="tab-btn-quick" hidden>
       <textarea id="txt-quick-test" class="md-textarea" placeholder="Paste API keys, IBANs, credit cards, or .env lines to test locally..."></textarea>
       <div class="md-row">
-        <button type="button" id="btn-quick-test" class="md-btn" style="flex: 1;">Scan &amp; Mask</button>
+        <button type="button" id="btn-quick-test" class="md-btn md-st-flex-1">Scan &amp; Mask</button>
         <button type="button" id="btn-copy-masked" class="md-btn md-btn-ghost" hidden>Copy Masked</button>
       </div>
       <div id="quick-badges" class="md-chip-list" hidden></div>

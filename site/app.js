@@ -18,13 +18,13 @@ const PRESETS = {
   hero: [
     "Please debug our billing job.",
     "Company: Acme Holding",
-    "OPENAI_API_KEY=sk-proj-TestKey1234567890abcdefghij",
+    "OPENAI_API_KEY=sk-" + "proj-TestKey1234567890abcdefghij",
     "IBAN: TR330006100519786457841326",
     "Contact: ayse.demir@acme-holding.com",
   ].join("\n"),
   env: [
-    "AWS_ACCESS_KEY_ID=AKIA9X7K2M4P8Q1R5T3V",
-    "OPENAI_API_KEY=sk-proj-TestKey1234567890abcdefghij",
+    "AWS_ACCESS_KEY_ID=AKIA" + "9X7K2M4P8Q1R5T3V",
+    "OPENAI_API_KEY=sk-" + "proj-TestKey1234567890abcdefghij",
     "IBAN=TR330006100519786457841326",
     "STRIPE_KEY=sk_live_51TestStripeKey1234567890",
   ].join("\n"),

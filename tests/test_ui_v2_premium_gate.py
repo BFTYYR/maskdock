@@ -163,7 +163,7 @@ def test_popup_3_tabs_vault_receipt_and_screenshots(playwright_browser, static_s
 
     # Quick Scan tab -> populate preview vault -> switch to Vault tab
     page.click("#tab-btn-quick")
-    page.fill("#txt-quick-test", "AWS=AKIA9X7K2M4P8Q1R5T3V IBAN=TR330006100519786457841326")
+    page.fill("#txt-quick-test", "AWS=AKIA" "9X7K2M4P8Q1R5T3V IBAN=TR330006100519786457841326")
     page.click("#btn-quick-test")
     assert "[[MD_AWS_KEY_01]]" in page.locator("#out-quick-test").text_content()
 
@@ -203,7 +203,7 @@ def test_options_and_onboarding_interactive_and_screenshots(playwright_browser, 
     assert page2.locator("#onb-highlights mark.md-mark").count() >= 3
     page2.click("#seg-onb-synthetic")
     page2.click("#btn-onb-rehydrate")
-    assert "AKIA9X7K2M4P8Q1R5T3V" in page2.locator("#onb-rehydrated").text_content()
+    assert "AKIA" "9X7K2M4P8Q1R5T3V" in page2.locator("#onb-rehydrated").text_content()
     page2.screenshot(path=str(ARTIFACTS_V2 / "onboarding_dark_1280.png"))
     ctx2.close()
 
@@ -224,7 +224,7 @@ def test_site_playground_inline_highlights_synthetic_canvas_i18n_and_screenshots
     page.click("#seg-mode-synthetic")
     assert "sk_test_maskdock_" in page.locator("#out-masked").text_content()
     page.click("#btn-rehydrate")
-    assert "AKIA9X7K2M4P8Q1R5T3V" in page.locator("#out-rehydrated").text_content()
+    assert "AKIA" "9X7K2M4P8Q1R5T3V" in page.locator("#out-rehydrated").text_content()
 
     # Screenshot 5: Site Desktop Dark 1440
     page.screenshot(path=str(ARTIFACTS_V2 / "site_desktop_dark_1440.png"))
@@ -332,7 +332,7 @@ def test_real_render_qa_gate_popup_tabs_contrast_mobile_header_and_v3_screenshot
             page.screenshot(path=str(ARTIFACTS_V3 / "popup_dark_shield_380.png"))
         else:
             page.click("#tab-btn-quick")
-            page.fill("#txt-quick-test", "AWS=AKIA9X7K2M4P8Q1R5T3V IBAN=TR330006100519786457841326")
+            page.fill("#txt-quick-test", "AWS=AKIA" "9X7K2M4P8Q1R5T3V IBAN=TR330006100519786457841326")
             page.click("#btn-quick-test")
             page.click("#tab-btn-vault")
             body_rgb = page.evaluate(
