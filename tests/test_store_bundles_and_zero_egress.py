@@ -73,7 +73,7 @@ def test_manifests_per_browser_and_strict_csp(tmp_path):
 
 def test_manifest_gate_rejects_unsafe_csp_and_missing_background():
     good = json.loads((REPO_ROOT / "extension" / "manifest.json").read_text(encoding="utf-8"))
-    bundles.check_manifest(good, "chrome")
+    assert bundles.check_manifest(good, "chrome") is None
     for csp in ("script-src 'self' 'unsafe-eval'; object-src 'none'; base-uri 'none'; connect-src 'none'",
                 "script-src 'self' https://cdn.example; object-src 'none'; base-uri 'none'; connect-src 'none'",
                 "script-src 'self'; object-src 'none'; base-uri 'none'"):
