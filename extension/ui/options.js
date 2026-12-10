@@ -1,8 +1,6 @@
 import {
   CHECKOUT_URL,
   FREE_CUSTOM_TERMS_LIMIT,
-  POLAR_ORIGIN_PATTERN,
-  activatePolarLicense,
   checkCustomTermLimit,
   checkFeatureGate,
   resolveEntitlements,
@@ -173,9 +171,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const msgReceipt = document.getElementById("msg-receipt");
   const txtLicense = document.getElementById("txt-license");
   const btnVerifyLicense = document.getElementById("btn-verify-license");
-  const inpPolarKey = document.getElementById("inp-polar-key");
-  const inpPolarOrg = document.getElementById("inp-polar-org");
-  const btnActivatePolar = document.getElementById("btn-activate-polar");
+  const btnClearLicense = document.getElementById("btn-clear-license");
+  const licenseSummary = document.getElementById("license-summary");
   const lnkUpgradePro = document.getElementById("lnk-upgrade-pro");
   const badgeLicense = document.getElementById("badge-license");
   const msgLicense = document.getElementById("msg-license");
@@ -253,9 +250,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     document.getElementById("sec-license-title").textContent = t("secLicenseTitle", {}, lang);
     document.getElementById("sec-license-desc").textContent = t("secLicenseDesc", {}, lang);
-    inpPolarKey.placeholder = t("phPolarKey", {}, lang);
-    inpPolarOrg.placeholder = t("phPolarOrg", {}, lang);
-    btnActivatePolar.textContent = t("btnActivatePolar", {}, lang);
+    btnClearLicense.textContent = t("btnClearLicense", {}, lang);
     txtLicense.placeholder = t("phEcdsaToken", {}, lang);
     btnVerifyLicense.textContent = t("btnVerifyEcdsa", {}, lang);
     lnkUpgradePro.textContent = t("btnUpgradePro", {}, lang);
@@ -263,9 +258,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     syncThemeIconButton(btnTheme, lang);
   }
 
+  function licenseReason(code) {
+    const key = "licReason_" + code;
+    const text = t(key, {}, lang);
+    return text === key ? t("licReason_INVALID", {}, lang) : text;
+  }
+
+  function renderLicenseSummary() {
+    const info = currentEntitlements.license;
+    if (!info) {
+      licenseSummary.textContent = t("licenseNone", {}, lang);
+      btnClearLicense.disabled = !state.licenseToken;
+      return;
+    }
+    const expires = info.exp === null ? t("licenseNever", {}, lang) : new Date(info.exp * 1000).toISOString().slice(0, 10);
+    licenseSummary.textContent = t("licenseSummary", { plan: info.plan, seats: info.seats, expires }, lang);
+    btnClearLicense.disabled = false;
+  }
+
   async function refreshEntitlementsUI() {
     const proLicense = state.proLicense || (state.licenseToken ? { source: "ecdsa", token: state.licenseToken } : null);
     currentEntitlements = await resolveEntitlements({ proLicense });
+    renderLicenseSummary();
 
     if (currentEntitlements.isPro) {
       badgeLicense.className = "md-pill";
@@ -544,40 +558,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else if (currentEntitlements.isPro) {
       msgLicense.textContent = t("msgLicenseEcdsaOk", {}, lang);
     } else {
+      const code = currentEntitlements.licenseCode;
       badgeLicense.className = "md-pill crit";
       badgeLicense.textContent = t("badgeInvalidLicense", {}, lang);
-      msgLicense.textContent = t("msgLicenseEcdsaFail", {}, lang);
+      msgLicense.textContent = t("msgLicenseRejected", { code, reason: licenseReason(code) }, lang);
     }
   });
 
-  btnActivatePolar.addEventListener("click", async () => {
-    const key = (inpPolarKey?.value || "").trim();
-    const org = (inpPolarOrg?.value || "").trim();
-    if (!key) {
-      msgLicense.textContent = t("msgPolarEmpty", {}, lang);
-      return;
-    }
-
-    if (typeof chrome !== "undefined" && chrome.permissions?.request) {
-      const granted = await chrome.permissions.request({ origins: [POLAR_ORIGIN_PATTERN] });
-      if (!granted) {
-        msgLicense.textContent = t("msgPolarDenied", {}, lang);
-        return;
-      }
-    }
-
-    const fetchImpl = window.__maskdockFetchImpl || fetch;
-    const res = await activatePolarLicense({ key, organizationId: org, fetchImpl, lang });
-    if (!res.ok) {
-      badgeLicense.className = "md-pill crit";
-      badgeLicense.textContent = t("badgePolarRejected", {}, lang);
-      msgLicense.textContent = res.reason;
-      return;
-    }
-
-    state.proLicense = res.record;
+  btnClearLicense.addEventListener("click", async () => {
+    txtLicense.value = "";
+    state.licenseToken = "";
+    state.proLicense = null;
     await saveOptions(state);
     await refreshEntitlementsUI();
-    msgLicense.textContent = t("msgPolarOk", {}, lang);
+    msgLicense.textContent = t("msgLicenseCleared", {}, lang);
   });
 });

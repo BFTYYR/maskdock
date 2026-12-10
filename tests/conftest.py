@@ -6,6 +6,7 @@ import shutil
 import socketserver
 import sys
 import threading
+import types
 from pathlib import Path
 
 import pytest
@@ -93,3 +94,21 @@ def unlock_pro(test_license):
         return token
 
     return apply
+
+
+@pytest.fixture(scope="session")
+def licensed_extension(tmp_path_factory):
+    """A copy of extension/ that trusts a throwaway key, plus one signed Pro license for it (`.directory`, `.token`).
+
+    The real extension only trusts the vendor key, whose private half is never available to tests; real-browser tests load this copy instead.
+    """
+    sys.path.insert(0, str(REPO_ROOT / "tools"))
+    import license_issuer as li
+
+    base = tmp_path_factory.mktemp("licensed_extension")
+    directory = base / "extension"
+    shutil.copytree(REPO_ROOT / "extension", directory)
+    verifier = directory / "engine" / "license_verifier.js"
+    li.keygen_to_dir(base / "keys", embed=True, verifier=verifier)
+    token = li.issue_mdk1("pro", key_path=base / "keys" / li.MDK1_KEY_NAME, verifier=verifier)
+    return types.SimpleNamespace(directory=directory, token=token)

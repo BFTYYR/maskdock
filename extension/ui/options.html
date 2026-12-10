@@ -192,16 +192,13 @@
             <h2 id="sec-license-title" class="md-title">License &amp; Pro</h2>
             <span id="badge-license" class="md-pill warn">Free Tier</span>
           </div>
-          <p id="sec-license-desc" class="md-subtitle">Two-path offline-first activation: (1) Offline ECDSA P-256 token (0 network), or (2) Polar.sh license key (requests one-time api.polar.sh permission only on click).</p>
-          <div class="md-row">
-            <input type="text" id="inp-polar-key" class="md-input md-st-flex-2-min-width-180px" placeholder="Polar.sh License Key...">
-            <input type="text" id="inp-polar-org" class="md-input md-st-flex-1-min-width-140px" placeholder="Organization ID (optional)">
-            <button type="button" id="btn-activate-polar" class="md-btn">Activate with Polar Key</button>
-          </div>
-          <textarea id="txt-license" class="md-textarea" placeholder="Paste offline ECDSA P-256 token (base64urlPayload.base64urlSig)..."></textarea>
+          <p id="sec-license-desc" class="md-subtitle">Offline activation: paste your MDK1. license key. It is verified in your browser with ECDSA P-256; nothing is sent anywhere.</p>
+          <textarea id="txt-license" class="md-textarea" placeholder="Paste your MDK1. license key..."></textarea>
+          <p id="license-summary" class="md-subtitle" role="status">No license active.</p>
           <div class="md-row">
             <div class="md-row-tight">
               <button type="button" id="btn-verify-license" class="md-btn md-btn-ghost">Verify Offline Token</button>
+              <button type="button" id="btn-clear-license" class="md-btn md-btn-ghost">Clear License</button>
               <a id="lnk-upgrade-pro" class="md-btn md-btn-safe" target="_blank" rel="noopener noreferrer">Upgrade to Pro ($9 Launch)</a>
             </div>
             <span id="msg-license" class="md-subtitle"></span>

@@ -17,7 +17,7 @@ What it does:
 
 ## Privacy Policy Summary & URL
 - URL: https://maskdock.pages.dev/privacy.html
-- Summary: MaskDock collects, stores, and transmits no prompts, files, keys, or browsing history to external servers. Temporary token mappings stay in volatile RAM (`storage.session`) inside the extension and clear when the tab or browser closes. Local preferences stay in `storage.local`. Scoped host access covers 6 supported AI chat sites; optional all-site access (`optional_host_permissions`) is requested only when a user manually adds a custom domain or clicks license activation (`api.polar.sh`).
+- Summary: MaskDock collects, stores, and transmits no prompts, files, keys, or browsing history to external servers. Temporary token mappings stay in volatile RAM (`storage.session`) inside the extension and clear when the tab or browser closes. Local preferences stay in `storage.local`. Scoped host access covers 6 supported AI chat sites; optional all-site access (`optional_host_permissions`) is requested only when a user manually adds a custom domain.
 
 ## Test Notes for Reviewer
 No account or API key is needed to review MaskDock:

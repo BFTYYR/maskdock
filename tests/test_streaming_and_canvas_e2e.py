@@ -1,9 +1,7 @@
-import hashlib
 import json
 import shutil
 import struct
 import tempfile
-import time
 import zlib
 from pathlib import Path
 
@@ -45,15 +43,15 @@ def _make_tiny_png() -> bytes:
 
 
 @pytest.fixture()
-def spa_ext_page(playwright_instance):
+def spa_ext_page(playwright_instance, licensed_extension):
     user_data_dir = tempfile.mkdtemp(prefix="maskdock_tur4_e2e_")
     context = playwright_instance.chromium.launch_persistent_context(
         user_data_dir,
         channel="chromium",
         headless=True,
         args=[
-            f"--disable-extensions-except={EXT_DIR}",
-            f"--load-extension={EXT_DIR}",
+            f"--disable-extensions-except={licensed_extension.directory}",
+            f"--load-extension={licensed_extension.directory}",
         ],
         permissions=["clipboard-read", "clipboard-write"],
     )
@@ -64,28 +62,17 @@ def spa_ext_page(playwright_instance):
     page = context.pages[0] if context.pages else context.new_page()
     page.goto("https://chatgpt.com/c/initial", wait_until="domcontentloaded")
     page.wait_for_timeout(350)
+    page.pro_token = licensed_extension.token
     yield page
     context.close()
     shutil.rmtree(user_data_dir, ignore_errors=True)
 
 
 def _activate_pro_in_sw(page):
-    validated_at = int(time.time())
-    key = "MD-TUR4-PRO"
-    integrity_hash = hashlib.sha256(f"maskdock.polar.v1|{key}||{validated_at}".encode()).hexdigest()
     sw = page.context.service_workers[0]
     sw.evaluate(
         "(rec) => chrome.storage.local.set({ proLicense: rec })",
-        {
-            "source": "polar",
-            "key": key,
-            "organizationId": "",
-            "validatedAt": validated_at,
-            "status": "granted",
-            "tier": "pro",
-            "seats": 1,
-            "integrityHash": integrity_hash,
-        },
+        {"source": "ecdsa", "token": page.pro_token},
     )
 
 

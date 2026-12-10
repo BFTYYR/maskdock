@@ -4,7 +4,6 @@ import { redact, rehydrate, scanMatches, hashValueSync } from "./engine/redactor
 import { processFileBytes } from "./engine/file_airlock.js";
 import {
   CHECKOUT_URL,
-  activatePolarLicense,
   checkFeatureGate,
   resolveEntitlements,
 } from "./engine/entitlements.js";
@@ -219,17 +218,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return { ok: true, entitlements: ent };
       }
 
-      case "ACTIVATE_POLAR_LICENSE": {
-        const res = await activatePolarLicense({
-          key: message.key,
-          organizationId: message.organizationId || "",
-        });
-        if (!res.ok) {
-          return { ok: false, reason: res.reason };
-        }
-        await chrome.storage.local.set({ proLicense: res.record });
-        return { ok: true, entitlements: await getEntitlements(), record: res.record };
-      }
 
       case "SAVE_ECDSA_LICENSE": {
         const token = String(message.token || "").trim();

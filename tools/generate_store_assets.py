@@ -246,7 +246,7 @@ SLIDE_3_POPUP_VAULT = f"""<!doctype html><html><head><meta charset="utf-8"><styl
     </div>
   </div>
   <div class="footer">
-    <span>Offline ECDSA P-256 · One-Time Optional Polar.sh Activation</span>
+    <span>Offline ECDSA P-256 · Zero Egress · No Server</span>
     <span>WCAG AA Contrast Verified · EN / TR</span>
   </div>
 </div></body></html>"""

@@ -71,7 +71,7 @@ def _build_minimal_docx(paragraph_text: str) -> bytes:
 
 
 @pytest.fixture()
-def ext_page(playwright_instance):
+def ext_page(playwright_instance, licensed_extension):
     user_data_dir = tempfile.mkdtemp(prefix="maskdock_e2e_")
     captured_requests = []
 
@@ -80,8 +80,8 @@ def ext_page(playwright_instance):
         channel="chromium",
         headless=True,
         args=[
-            f"--disable-extensions-except={EXT_DIR}",
-            f"--load-extension={EXT_DIR}",
+            f"--disable-extensions-except={licensed_extension.directory}",
+            f"--load-extension={licensed_extension.directory}",
         ],
         permissions=["clipboard-read", "clipboard-write"],
     )
@@ -106,6 +106,7 @@ def ext_page(playwright_instance):
     page = context.pages[0] if context.pages else context.new_page()
     page.goto("https://chatgpt.com/mock-chat", wait_until="domcontentloaded")
     page.wait_for_function("() => document.documentElement.dataset.maskdockReady === '1'")
+    page.pro_token = licensed_extension.token
     yield page, captured_requests
     context.close()
 
@@ -254,24 +255,10 @@ def test_file_airlock_env_and_docx_upload_sanitized(ext_page, tmp_path):
     assert "[[MD_OPENAI_KEY_01]]" in uploaded_env
 
     # Activate Pro entitlement for Office (.docx/.xlsx) Airlock
-    import hashlib
-    import time
-    validated_at = int(time.time())
-    key = "MD-E2E-PRO"
-    integrity_hash = hashlib.sha256(f"maskdock.polar.v1|{key}||{validated_at}".encode()).hexdigest()
     sw = page.context.service_workers[0]
     sw.evaluate(
         "(rec) => chrome.storage.local.set({ proLicense: rec })",
-        {
-            "source": "polar",
-            "key": key,
-            "organizationId": "",
-            "validatedAt": validated_at,
-            "status": "granted",
-            "tier": "pro",
-            "seats": 1,
-            "integrityHash": integrity_hash,
-        },
+        {"source": "ecdsa", "token": page.pro_token},
     )
 
     docx_file = tmp_path / "secret.docx"

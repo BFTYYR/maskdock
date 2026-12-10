@@ -30,7 +30,7 @@ MaskDock is a **100% local, zero-cloud Manifest V3 privacy airlock** that preven
 - **`storage`:** Stores user preferences in `chrome.storage.local` and ephemeral token-to-secret maps in volatile `chrome.storage.session` (`TRUSTED_CONTEXTS`).
 - **`activeTab`:** Used only when opening the Popup to query the current tab's redaction counter, list masked vault previews, or wipe that tab's RAM vault.
 - **`host_permissions` (6 AI chat hosts):** Restricted strictly to `chatgpt.com`, `claude.ai`, `gemini.google.com`, `chat.deepseek.com`, `perplexity.ai`, and `copilot.microsoft.com`. Zero `<all_urls>`, `tabs`, `cookies`, or `history`.
-- **`optional_host_permissions` (`https://*/*`):** Requested one-time via `chrome.permissions.request()` ONLY when a Pro user explicitly adds a custom domain or clicks "Activate with Polar Key" (`https://api.polar.sh/*`).
+- **`optional_host_permissions` (`https://*/*`):** Requested one-time via `chrome.permissions.request()` ONLY when a Pro user explicitly adds a custom domain.
 
 ---
 

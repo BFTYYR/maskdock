@@ -67,8 +67,7 @@ belleğinde kalır ve yanıtta geri yüklenebilir.
 Zero-egress, offline privacy tool. The extension makes no network request of its own: extension pages run with `connect-src 'none'`, there is no
 analytics, no telemetry and no remote code, and no `eval` or `new Function`. Licenses are `MDK1.<payload>.<signature>` tokens signed with ECDSA P-256
 and verified entirely in the browser with `crypto.subtle.verify`, using only the public key embedded in `engine/license_verifier.js`; no license
-server exists. The package also contains a legacy, user-triggered license-key routine (`activatePolarLicense` in `engine/entitlements.js`); it is never
-called automatically and the policy above prevents it from reaching the network, so activation is offline only.
+server exists. Pasting a key in Settings, License & Pro, activates it instantly on the device; there is no other activation path.
 Test steps: open https://chatgpt.com/, paste `AWS_ACCESS_KEY_ID=` followed by an example key; the field shows a `[[MD_...]]` token instead of the key.
 
 ## Firefox source review (AMO)

@@ -100,53 +100,6 @@ def test_valid_ecdsa_p256_license_unlocks_pro_features_and_rejects_tamper(engine
     assert res["tampered"]["source"] == "free"
 
 
-def test_polar_activation_flow_success_and_rejection_in_options_ui(playwright_browser, static_server_url):
-    context = playwright_browser.new_context(locale="en-US", viewport={"width": 1024, "height": 800})
-    page = context.new_page()
-    page.goto(f"{static_server_url}/extension/ui/options.html", wait_until="networkidle")
-    page.click("#btn-lang")  # Switch to TR locale for Turkish badge assertions
-
-    page.evaluate(
-        """() => {
-            window.__maskdockFetchImpl = async (url, init) => {
-                const payload = JSON.parse(init.body || '{}');
-                if (payload.key === 'MD-VALID-2026') {
-                    return {
-                        ok: true,
-                        status: 200,
-                        json: async () => ({ status: 'granted', limit_activations: 2 }),
-                    };
-                }
-                return {
-                    ok: false,
-                    status: 404,
-                    json: async () => ({ detail: 'Not found' }),
-                };
-            };
-        }"""
-    )
-
-    # 1. Invalid key rejected
-    page.click("#nav-license")
-    page.fill("#inp-polar-key", "MD-INVALID-999")
-    page.click("#btn-activate-polar")
-    page.wait_for_function("() => document.getElementById('badge-license').textContent.includes('Reddedildi')")
-    assert "Ücretsiz" not in page.locator("#badge-license").text_content() or "Reddedildi" in page.locator("#badge-license").text_content()
-
-    # 2. Valid key activates Pro immediately and unlocks 6th custom term
-    page.fill("#inp-polar-key", "MD-VALID-2026")
-    page.fill("#inp-polar-org", "org_maskdock")
-    page.click("#btn-activate-polar")
-    page.wait_for_function("() => document.getElementById('badge-license').textContent.includes('Pro Aktif')")
-    assert "polar" in page.locator("#badge-license").text_content()
-
-    page.click("#nav-profiles")
-    for i in range(1, 7):
-        page.fill("#inp-custom-term", f"ProTerm{i}")
-        page.click("#btn-add-term")
-    assert page.locator("#list-custom-terms .md-chip").count() == 6
-    context.close()
-
 
 def test_xlsx_openpyxl_real_workbook_reads_sanitized_cells(engine_page):
     wb = openpyxl.Workbook()

@@ -44,7 +44,7 @@
       <li><strong>storage:</strong> Stores local user preferences in chrome.storage.local and ephemeral token maps in chrome.storage.session.</li>
       <li><strong>activeTab:</strong> Allows the popup to read current-tab redaction stats and clear the active tab's RAM vault on user click.</li>
       <li><strong>host_permissions (6 AI chat hosts only):</strong> Scoped strictly to chatgpt.com, claude.ai, gemini.google.com, chat.deepseek.com, perplexity.ai, and copilot.microsoft.com.</li>
-      <li><strong>optional_host_permissions (https://*/*):</strong> Never requested automatically. Requested one-time via chrome.permissions.request() only when a Pro user explicitly adds a custom domain or clicks Activate with Polar Key.</li>
+      <li><strong>optional_host_permissions (https://*/*):</strong> Never requested automatically. Requested one-time via chrome.permissions.request() only when a Pro user explicitly adds a custom domain.</li>
     </ul>
   </section>
 
@@ -59,11 +59,11 @@
   </section>
 
   <section class="md-card md-stack">
-    <h2 class="md-title">4. Network Use &amp; License Activation</h2>
+    <h2 class="md-title">4. Network Use &amp; Offline License Activation</h2>
     <p class="md-subtitle">
       Secret detection and sanitization make no network requests. Offline license tokens are verified inside the
-      browser. Only if you choose to activate with a Polar license key, the extension sends that key (and the
-      organization ID, if you enter one) to api.polar.sh to validate it. No prompts, files or secrets are sent.
+      browser. The extension has no network access at all: its pages run under a policy that forbids every outgoing connection (connect-src 'none'),
+      there is no license server and no telemetry. A license key is an ECDSA P-256 signed token (MDK1.) checked on your device; it is never sent anywhere.
     </p>
   </section>
 

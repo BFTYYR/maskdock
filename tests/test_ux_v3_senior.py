@@ -49,7 +49,7 @@ def test_turkish_options_copy_price_link_and_profile_summary(playwright_browser,
     page.goto(f"{static_server_url}/extension/ui/options.html", wait_until="networkidle")
     assert page.text_content("#nav-advanced").strip() == "Geli\u015fmi\u015f ve Kurumsal"
     assert page.eval_on_selector("#nav-advanced", "e => e.scrollWidth <= e.clientWidth")
-    assert page.text_content("#btn-activate-polar").strip() == "Polar Anahtar\u0131yla Etkinle\u015ftir"
+    assert page.text_content("#btn-clear-license").strip() == "Lisans\u0131 Temizle"
     assert "$9" in page.text_content("#lnk-upgrade-pro")
     assert page.get_attribute("#lnk-upgrade-pro", "href") == PRICING
     page.click("#nav-profiles")

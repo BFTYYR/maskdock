@@ -1,7 +1,5 @@
-import hashlib
 import shutil
 import tempfile
-import time
 from pathlib import Path
 
 import pytest
@@ -21,15 +19,15 @@ MOCK_HTML = """<!doctype html>
 
 
 @pytest.fixture()
-def auto_ext_page(playwright_instance):
+def auto_ext_page(playwright_instance, licensed_extension):
     user_data_dir = tempfile.mkdtemp(prefix="maskdock_tur7_")
     context = playwright_instance.chromium.launch_persistent_context(
         user_data_dir,
         channel="chromium",
         headless=True,
         args=[
-            f"--disable-extensions-except={EXT_DIR}",
-            f"--load-extension={EXT_DIR}",
+            f"--disable-extensions-except={licensed_extension.directory}",
+            f"--load-extension={licensed_extension.directory}",
         ],
     )
     context.route(
@@ -39,6 +37,7 @@ def auto_ext_page(playwright_instance):
     page = context.pages[0] if context.pages else context.new_page()
     page.goto("https://chatgpt.com/mock-auto", wait_until="domcontentloaded")
     page.wait_for_function("() => document.documentElement.dataset.maskdockReady === '1'")
+    page.pro_token = licensed_extension.token
     yield page
     context.close()
     shutil.rmtree(user_data_dir, ignore_errors=True)
@@ -58,22 +57,10 @@ def _paste_text(page, selector: str, text: str):
 
 
 def _activate_pro(page):
-    validated_at = int(time.time())
-    key = "MD-TUR7-PRO"
-    ih = hashlib.sha256(f"maskdock.polar.v1|{key}||{validated_at}".encode()).hexdigest()
     sw = page.context.service_workers[0]
     sw.evaluate(
         "(rec) => chrome.storage.local.set({ proLicense: rec })",
-        {
-            "source": "polar",
-            "key": key,
-            "organizationId": "",
-            "validatedAt": validated_at,
-            "status": "granted",
-            "tier": "pro",
-            "seats": 1,
-            "integrityHash": ih,
-        },
+        {"source": "ecdsa", "token": page.pro_token},
     )
 
 

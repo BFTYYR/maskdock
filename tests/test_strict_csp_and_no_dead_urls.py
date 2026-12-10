@@ -48,8 +48,8 @@ def test_every_store_bundle_carries_the_strict_policy(tmp_path):
                     assert not re.search(r"\sstyle\s*=", archive.read(member).decode("utf-8")), (name, member)
 
 
-def test_network_surface_of_the_extension_is_one_known_user_triggered_call():
-    """The one network call left is the optional Polar key validation; CSP connect-src 'none' keeps it from leaving the browser."""
+def test_extension_network_surface_is_empty():
+    """No script of the extension (apart from the airlock wrapper) calls fetch, XHR, WebSocket or a beacon."""
     call = re.compile(r"\bfetchImpl\s*\(|\bfetch\s*\(|\bXMLHttpRequest\b(?!\.prototype)|new\s+WebSocket\s*\(|sendBeacon\s*\(")
     hits = {}
     for script in EXTENSION.rglob("*.js"):
@@ -57,7 +57,7 @@ def test_network_surface_of_the_extension_is_one_known_user_triggered_call():
             continue
         if call.search(script.read_text(encoding="utf-8")):
             hits[script.name] = script.read_text(encoding="utf-8").count("fetchImpl(")
-    assert hits == {"entitlements.js": 1}
+    assert hits == {}
     literal = re.compile(r"https?://(?!chatgpt\.com|claude\.ai|gemini\.google\.com|chat\.deepseek\.com|perplexity\.ai|copilot\.microsoft\.com)[a-z0-9.-]+", re.IGNORECASE)
     for script in EXTENSION.rglob("*.js"):
         assert not literal.search(script.read_text(encoding="utf-8")), script.name
