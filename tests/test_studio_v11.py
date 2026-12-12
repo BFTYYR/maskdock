@@ -214,7 +214,7 @@ def test_no_dead_cta_no_external_asset_and_pwa_bundle_is_complete(site):
     for ref in re.findall(r'(?:href|src)="\./([^"#]+)"', html):
         assert (site_dir / ref).is_file(), ref
     version = json.loads((ROOT / "extension" / "manifest.json").read_text(encoding="utf-8"))["version"]
-    assert version == "1.1.2"
+    assert version == "1.1.3"
     with zipfile.ZipFile(site_dir / "downloads" / f"maskdock-edge-v{version}.zip") as zf:
         assert json.loads(zf.read("manifest.json"))["version"] == version
         assert not [n for n in zf.namelist() if n.endswith((".pem", ".key"))]

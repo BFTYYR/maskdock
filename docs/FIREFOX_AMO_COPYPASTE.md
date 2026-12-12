@@ -24,7 +24,7 @@ Verify with 0-byte network proof: open DevTools Network tab, mask any sample pay
 - No personal data, crash telemetry, analytics, or remote API calls exist anywhere in the add-on.
 
 ## Reviewer Test Steps
-1. Load `maskdock-firefox-v1.1.1.zip` in Firefox or open the offline companion studio at `https://maskdock.pages.dev/`.
+1. Load `maskdock-firefox-v1.1.3.zip` in Firefox or open the offline companion studio at `https://maskdock.pages.dev/`.
 2. Open Browser DevTools -> Network tab before testing.
 3. Click **Mask** on a sample text containing a dummy key (`sk_test_12345`) or IBAN, copy the masked output, and click **Restore** on the reply.
 4. Confirm 0 outbound network requests during both steps, deterministic token replacement, and clean restoration of the original strings.

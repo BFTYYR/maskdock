@@ -1,11 +1,16 @@
 # Changelog
 
+## [1.1.3] Launch polish
+- `privacy.html`: the "Back to Home" link is now 44px tall (it measured 36px); `dist/site/index.html` and `privacy.html` both score 95/100 with 0 defects under a live Chromium audit.
+- README and `site/README.md` state that Cloudflare Pages publishes `dist/site`, not the raw `site/` sources.
+- One version, 1.1.3, across the extension manifest, receipts, store packages, `SHA256SUMS.txt` and the docs.
+
 ## [1.1.2] Phone masking + release hygiene
 - Engine masks spaced and national phone numbers (`+90 532 123 45 67`, `0532 123 45 67`); they previously leaked.
 - Store packages are named from `extension/manifest.json` (`maskdock-edge-v<version>.zip`); `tools/store_preflight_audit.py` checks MV3, remote code, unused permissions and CLEAN.
 - `ruff check .` is clean under the minimal `pyproject.toml` config; blind `except Exception` blocks in tools narrowed.
 
-## [1.1.3] Site: mobile input size + proof strip
+## [1.1.1+site] Site: mobile input size + proof strip (was mislabelled 1.1.3)
 - Visible `input`/`textarea` use 16px (inline) so iOS Safari does not auto-zoom.
 - Hero shows a measured proof line: 0 bytes sent, 100% offline, 172/172 automated tests pass. Extension manifest unchanged at 1.1.1.
 

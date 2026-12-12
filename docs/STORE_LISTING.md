@@ -1,4 +1,4 @@
-# MaskDock v1.1.1 — Chrome Web Store & Microsoft Edge Add-ons Listing
+# MaskDock v1.1.3 — Chrome Web Store & Microsoft Edge Add-ons Listing
 
 ## Store Metadata
 - **Title:** MaskDock — Local AI Privacy Airlock
@@ -8,10 +8,10 @@
 - **Language:** English (`default_locale: "en"`, optional `tr`)
 - **Privacy Policy URL:** `https://maskdock.pages.dev/privacy.html` (generated in `dist/site/privacy.html`)
 
-## Full Store Description (v1.1.1)
+## Full Store Description (v1.1.3)
 MaskDock is a **100% local, zero-cloud Manifest V3 privacy airlock** that prevents sensitive data from leaking into AI chat interfaces (ChatGPT, Claude, Gemini, DeepSeek, Perplexity, Microsoft Copilot) — and locally re-hydrates AI responses in your browser.
 
-### Key Capabilities in v1.1.1
+### Key Capabilities in v1.1.3
 - **55+ Verified Linear-Time Detectors:** Catches AWS/OpenAI/Anthropic/GitHub/GitLab/Azure/GCP/Cloudflare/Supabase/Vercel/HuggingFace/SendGrid/Twilio/NPM/PyPI/Stripe keys, Discord & Slack webhooks, Bearer/Basic auth headers, JSON/YAML/ENV/TOML key-value secrets, Luhn cards, ISO 13616 Mod-97 IBANs, US ABA 3-7-1 routing numbers, UK NINO, EU VAT, TCKN/SSN, and BIP-39 12/24-word crypto seed phrases in `< 80 ms` per 100 KB.
 - **Developer False-Positive Immunity:** Zero false alarms on UUIDs, Git commit SHAs, CSS hex colors, SHA-256 digests, semver, ISO dates, `127.0.0.1`/`localhost`, and known documentation examples.
 - **3 Token Modes:** Standard `[[MD_TYPE_01]]`, Code-Safe `MD_TYPE_01`, and **Format-Preserving Synthetic Mode** (valid Mod-97 IBANs, Luhn cards, `@maskdock.invalid` emails, `sk_test_maskdock_` keys) with 100% bidirectional re-hydration.
@@ -35,7 +35,7 @@ MaskDock is a **100% local, zero-cloud Manifest V3 privacy airlock** that preven
 ---
 
 ## 5-Minute Live Release Checklist (Desktop Chrome / Edge)
-1. Install `dist/maskdock-edge-v1.1.2.zip` (or load unpacked `extension/`) and verify the non-intrusive `onboarding.html` 3-step sandbox.
+1. Install `dist/maskdock-edge-v1.1.3.zip` (or load unpacked `extension/`) and verify the non-intrusive `onboarding.html` 3-step sandbox.
 2. Open the `380px` Popup -> verify `Shield | Vault | Quick Scan` tabs, `EN|TR` & Theme icon toggles, and zero console errors.
 3. On `chatgpt.com` / `claude.ai`, paste an AWS key + IBAN -> click **Mask & Continue** -> verify `Copy Original` on the `<pre><code>` response.
 4. Paste a PNG screenshot (Pro) -> draw a Solid Black / Blur box -> click **Apply & Attach Clean PNG** -> verify EXIF-free upload.

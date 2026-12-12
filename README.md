@@ -1,4 +1,4 @@
-# MaskDock — Zero-Cloud Bidirectional AI Privacy Airlock (`v1.1.2`)
+# MaskDock — Zero-Cloud Bidirectional AI Privacy Airlock (`v1.1.3`)
 
 MaskDock is a zero-cloud, zero-dependency Manifest V3 browser extension (Chrome / Edge) and standalone Web Playground that stops secrets, financial numbers, PII, Office files, and screenshot metadata from leaking to AI chat interfaces — and locally re-hydrates AI responses.
 
@@ -20,4 +20,12 @@ python -m pytest tests -v
 python tools/build_site.py --site-url https://maskdock.pages.dev
 python tools/generate_store_assets.py
 python tools/build_store_zip.py
+python tools/build_store_bundles.py   # Chrome, Edge and Firefox MV3 zips + dist/SHA256SUMS.txt
 ```
+
+## Deploy the site to Cloudflare Pages
+The publish directory is **`dist/site`**, not the raw `site/` folder. `site/` holds sources only: the build copies the shared engine and UI modules into `dist/site`, concatenates `styles.css`, stamps the service-worker cache and writes the final `index.html`, so `site/` alone is a broken page.
+
+1. Build: `python tools/build_site.py --site-url https://maskdock.pages.dev`
+2. Cloudflare Pages: **Build command** `python tools/build_site.py`, **Build output directory** `dist/site`, no framework preset. Or from a terminal: `npx wrangler pages deploy dist/site --project-name maskdock`.
+3. Keep `dist/site/_headers`; it carries the strict CSP.

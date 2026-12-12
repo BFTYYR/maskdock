@@ -1,4 +1,4 @@
-# MaskDock 1.1.2: store submission kit (Chrome, Edge, Firefox)
+# MaskDock 1.1.3: store submission kit (Chrome, Edge, Firefox)
 
 Everything below can be pasted into the store consoles as it is. Build the three packages first:
 

@@ -21,6 +21,7 @@ body.md-site section:focus { outline: none; }
 body.md-site .md-card { min-width: 0; padding: 18px; }
 body.md-site .md-btn, body.md-site .md-seg-btn, body.md-site .md-input, body.md-site .site-link { min-height: 44px; }
 body.md-site button.md-btn { min-height: 44px; }
+body.md-page a.md-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }  /* privacy.html "Back to Home" link measured 36px tall */
 body.md-site .md-btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; padding: 8px 16px; font-size: 13.5px; }
 body.md-site .md-btn:disabled { opacity: 1; color: var(--md-muted); border-style: dashed; cursor: default; }
 body.md-site .md-btn-icon { min-width: 44px; padding: 0; }

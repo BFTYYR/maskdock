@@ -85,6 +85,13 @@ def assert_bundle_clean(zip_path: Path) -> int:
     return len(names)
 
 
+def release_zips(out_dir: Path, version: str) -> list[Path]:
+    """Versioned store zips of the CURRENT extension version (``maskdock-edge-v1.1.3.zip``); older versions are not active releases."""
+    if not re.fullmatch(r"\d+(\.\d+)*", version):
+        return []
+    return sorted(out_dir.glob(f"maskdock-*-v{version}.zip"))
+
+
 def build_all(out_dir: Path | None = None) -> dict[str, dict]:
     """Build the three bundles and SHA256SUMS.txt; returns {browser: {path, bytes, sha256, files}}."""
     out_dir = out_dir or store.DIST_DIR
@@ -97,18 +104,24 @@ def build_all(out_dir: Path | None = None) -> dict[str, dict]:
         digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
         report[browser] = {"path": zip_path, "bytes": zip_path.stat().st_size, "sha256": digest, "files": files}
         lines.append(f"{digest}  {zip_path.name}")
+    for extra in release_zips(out_dir, str(manifest.get("version", ""))):  # the versioned store zip that build_store_zip.py wrote
+        store.assert_clean_zip(extra)
+        lines.append(f"{hashlib.sha256(extra.read_bytes()).hexdigest()}  {extra.name}")
     (out_dir / "SHA256SUMS.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return report
 
 
 def verify_checksums(out_dir: Path) -> bool:
-    """True when every line of SHA256SUMS.txt matches the file next to it and all three bundles are listed."""
+    """True when every line of SHA256SUMS.txt matches the file next to it, all three bundles are listed, and the only other
+    entries are the current-version store zips present in ``out_dir``."""
     listed = {}
     for line in (out_dir / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
         digest, _, name = line.partition("  ")
         listed[name] = digest
     names = {bundle_name(browser) for browser in BUNDLES}
-    return set(listed) == names and all(hashlib.sha256((out_dir / name).read_bytes()).hexdigest() == digest for name, digest in listed.items())
+    version = str(json.loads((store.EXT_DIR / "manifest.json").read_text(encoding="utf-8")).get("version", ""))
+    active = names | {path.name for path in release_zips(out_dir, version)}
+    return set(listed) == active and all(hashlib.sha256((out_dir / name).read_bytes()).hexdigest() == digest for name, digest in listed.items())
 
 
 def main(argv: list[str] | None = None) -> int:
