@@ -12,3 +12,5 @@ secrets/
 *.pem
 *.key
 *.p8
+.env
+.env.*
