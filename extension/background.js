@@ -115,7 +115,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendResponse({ ok: false, error: "Untrusted sender" });
     return false;
   }
-  const isContentSender = sender?.tab?.id !== undefined && sender?.tab?.id !== null;
+  const extOrigin = chrome.runtime?.getURL ? chrome.runtime.getURL("") : "";
+  const isExtensionPage = Boolean(
+    (extOrigin && typeof sender?.url === "string" && sender.url.startsWith(extOrigin)) ||
+    (!sender?.tab && !sender?.url)
+  );
+  const isContentSender = !isExtensionPage && sender?.tab?.id !== undefined && sender?.tab?.id !== null;
   if (isContentSender && PRIVILEGED_ACTIONS.has(message?.type)) {
     sendResponse({ ok: false, error: "Privileged action requires extension page" });
     return false;
