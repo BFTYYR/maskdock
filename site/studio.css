@@ -89,4 +89,5 @@ html[data-plan="pro"] .free-only { display: none !important; }
 .site-lock { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid currentColor; border-radius: 4px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; }
 .site-card-head .site-lock { color: var(--md-warn-text); }
 #team-email { overflow-wrap: anywhere; color: var(--md-text); }
+.mailto-inline { display: inline-flex; align-items: center; min-height: 44px; color: var(--md-text); font-weight: 600; text-decoration: underline; overflow-wrap: anywhere; }
 .site-evidence { margin: 2px 0 0; font-size: 12.5px; font-weight: 700; color: var(--md-safe-text); font-variant-numeric: tabular-nums; }

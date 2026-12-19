@@ -29,3 +29,8 @@ The publish directory is **`dist/site`**, not the raw `site/` folder. `site/` ho
 1. Build: `python tools/build_site.py --site-url https://maskdock.pages.dev`
 2. Cloudflare Pages: **Build command** `python tools/build_site.py`, **Build output directory** `dist/site`, no framework preset. Or from a terminal: `npx wrangler pages deploy dist/site --project-name maskdock`.
 3. Keep `dist/site/_headers`; it carries the strict CSP.
+
+## License
+Released under the [MIT License](LICENSE) (`Copyright (c) 2026 BFTYYR`).
+
+Commercial offline Pro (`$9`) and Team (`$7/seat/month`) license tokens (`MDK1.`, ECDSA P-256) are requested directly via `behlulfaruk0@gmail.com` — no telemetry, no account, and no phone-home verification.

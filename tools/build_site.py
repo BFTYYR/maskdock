@@ -20,14 +20,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_store_zip  # noqa: E402
 
-# Single-line Creem ($9 Pro) checkout configuration; while empty, Pro opens the offline license dialog.
+# Optional hosted checkout configuration; while empty, Pro opens the offline license request dialog.
 CHECKOUT_URL = ""
 CHECKOUT_URL_ENV = "MASKDOCK_CHECKOUT_URL"  # overrides the constant above
-POLAR_CHECKOUT_URL = ""
-POLAR_URL_ENV = "MASKDOCK_POLAR_URL"  # legacy fallback alias
+POLAR_URL_ENV = "MASKDOCK_POLAR_URL"  # legacy env fallback kept for backwards compatibility
 CHROME_WEB_STORE_URL = ""
-POLAR_TEAM_URL = ""
-TEAM_CONTACT_EMAIL = "behlulfaruktayyar@gmail.com"
+DEFAULT_TEAM_URL = ""
+CONTACT_EMAIL_ENV = "MASKDOCK_CONTACT_EMAIL"
+DEFAULT_CONTACT_EMAIL = "behlulfaruk0@gmail.com"
+TEAM_CONTACT_EMAIL = os.environ.get(CONTACT_EMAIL_ENV, "").strip() or DEFAULT_CONTACT_EMAIL
 
 PRO_LABEL = ("Get Pro Lifetime — $9", "Pro Ömür Boyu Al — $9")
 TEAM_LABEL = ("Request Team Pilot", "Ekip Pilotu İste")
@@ -49,7 +50,6 @@ def resolve_checkout_url(explicit: str | None = None) -> str:
         else os.environ.get(CHECKOUT_URL_ENV, "").strip()
         or os.environ.get(POLAR_URL_ENV, "").strip()
         or CHECKOUT_URL
-        or POLAR_CHECKOUT_URL
     )
     if url and not url.startswith("https://"):
         raise ValueError("the checkout URL must start with https://")
@@ -64,10 +64,11 @@ def build_index_html(
     checkout_url: str | None = None,
     site_url: str = "https://maskdock.pages.dev",
     store_url: str = CHROME_WEB_STORE_URL,
-    team_url: str = POLAR_TEAM_URL,
+    team_url: str = DEFAULT_TEAM_URL,
     precache: int = 0,
 ) -> str:
     checkout_url = resolve_checkout_url(checkout_url)
+    contact_email = os.environ.get(CONTACT_EMAIL_ENV, "").strip() or TEAM_CONTACT_EMAIL
     if store_url:
         store = f'<a id="cta-store" class="site-link" href="{html.escape(store_url)}" target="_blank" rel="noopener noreferrer">Chrome Web Store</a>'
     else:
@@ -78,7 +79,7 @@ def build_index_html(
         "STORE_NOTE": store,
         "PRO_CTA": _cta("cta-pro", "md-btn md-btn-safe", checkout_url, PRO_LABEL),
         "TEAM_CTA": _cta("cta-team", "md-btn md-btn-ghost", team_url, TEAM_LABEL),
-        "TEAM_EMAIL": html.escape(TEAM_CONTACT_EMAIL),
+        "TEAM_EMAIL": html.escape(contact_email),
     }
     page = (SITE_SRC / "index.html").read_text(encoding="utf-8")
     for key, value in values.items():
@@ -90,7 +91,7 @@ def build_site(
     site_url: str = "https://maskdock.pages.dev",
     checkout_url: str | None = None,
     store_url: str = CHROME_WEB_STORE_URL,
-    team_url: str = POLAR_TEAM_URL,
+    team_url: str = DEFAULT_TEAM_URL,
 ) -> Path:
     if DIST_SITE.exists():
         shutil.rmtree(DIST_SITE)
@@ -140,9 +141,9 @@ def build_site(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build MaskDock static site into dist/site/.")
     parser.add_argument("--site-url", default="https://maskdock.pages.dev", help="Canonical site URL")
-    parser.add_argument("--checkout-url", default=None, help="Creem Pro checkout URL")
+    parser.add_argument("--checkout-url", default=None, help="Pro checkout URL")
     parser.add_argument("--store-url", default=CHROME_WEB_STORE_URL, help="Chrome Web Store listing URL")
-    parser.add_argument("--team-url", default=POLAR_TEAM_URL, help="Team checkout URL")
+    parser.add_argument("--team-url", default=DEFAULT_TEAM_URL, help="Team checkout URL")
     args = parser.parse_args()
     try:
         out = build_site(site_url=args.site_url, checkout_url=args.checkout_url,
