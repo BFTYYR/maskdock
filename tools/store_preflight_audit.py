@@ -9,7 +9,7 @@ Checks, on the extension folder and (optionally) the built zip:
   version        the zip file name carries the manifest version
   listing        icons exist, store name and description stay within store limits
 
-Usage: python tools/store_preflight_audit.py [--zip dist/maskdock-edge-v1.1.3.zip]   (exit 0 = PASS, 1 = FAIL)
+Usage: python tools/store_preflight_audit.py [--zip dist/maskdock-edge-v1.1.4.zip]   (exit 0 = PASS, 1 = FAIL)
 """
 from __future__ import annotations
 

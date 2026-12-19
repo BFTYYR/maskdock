@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.4] Release packaging & phone boundary fix
+- `extension/engine/patterns.js`: `e164_phone` boundary now matches numbers after `=`, quotes, commas, and semicolons (`TEL=+90 532 123 45 67`).
+- Added adversarial stress tests, `docs/PRIVACY_AND_STORE_LISTING.md`, and `docs/LAUNCH_KIT.md`.
+- Unified version `1.1.4` across `extension/manifest.json`, receipts, store bundles, `dist/site/`, and documentation.
+
 ## [1.1.3] Launch polish
 - `privacy.html`: the "Back to Home" link is now 44px tall (it measured 36px); `dist/site/index.html` and `privacy.html` both score 95/100 with 0 defects under a live Chromium audit.
 - README and `site/README.md` state that Cloudflare Pages publishes `dist/site`, not the raw `site/` sources.

@@ -15,7 +15,7 @@ def test_firefox_zip_injects_gecko_manifest_without_modifying_disk(tmp_path: Pat
 
     zip_path, size_bytes, digest = build_zip(browser="firefox", output_dir=tmp_path)
 
-    assert zip_path.name == "maskdock-firefox-v1.1.3.zip"
+    assert zip_path.name == "maskdock-firefox-v1.1.4.zip"
     assert size_bytes > 0 and len(digest) == 64
     assert assert_clean_zip(zip_path) > 0
 
@@ -82,7 +82,7 @@ def test_chromium_default_zip_stays_unchanged(tmp_path: Path) -> None:
 
     zip_path, _, _ = build_zip(output_dir=tmp_path)
 
-    assert zip_path.name == "maskdock-edge-v1.1.3.zip"
+    assert zip_path.name == "maskdock-edge-v1.1.4.zip"
     assert assert_clean_zip(zip_path) > 0
 
     with zipfile.ZipFile(zip_path) as zf:
@@ -101,4 +101,4 @@ def test_invalid_browser_rejected_and_cli_firefox_succeeds(tmp_path: Path) -> No
 
     rc = main(["--browser", "firefox", "--out-dir", str(tmp_path)])
     assert rc == 0
-    assert (tmp_path / "maskdock-firefox-v1.1.3.zip").exists()
+    assert (tmp_path / "maskdock-firefox-v1.1.4.zip").exists()

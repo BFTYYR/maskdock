@@ -1,4 +1,4 @@
-# MaskDock — Zero-Cloud Bidirectional AI Privacy Airlock (`v1.1.3`)
+# MaskDock — Zero-Cloud Bidirectional AI Privacy Airlock (`v1.1.4`)
 
 MaskDock is a zero-cloud, zero-dependency Manifest V3 browser extension (Chrome / Edge) and standalone Web Playground that stops secrets, financial numbers, PII, Office files, and screenshot metadata from leaking to AI chat interfaces — and locally re-hydrates AI responses.
 

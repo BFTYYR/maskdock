@@ -86,7 +86,7 @@ def assert_bundle_clean(zip_path: Path) -> int:
 
 
 def release_zips(out_dir: Path, version: str) -> list[Path]:
-    """Versioned store zips of the CURRENT extension version (``maskdock-edge-v1.1.3.zip``); older versions are not active releases."""
+    """Versioned store zips of the CURRENT extension version (``maskdock-edge-v1.1.4.zip``); older versions are not active releases."""
     if not re.fullmatch(r"\d+(\.\d+)*", version):
         return []
     return sorted(out_dir.glob(f"maskdock-*-v{version}.zip"))

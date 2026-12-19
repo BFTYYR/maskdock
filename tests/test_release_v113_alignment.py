@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 import build_store_bundles as bundles  # noqa: E402
 import build_store_zip as store  # noqa: E402
 
-VERSION = "1.1.3"
+VERSION = "1.1.4"
 
 
 def read(rel: str) -> str:
@@ -25,7 +25,7 @@ def test_one_version_across_manifest_receipts_readme_changelog_and_docs():
     assert read("README.md").splitlines()[0].endswith(f"(`v{VERSION}`)")
     assert read("CHANGELOG.md").split("## [", 2)[1].startswith(VERSION)
     assert read("docs/STORE_SUBMISSION_KIT.md").startswith(f"# MaskDock {VERSION}")
-    stale = re.compile(r"v?1\.1\.[12]\b")
+    stale = re.compile(r"v?1\.1\.[123]\b")
     for rel in ("README.md", "docs/STORE_LISTING.md", "docs/STORE_SUBMISSION_KIT.md", "docs/FIREFOX_AMO_COPYPASTE.md",
                 "docs/FIREFOX_MV3_COMPAT_AUDIT.md", "extension/manifest.json", "extension/engine/receipt.js"):
         assert not stale.search(read(rel)), rel
@@ -55,7 +55,7 @@ def test_verify_checksums_rejects_an_unlisted_current_zip_and_a_bogus_entry(tmp_
     store.build_zip("chromium", out)
     bundles.build_all(out)
     sums = (out / "SHA256SUMS.txt").read_text(encoding="utf-8")
-    (out / "SHA256SUMS.txt").write_text("\n".join(line for line in sums.splitlines() if "v1.1.3" not in line) + "\n", encoding="utf-8")
+    (out / "SHA256SUMS.txt").write_text("\n".join(line for line in sums.splitlines() if f"v{VERSION}" not in line) + "\n", encoding="utf-8")
     assert not bundles.verify_checksums(out)
     (out / "SHA256SUMS.txt").write_text(sums + f"{'0' * 64}  maskdock-v0.1.0.zip\n", encoding="utf-8")
     assert not bundles.verify_checksums(out)
