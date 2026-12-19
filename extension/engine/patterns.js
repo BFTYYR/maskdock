@@ -460,7 +460,7 @@ export const SECRET_PATTERNS = [
     priority: 65,
     confidence: "medium",
     // Compact E.164 (+905321234567), spaced/dotted/dashed international (+90 532 123 45 67) and Turkish national mobile (0532 123 45 67).
-    regex: /(?:^|[\s(:>])(\+[1-9]\d{7,14}(?!\d)|\+[1-9]\d{0,2}(?:[\s.-]?\(?\d{1,4}\)?){2,5}(?!\d)|0\s?\(?5\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d))/g,
+    regex: /(?:^|[\s(:>=,"';])(\+[1-9]\d{7,14}(?!\d)|\+[1-9]\d{0,2}(?:[\s.-]?\(?\d{1,4}\)?){2,5}(?!\d)|0\s?\(?5\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?!\d))/g,
     captureGroup: 1,
     validate: (val) => {
       const digits = val.replace(/\D/g, "");
