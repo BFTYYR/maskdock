@@ -101,8 +101,26 @@ chrome.tabs?.onRemoved?.addListener((tabId) => {
   chrome.storage.session.remove(vaultKey(tabId)).catch(() => {});
 });
 
+const PRIVILEGED_ACTIONS = new Set([
+  "SAVE_ECDSA_LICENSE",
+  "LIST_VAULT_TOKENS",
+  "REVEAL_SINGLE_TOKEN",
+  "CLEAR_VAULT",
+  "GET_RECEIPT_DATA",
+]);
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  const tabId = message?.tabId ?? sender?.tab?.id ?? "global";
+  const expectedId = chrome.runtime?.id;
+  if (expectedId && sender?.id && sender.id !== expectedId) {
+    sendResponse({ ok: false, error: "Untrusted sender" });
+    return false;
+  }
+  const isContentSender = sender?.tab?.id !== undefined && sender?.tab?.id !== null;
+  if (isContentSender && PRIVILEGED_ACTIONS.has(message?.type)) {
+    sendResponse({ ok: false, error: "Privileged action requires extension page" });
+    return false;
+  }
+  const tabId = isContentSender ? sender.tab.id : (message?.tabId ?? "global");
 
   (async () => {
     const vault = await loadVault(tabId);

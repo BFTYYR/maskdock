@@ -223,6 +223,9 @@
         const oldestKey = notifiedSecrets.keys().next().value;
         notifiedSecrets.delete(oldestKey);
       }
+      const targetOrigin = (window.location?.origin && window.location.origin !== "null")
+        ? window.location.origin
+        : "*";
       window.postMessage({
         source: "MASKDOCK_MAIN",
         type: "AIRLOCK_BLOCKED",
@@ -231,7 +234,7 @@
         secretKey,
         secretHashes,
         url: url || "",
-      }, "*");
+      }, targetOrigin);
     }
 
     throw new DOMException("Blocked by MaskDock Network Airlock", "AbortError");

@@ -47,12 +47,19 @@
       : undefined;
   }
 
+  function postSameOrigin(payload) {
+    const targetOrigin = (window.location?.origin && window.location.origin !== "null")
+      ? window.location.origin
+      : "*";
+    window.postMessage(payload, targetOrigin);
+  }
+
   function syncMainShieldState() {
-    window.postMessage({
+    postSameOrigin({
       source: "MASKDOCK_ISOLATED",
       type: "SHIELD_STATE",
       enabled: Boolean(runtimeSettings.shieldEnabled),
-    }, "*");
+    });
   }
 
   async function refreshProScreenshotEntitlement() {
@@ -240,13 +247,13 @@
         onUndo: () => {
           allowedOnceTexts.add(hashText(combinedRaw));
           writeEditorText(editor, combinedRaw);
-          window.postMessage({ source: "MASKDOCK_ISOLATED", type: "ALLOW_ONCE_SECRET_HASHES", hashes: secretHashes }, "*");
+          postSameOrigin({ source: "MASKDOCK_ISOLATED", type: "ALLOW_ONCE_SECRET_HASHES", hashes: secretHashes });
         },
         onIgnore: async () => {
           for (const m of matches) sessionIgnoredHashes.add(hashValueSync(m.value));
           allowedOnceTexts.add(hashText(combinedRaw));
           writeEditorText(editor, combinedRaw);
-          window.postMessage({ source: "MASKDOCK_ISOLATED", type: "IGNORE_SECRET_HASHES", hashes: secretHashes }, "*");
+          postSameOrigin({ source: "MASKDOCK_ISOLATED", type: "IGNORE_SECRET_HASHES", hashes: secretHashes });
           await sendToBackground({ type: "IGNORE_SESSION_TEXT", text: pasted });
         },
       });
@@ -263,12 +270,12 @@
       onAllowOnce: () => {
         allowedOnceTexts.add(hashText(combinedRaw));
         writeEditorText(editor, combinedRaw);
-        window.postMessage({ source: "MASKDOCK_ISOLATED", type: "ALLOW_ONCE_SECRET_HASHES", hashes: secretHashes }, "*");
+        postSameOrigin({ source: "MASKDOCK_ISOLATED", type: "ALLOW_ONCE_SECRET_HASHES", hashes: secretHashes });
       },
       onIgnoreSession: async () => {
         for (const m of matches) sessionIgnoredHashes.add(hashValueSync(m.value));
         writeEditorText(editor, combinedRaw);
-        window.postMessage({ source: "MASKDOCK_ISOLATED", type: "IGNORE_SECRET_HASHES", hashes: secretHashes }, "*");
+        postSameOrigin({ source: "MASKDOCK_ISOLATED", type: "IGNORE_SECRET_HASHES", hashes: secretHashes });
         await sendToBackground({ type: "IGNORE_SESSION_TEXT", text: pasted });
       },
     });
@@ -306,24 +313,24 @@
       },
       onAllowOnce: () => {
         allowedOnceTexts.add(hashText(text));
-        window.postMessage({
+        postSameOrigin({
           source: "MASKDOCK_ISOLATED",
           type: "ALLOW_ONCE_HASH",
           hash: h,
-        }, "*");
-        window.postMessage({
+        });
+        postSameOrigin({
           source: "MASKDOCK_ISOLATED",
           type: "ALLOW_ONCE_SECRET_HASHES",
           hashes: secretHashes,
-        }, "*");
+        });
       },
       onIgnoreSession: async () => {
         for (const m of matches) sessionIgnoredHashes.add(hashValueSync(m.value));
-        window.postMessage({
+        postSameOrigin({
           source: "MASKDOCK_ISOLATED",
           type: "IGNORE_SECRET_HASHES",
           hashes: secretHashes,
-        }, "*");
+        });
         await sendToBackground({ type: "IGNORE_SESSION_TEXT", text });
       },
     });
@@ -451,7 +458,7 @@
       onMask: () => writeEditorText(editor, res.maskedText),
       onAllowOnce: () => {
         writeEditorText(editor, droppedText);
-        window.postMessage({ source: "MASKDOCK_ISOLATED", type: "ALLOW_ONCE_SECRET_HASHES", hashes: secretHashes }, "*");
+        postSameOrigin({ source: "MASKDOCK_ISOLATED", type: "ALLOW_ONCE_SECRET_HASHES", hashes: secretHashes });
       },
     });
   }, true);
@@ -483,11 +490,11 @@
         lang,
         onAllowOnce: () => {
           airlockToastCooldown.delete(dedupKey);
-          window.postMessage({
+          postSameOrigin({
             source: "MASKDOCK_ISOLATED",
             type: "ALLOW_ONCE_HASH",
             hash: payloadHash,
-          }, "*");
+          });
         },
       });
     }
