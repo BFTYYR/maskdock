@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 import build_store_bundles as bundles  # noqa: E402
 import build_store_zip as store  # noqa: E402
 
-VERSION = "1.1.4"
+VERSION = "1.1.5"
 
 
 def read(rel: str) -> str:
@@ -25,7 +25,7 @@ def test_one_version_across_manifest_receipts_readme_changelog_and_docs():
     assert read("README.md").splitlines()[0].endswith(f"(`v{VERSION}`)")
     assert read("CHANGELOG.md").split("## [", 2)[1].startswith(VERSION)
     assert read("docs/STORE_SUBMISSION_KIT.md").startswith(f"# MaskDock {VERSION}")
-    stale = re.compile(r"v?1\.1\.[123]\b")
+    stale = re.compile(r"v?1\.1\.[1234]\b")
     for rel in ("README.md", "docs/STORE_LISTING.md", "docs/STORE_SUBMISSION_KIT.md", "docs/FIREFOX_AMO_COPYPASTE.md",
                 "docs/FIREFOX_MV3_COMPAT_AUDIT.md", "extension/manifest.json", "extension/engine/receipt.js"):
         assert not stale.search(read(rel)), rel

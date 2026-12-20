@@ -24,6 +24,7 @@ import build_store_zip  # noqa: E402
 CHECKOUT_URL = ""
 CHECKOUT_URL_ENV = "MASKDOCK_CHECKOUT_URL"  # overrides the constant above
 POLAR_URL_ENV = "MASKDOCK_POLAR_URL"  # legacy env fallback kept for backwards compatibility
+SITE_BASE_URL_ENV = "SITE_BASE_URL"
 CHROME_WEB_STORE_URL = ""
 DEFAULT_TEAM_URL = ""
 CONTACT_EMAIL_ENV = "MASKDOCK_CONTACT_EMAIL"
@@ -60,21 +61,51 @@ def extension_version() -> str:
     return json.loads((EXT_DIR / "manifest.json").read_text(encoding="utf-8"))["version"]
 
 
+def _resolve_base_url(base_url: str | None = None) -> str:
+    raw = (base_url if base_url is not None else os.environ.get(SITE_BASE_URL_ENV, "")).strip().rstrip("/")
+    if raw and not raw.startswith("https://"):
+        raise ValueError("base url must start with https://")
+    if raw and any(ch in raw for ch in " \"'<>\n\r"):
+        raise ValueError("base url contains forbidden characters")
+    return raw
+
+
+def _canonical_meta(base_url: str, filename: str, title: str, description: str) -> str:
+    if not base_url:
+        return ""
+    canonical = html.escape(f"{base_url}/{filename}", quote=True)
+    return (
+        f'<link rel="canonical" href="{canonical}">\n'
+        f'  <meta property="og:type" content="website">\n'
+        f'  <meta property="og:url" content="{canonical}">\n'
+        f'  <meta property="og:title" content="{html.escape(title, quote=True)}">\n'
+        f'  <meta property="og:description" content="{html.escape(description, quote=True)}">'
+    )
+
+
 def build_index_html(
     checkout_url: str | None = None,
-    site_url: str = "https://maskdock.pages.dev",
+    site_url: str | None = None,
     store_url: str = CHROME_WEB_STORE_URL,
     team_url: str = DEFAULT_TEAM_URL,
     precache: int = 0,
 ) -> str:
     checkout_url = resolve_checkout_url(checkout_url)
+    base_url = _resolve_base_url(site_url)
     contact_email = os.environ.get(CONTACT_EMAIL_ENV, "").strip() or TEAM_CONTACT_EMAIL
     if store_url:
         store = f'<a id="cta-store" class="site-link" href="{html.escape(store_url)}" target="_blank" rel="noopener noreferrer">Chrome Web Store</a>'
     else:
         store = '<span id="store-note" data-tr="Chrome Web Store: inceleme bekliyor.">Chrome Web Store: CWS Review Pending.</span>'
+    canonical_meta = _canonical_meta(
+        base_url,
+        "",
+        "MaskDock — Local AI Privacy Studio",
+        "Mask secrets before they reach an AI chat, re-hydrate the reply, and black out screenshots. Runs in your browser, works offline.",
+    )
     values = {
-        "SITE_URL": html.escape(site_url.rstrip("/")),
+        "SITE_URL": html.escape(base_url),
+        "CANONICAL_META": canonical_meta,
         "ZIP_NAME": build_store_zip.package_name("chromium", extension_version()),
         "STORE_NOTE": store,
         "PRO_CTA": _cta("cta-pro", "md-btn md-btn-safe", checkout_url, PRO_LABEL),
@@ -87,12 +118,37 @@ def build_index_html(
     return page.replace('<html lang="en">', f'<html lang="en" data-precache="{precache}">', 1)
 
 
+def _render_legal_page(name: str, base_url: str, contact_email: str) -> str:
+    meta_map = {
+        "privacy.html": (
+            "MaskDock — Privacy Policy & Permissions Disclosure",
+            "Zero data collection, Chrome Web Store Limited Use compliance, and exact MV3 permission justifications for MaskDock.",
+        ),
+        "terms.html": (
+            "MaskDock — Terms of Service",
+            "MIT open-source terms, commercial offline license tiers, and engineering-tooling notice for MaskDock by BFTYYR.",
+        ),
+        "refund.html": (
+            "MaskDock — Refund & Cancellation Policy",
+            "14-day full refund guarantee for Pro Lifetime and Team plans, plus instant subscription cancellation.",
+        ),
+    }
+    title, desc = meta_map[name]
+    doc = (SITE_SRC / name).read_text(encoding="utf-8")
+    return (
+        doc.replace("{{CANONICAL_META}}", _canonical_meta(base_url, name, title, desc))
+        .replace("{{TEAM_EMAIL}}", html.escape(contact_email))
+    )
+
+
 def build_site(
-    site_url: str = "https://maskdock.pages.dev",
+    site_url: str | None = None,
     checkout_url: str | None = None,
     store_url: str = CHROME_WEB_STORE_URL,
     team_url: str = DEFAULT_TEAM_URL,
 ) -> Path:
+    base_url = _resolve_base_url(site_url)
+    contact_email = os.environ.get(CONTACT_EMAIL_ENV, "").strip() or TEAM_CONTACT_EMAIL
     if DIST_SITE.exists():
         shutil.rmtree(DIST_SITE)
     for folder in ("engine", "ui", "downloads"):
@@ -104,8 +160,10 @@ def build_site(
         shutil.copy2(EXT_DIR / "ui" / name, DIST_SITE / "ui" / name)
     shutil.copy2(EXT_DIR / "icons" / "logo.svg", DIST_SITE / "logo.svg")
     shutil.copy2(EXT_DIR / "icons" / "icon32.png", DIST_SITE / "favicon.png")
-    for name in ("privacy.html", "studio_core.js", "theme_boot.js", "manifest.webmanifest", "_headers", "icon-192.png", "icon-512.png"):
+    for name in ("studio_core.js", "theme_boot.js", "manifest.webmanifest", "_headers", "icon-192.png", "icon-512.png"):
         shutil.copy2(SITE_SRC / name, DIST_SITE / name)
+    for legal_name in ("privacy.html", "terms.html", "refund.html"):
+        (DIST_SITE / legal_name).write_text(_render_legal_page(legal_name, base_url, contact_email), encoding="utf-8")
     shutil.copy2(SITE_SRC / "app.js", DIST_SITE / "playground.js")
 
     ext_css = (EXT_DIR / "ui" / "styles.css").read_text(encoding="utf-8")
@@ -121,7 +179,7 @@ def build_site(
 
     files = sorted("./" + p.relative_to(DIST_SITE).as_posix() for p in DIST_SITE.rglob("*") if p.is_file() and p.name != "_headers")
     files = ["./", *files]
-    page = build_index_html(checkout_url, site_url, store_url, team_url, precache=len(files))
+    page = build_index_html(checkout_url, base_url, store_url, team_url, precache=len(files))
     (DIST_SITE / "index.html").write_text(page, encoding="utf-8")
 
     digest = hashlib.sha256(page.encode("utf-8"))
@@ -140,7 +198,7 @@ def build_site(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build MaskDock static site into dist/site/.")
-    parser.add_argument("--site-url", default="https://maskdock.pages.dev", help="Canonical site URL")
+    parser.add_argument("--base-url", "--site-url", dest="site_url", default=None, help="Optional https:// custom domain for canonical/OG metadata")
     parser.add_argument("--checkout-url", default=None, help="Pro checkout URL")
     parser.add_argument("--store-url", default=CHROME_WEB_STORE_URL, help="Chrome Web Store listing URL")
     parser.add_argument("--team-url", default=DEFAULT_TEAM_URL, help="Team checkout URL")

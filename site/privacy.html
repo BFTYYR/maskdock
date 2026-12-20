@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MaskDock — Privacy Policy &amp; Permissions Disclosure</title>
+  <meta name="description" content="Zero data collection, Chrome Web Store Limited Use compliance, and exact MV3 permission justifications for MaskDock.">
+  {{CANONICAL_META}}
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
   <link rel="icon" type="image/png" href="./favicon.png">
   <link rel="stylesheet" href="./styles.css">
@@ -21,16 +23,27 @@
   </header>
 
   <section class="md-card md-stack">
-    <h2 class="md-title">1. Zero Data Collection &amp; Zero Telemetry</h2>
+    <h2 class="md-title">1. Single Purpose &amp; Limited Use Disclosure</h2>
     <p class="md-subtitle">
-      MaskDock does not collect, transmit, sell, or log any personal data, prompts, files, secrets, or browsing history.
-      All secret detection, file sanitization (.env, .csv, .docx, .xlsx, .pdf), screenshot EXIF stripping,
-      and token re-hydration execute 100% locally inside your browser.
+      MaskDock serves a single purpose: locally detecting and masking sensitive secrets, financial identifiers,
+      and personal data before text, files, or screenshots are submitted to AI chat interfaces, and locally
+      restoring tokens inside AI responses on your own device. MaskDock follows the Chrome Web Store User Data Policy
+      Limited Use requirements: no user data is sold, transferred to third parties, used for advertising, or used for creditworthiness.
+      MaskDock is a user-side data-privacy tool; it does not alter, disable, or interfere with any AI provider's safety filters or moderation systems.
     </p>
   </section>
 
   <section class="md-card md-stack">
-    <h2 class="md-title">2. RAM-Only Secret Vault (chrome.storage.session)</h2>
+    <h2 class="md-title">2. Zero Data Collection &amp; Zero Telemetry</h2>
+    <p class="md-subtitle">
+      MaskDock does not collect, transmit, sell, or log any personal data, prompts, files, secrets, or browsing history.
+      All secret detection, file sanitization (.env, .csv, .docx, .xlsx, .pdf), screenshot EXIF stripping,
+      and token re-hydration execute 100% locally inside your browser with zero remote code and zero outbound telemetry.
+    </p>
+  </section>
+
+  <section class="md-card md-stack">
+    <h2 class="md-title">3. RAM-Only Secret Vault (chrome.storage.session)</h2>
     <p class="md-subtitle">
       Temporary mappings between masked tokens and original values are stored exclusively in volatile
       chrome.storage.session with TRUSTED_CONTEXTS access level inside the extension Service Worker.
@@ -39,36 +52,45 @@
   </section>
 
   <section class="md-card md-stack">
-    <h2 class="md-title">3. Exact Permission Justifications (Chrome Web Store &amp; Edge Add-ons)</h2>
+    <h2 class="md-title">4. Exact Permission Justifications (Chrome Web Store 2026 &amp; Edge Add-ons)</h2>
     <ul class="site-list">
-      <li><strong>storage:</strong> Stores local user preferences in chrome.storage.local and ephemeral token maps in chrome.storage.session.</li>
+      <li><strong>storage:</strong> Stores local user preferences in chrome.storage.local and ephemeral token maps in volatile chrome.storage.session.</li>
       <li><strong>activeTab:</strong> Allows the popup to read current-tab redaction stats and clear the active tab's RAM vault on user click.</li>
-      <li><strong>host_permissions (6 AI chat hosts only):</strong> Scoped strictly to chatgpt.com, claude.ai, gemini.google.com, chat.deepseek.com, perplexity.ai, and copilot.microsoft.com.</li>
+      <li><strong>host_permissions (6 AI chat hosts only):</strong> Scoped strictly to chatgpt.com, claude.ai, gemini.google.com, chat.deepseek.com, perplexity.ai, and copilot.microsoft.com. No &lt;all_urls&gt;, tabs, cookies, or history.</li>
       <li><strong>optional_host_permissions (https://*/*):</strong> Never requested automatically. Requested one-time via chrome.permissions.request() only when a Pro user explicitly adds a custom domain.</li>
+      <li><strong>content_scripts (MAIN network_airlock.js + ISOLATED content.js):</strong> Inspects outgoing prompt submissions and restores masked tokens strictly on the 6 approved AI chat hosts without sending anything externally.</li>
+      <li><strong>web_accessible_resources (engine/*.js, adapters/*.js, ui/*.js):</strong> Exposes local bundled modules strictly to the 6 approved AI chat hosts; zero remote scripts are loaded.</li>
+      <li><strong>content_security_policy.extension_pages:</strong> Enforces script-src 'self', style-src 'self', object-src 'none', base-uri 'none', form-action 'none', and connect-src 'none'.</li>
     </ul>
   </section>
 
   <section class="md-card md-stack">
-    <h2 class="md-title">The Web Studio (this website)</h2>
+    <h2 class="md-title">5. The Web Studio (this website) &amp; Billing</h2>
     <p class="md-subtitle">
       The web workbench keeps your theme choice, your custom dictionary and, if you activate one, your license token in this browser's localStorage; "Delete All"
       removes the dictionary. A service worker stores the site's own files so it works offline. The offline license
       check and the screenshot redactor run in the page and send nothing. The site sets no cookies and loads no
-      analytics or third-party resources. Our hosting provider receives ordinary web requests when files are downloaded.
+      analytics or third-party resources. When hosted online checkout is enabled, payment processing and taxes are handled
+      by Creem.io as Merchant of Record; BFTYYR does not receive or store payment card details.
     </p>
   </section>
 
   <section class="md-card md-stack">
-    <h2 class="md-title">4. Network Use &amp; Offline License Activation</h2>
+    <h2 class="md-title">6. Network Use, Offline License Activation &amp; Contact</h2>
     <p class="md-subtitle">
-      Secret detection and sanitization make no network requests. Offline license tokens are verified inside the
-      browser. The extension has no network access at all: its pages run under a policy that forbids every outgoing connection (connect-src 'none'),
+      Secret detection and sanitization make no network requests. The extension has no network access at all: its pages run under a policy that forbids every outgoing connection (connect-src 'none'),
       there is no license server and no telemetry. A license key is an ECDSA P-256 signed token (MDK1.) checked on your device; it is never sent anywhere.
+      Contact BFTYYR at <a class="mailto-inline" href="mailto:{{TEAM_EMAIL}}">{{TEAM_EMAIL}}</a>.
     </p>
   </section>
 
   <footer class="md-footer-trust">
-    MaskDock · Zero-Cloud AI Privacy Airlock · Last Updated: 2026
+    <span>MaskDock · Copyright (c) 2026 BFTYYR · Last Updated: 2026-12-20</span>
+    <a class="site-link" href="./index.html">Home</a>
+    <a class="site-link" href="./privacy.html">Privacy Policy</a>
+    <a class="site-link" href="./terms.html">Terms of Service</a>
+    <a class="site-link" href="./refund.html">Refund Policy</a>
+    <a class="site-link" href="mailto:{{TEAM_EMAIL}}">{{TEAM_EMAIL}}</a>
   </footer>
 </body>
 </html>

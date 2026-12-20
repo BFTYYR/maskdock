@@ -71,7 +71,7 @@ def test_background_on_message_trust_boundary(engine_page) -> None:
                     id: "trusted-ext-id",
                     onInstalled: { addListener() {} },
                     onMessage: { addListener(fn) { listeners.push(fn); } },
-                    getManifest() { return { version: "1.1.4" }; },
+                    getManifest() { return { version: "1.1.5" }; },
                 },
                 storage: {
                     session: {

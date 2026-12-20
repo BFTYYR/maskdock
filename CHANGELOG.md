@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.5] Deep hardening seal & Creem.io / CWS 2026 compliance
+- Hardened MV3 sender/tabId trust boundary, extension-page sender verification, and WebCrypto `multi-kid` / `iat` clock-skew checks.
+- Added `privacy.html` (Single Purpose, Limited Use, complete `manifest.json` justifications), `terms.html`, and `refund.html`, plus optional `--base-url` / `SITE_BASE_URL` canonical/OG metadata in `tools/build_site.py`.
+- Unified version `1.1.5` across `extension/manifest.json`, receipts, store bundles, `dist/site/`, and documentation.
+
 ## [1.1.4] Release packaging & phone boundary fix
 - `extension/engine/patterns.js`: `e164_phone` boundary now matches numbers after `=`, quotes, commas, and semicolons (`TEL=+90 532 123 45 67`).
 - Added adversarial stress tests, `docs/PRIVACY_AND_STORE_LISTING.md`, and `docs/LAUNCH_KIT.md`.

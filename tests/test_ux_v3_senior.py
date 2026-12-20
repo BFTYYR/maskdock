@@ -65,8 +65,8 @@ def test_receipt_version_and_no_overflow(engine_page, playwright_browser, lang):
         const receipt = r.buildPrivacyReceipt({categoryCounts: {api: 2}, engineVersion: '0.2.0', lang});
         return {receipt, html: r.renderPrivacyReceiptHtml(receipt, lang)};
     }""", lang)
-    assert res["receipt"]["engineVersion"] == "1.1.4"
-    assert "0.2.0" not in res["html"] and "1.1.4" in res["html"]
+    assert res["receipt"]["engineVersion"] == "1.1.5"
+    assert "0.2.0" not in res["html"] and "1.1.5" in res["html"]
     if lang == "tr":
         assert "TRUSTED_CONTEXTS (yaln\u0131zca RAM)" in res["html"]
     page = playwright_browser.new_page(viewport={"width": 320, "height": 640})

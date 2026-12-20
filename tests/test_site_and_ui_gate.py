@@ -139,7 +139,7 @@ def test_dist_site_policy_and_zero_404(dist_site_server, playwright_browser):
             assert not re.search(r"\beval\s*\(", txt), f"eval in {f}"
             assert not re.search(r"\bonclick\s*=", txt, re.IGNORECASE), f"inline onclick in {f}"
 
-    for page_name in ("index.html", "privacy.html"):
+    for page_name in ("index.html", "privacy.html", "terms.html", "refund.html"):
         context = playwright_browser.new_context(viewport={"width": 1440, "height": 900})
         page = context.new_page()
         failed_requests = []
@@ -226,7 +226,8 @@ def test_wcag_aa_contrast_concentric_radius_and_no_overflow(
     assert audit["failures"] == [], f"WCAG AA contrast failures on {target} ({theme} {width}x{height}): {audit['failures']}"
 
 
-def test_install_pro_and_team_buttons_never_share_the_payment_page():
+def test_install_pro_and_team_buttons_never_share_the_payment_page(monkeypatch):
+    monkeypatch.delenv("SITE_BASE_URL", raising=False)
     waiting = build_index_html()
     assert '<a id="cta-hero-primary" class="md-btn" href="#playground"' in waiting
     assert '<button type="button" id="cta-pro"' in waiting
@@ -234,6 +235,12 @@ def test_install_pro_and_team_buttons_never_share_the_payment_page():
     assert "Get Pro Lifetime — $9" in waiting and "CWS Review Pending" in waiting
     assert "Coming Soon" not in waiting and "Opening Soon" not in waiting
     assert "polar.sh" not in waiting
+    assert 'rel="canonical"' not in waiting
+    for legal_page in ("./privacy.html", "./terms.html", "./refund.html"):
+        assert f'href="{legal_page}"' in waiting
+    monkeypatch.setenv("SITE_BASE_URL", "https://maskdock.bftyyr.com/")
+    canonical_html = build_index_html()
+    assert '<link rel="canonical" href="https://maskdock.bftyyr.com/">' in canonical_html
     live = build_index_html(
         checkout_url="https://buy.polar.sh/test-pro",
         store_url="https://store.example/md",

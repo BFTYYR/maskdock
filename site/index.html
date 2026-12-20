@@ -6,7 +6,7 @@
   <title>MaskDock — Local AI Privacy Studio</title>
   <meta name="description" content="Mask secrets before they reach an AI chat, re-hydrate the reply, and black out screenshots. Runs in your browser, works offline.">
   <meta name="theme-color" content="#0B1220">
-  <link rel="canonical" href="{{SITE_URL}}/">
+  {{CANONICAL_META}}
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
   <link rel="icon" type="image/png" href="./favicon.png">
@@ -293,8 +293,11 @@ What must never leave our machines:</textarea>
   </dialog>
 
   <footer class="md-footer-trust">
-    <span id="footer-copy" data-tr="Metin ve dosyalarınız cihazınızdan çıkmaz">Your text and files stay on your device</span> ·
+    <span id="footer-copy" data-tr="Metin ve dosyalarınız cihazınızdan çıkmaz · © 2026 BFTYYR">Your text and files stay on your device · © 2026 BFTYYR</span>
     <a class="site-link" href="./privacy.html" data-tr="Gizlilik Politikası">Privacy Policy</a>
+    <a class="site-link" href="./terms.html" data-tr="Kullanım Koşulları">Terms of Service</a>
+    <a class="site-link" href="./refund.html" data-tr="İade Politikası">Refund Policy</a>
+    <a class="site-link" href="mailto:{{TEAM_EMAIL}}">{{TEAM_EMAIL}}</a>
   </footer>
 
   <script type="module" src="./playground.js"></script>

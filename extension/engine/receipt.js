@@ -34,7 +34,7 @@ export function sanitizeCategoryCounts(rawCounts = {}) {
 }
 
 function engineVersion() {
-  return globalThis.chrome?.runtime?.getManifest?.().version || "1.1.4";
+  return globalThis.chrome?.runtime?.getManifest?.().version || "1.1.5";
 }
 
 const HTML_TEXT = Object.freeze({

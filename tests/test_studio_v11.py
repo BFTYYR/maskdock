@@ -191,7 +191,7 @@ def test_pricing_buttons_work_without_a_checkout_url(site, playwright_browser):
 
 def test_no_dead_cta_no_external_asset_and_pwa_bundle_is_complete(site):
     site_dir = site[0]
-    for name in ("index.html", "playground.js", "studio_core.js", "privacy.html"):
+    for name in ("index.html", "playground.js", "studio_core.js", "privacy.html", "terms.html", "refund.html"):
         text = (site_dir / name).read_text(encoding="utf-8")
         for banned in ("Coming Soon", "Opening Soon", "Çok Yakında", "aria-disabled", "navigator.onLine", "innerHTML"):
             assert banned not in text, (name, banned)
@@ -214,7 +214,7 @@ def test_no_dead_cta_no_external_asset_and_pwa_bundle_is_complete(site):
     for ref in re.findall(r'(?:href|src)="\./([^"#]+)"', html):
         assert (site_dir / ref).is_file(), ref
     version = json.loads((ROOT / "extension" / "manifest.json").read_text(encoding="utf-8"))["version"]
-    assert version == "1.1.4"
+    assert version == "1.1.5"
     with zipfile.ZipFile(site_dir / "downloads" / f"maskdock-edge-v{version}.zip") as zf:
         assert json.loads(zf.read("manifest.json"))["version"] == version
         assert not [n for n in zf.namelist() if n.endswith((".pem", ".key"))]
