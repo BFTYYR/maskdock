@@ -262,7 +262,8 @@
       if (!shieldEnabled) return origFetch.apply(this, arguments);
       const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
       if (method === "POST" || method === "PUT" || method === "PATCH") {
-        const url = typeof input === "string" ? input : (input?.url || "");
+        // fetch() stringifies anything that is not a Request, so a URL object must be read the same way (String(url) === url.href)
+        const url = typeof input === "string" ? input : (input?.url ?? String(input));
         if (isPromptSubmissionEndpoint(url)) {
           let bodyText = await extractAsyncBodyText(init?.body);
           if (!bodyText && input instanceof Request && input.body !== null) {

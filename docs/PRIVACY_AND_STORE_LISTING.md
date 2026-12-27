@@ -1,8 +1,8 @@
-# MaskDock v1.1.5 — Privacy Statement & Store Listing
+# MaskDock v1.1.6 — Privacy Statement & Store Listing
 
 Copyright (c) 2026 BFTYYR · License: [MIT](../LICENSE) · Contact: `behlulfaruk0@gmail.com`
 
-This document is verified directly against `extension/manifest.json` (`manifest_version: 3`, `version: "1.1.5"`).
+This document is verified directly against `extension/manifest.json` (`manifest_version: 3`, `version: "1.1.6"`).
 
 ## Store Metadata (Chrome Web Store / Microsoft Edge Add-ons)
 

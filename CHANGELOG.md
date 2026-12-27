@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.6] Network airlock: URL-object fetch bypass closed
+- `extension/network_airlock.js`: `fetch(new URL(...), init)` (and any other object fetch turns into a string) is now checked like a string URL; the page address was checked instead, so a secret could reach an AI prompt endpoint.
+- Tests cover string, `URL`, stringifiable, `Request` and `XMLHttpRequest` + `URL` inputs, both blocked with a secret and sent unchanged when clean.
+
 ## [1.1.5] Deep hardening seal & Creem.io / CWS 2026 compliance
 - Hardened MV3 sender/tabId trust boundary, extension-page sender verification, and WebCrypto `multi-kid` / `iat` clock-skew checks.
 - Added `privacy.html` (Single Purpose, Limited Use, complete `manifest.json` justifications), `terms.html`, and `refund.html`, plus optional `--base-url` / `SITE_BASE_URL` canonical/OG metadata in `tools/build_site.py`.
