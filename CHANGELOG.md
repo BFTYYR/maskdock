@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0] Network airlock: sockets, beacons, frames and unreadable bodies
+- `WebSocket.send` (text, `ArrayBuffer`, typed arrays) throws a `SecurityError`, and `navigator.sendBeacon` returns `false`, when the data holds a secret. Request URLs are checked in `XMLHttpRequest.open` and `fetch`.
+- XHR and fetch bodies: `URLSearchParams`, `FormData` with files, `Blob`, `Document`, streams and objects that stringify are all read. Binary data was only checked up to 512 KB; it is now checked whole.
+- Nothing is skipped silently: more than 32 MB (`OVERSIZE_UNSCANNED`), a stalled stream (`UNSCANNABLE_STREAM`) and a `Blob` in a socket frame, beacon or synchronous XHR (`UNSCANNABLE_BLOB`) are refused.
+- Secrets hidden by form encoding, JSON escapes, invisible characters or unusual spaces and dashes are found, and so are a card followed by its expiry date and an IBAN followed by capitals.
+- The airlock runs in every frame, including `about:blank` and `srcdoc`. A new `airlock_bridge.js` signs its control messages; before, any page script could post "shield off" or "allow".
+- `chrome.storage.local`, which holds the license token, is closed to content scripts; they receive their five settings from the service worker.
+
 ## [1.1.6] Network airlock: URL-object fetch bypass closed
 - `extension/network_airlock.js`: `fetch(new URL(...), init)` (and any other object fetch turns into a string) is now checked like a string URL; the page address was checked instead, so a secret could reach an AI prompt endpoint.
 - Tests cover string, `URL`, stringifiable, `Request` and `XMLHttpRequest` + `URL` inputs, both blocked with a secret and sent unchanged when clean.

@@ -48,10 +48,8 @@
   }
 
   function postSameOrigin(payload) {
-    const targetOrigin = (window.location?.origin && window.location.origin !== "null")
-      ? window.location.origin
-      : "*";
-    window.postMessage(payload, targetOrigin);
+    // airlock_bridge.js signs the message; the airlock ignores anything unsigned.
+    globalThis.__maskdockPostToMain?.(payload);
   }
 
   function syncMainShieldState() {
@@ -72,21 +70,26 @@
     return proScreenshotEnabled;
   }
 
-  if (typeof chrome !== "undefined" && chrome.storage?.local) {
+  async function pullSettings() {
     try {
-      const stored = await chrome.storage.local.get(runtimeSettings);
-      runtimeSettings = { ...runtimeSettings, ...stored };
-      chrome.storage.onChanged?.addListener((changes, area) => {
-        if (area !== "local") return;
-        for (const k of ["shieldEnabled", "actionMode", "tokenMode", "autoRehydrate", "lang"]) {
-          if (changes[k]) runtimeSettings[k] = changes[k].newValue;
-        }
-        if (changes.shieldEnabled) syncMainShieldState();
-        if (changes.proLicense || changes.licenseToken) refreshProScreenshotEntitlement();
-      });
+      const res = await sendToBackground({ type: "GET_CONTENT_SETTINGS" });
+      if (res?.ok) runtimeSettings = { ...runtimeSettings, ...res.settings };
     } catch {
       // Fallback to defaults
     }
+  }
+
+  // The storage area is closed to content scripts, so the service worker answers and pushes changes.
+  if (typeof chrome !== "undefined" && chrome.runtime?.onMessage) {
+    chrome.runtime.onMessage.addListener((message, sender) => {
+      if (sender?.id !== chrome.runtime.id || message?.type !== "CONTENT_SETTINGS_CHANGED") return;
+      runtimeSettings = { ...runtimeSettings, ...message.settings };
+      if (message.licenseChanged) refreshProScreenshotEntitlement();
+    });
+    window.addEventListener("pageshow", (ev) => {
+      if (ev.persisted) pullSettings();
+    });
+    await pullSettings();
   }
 
   function sendToBackground(payload) {
@@ -481,6 +484,7 @@
         secretHashes,
         findings,
       }).catch(() => null);
+      if (ev.data.channel === "beacon") return; // counted, but a background ping is no reason to interrupt the user
 
       const lang = activeLang();
       showPromptBar({

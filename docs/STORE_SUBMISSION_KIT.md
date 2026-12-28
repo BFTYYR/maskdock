@@ -1,4 +1,4 @@
-# MaskDock 1.1.6: store submission kit (Chrome, Edge, Firefox)
+# MaskDock 1.2.0: store submission kit (Chrome, Edge, Firefox)
 
 Everything below can be pasted into the store consoles as it is. Build the three packages first:
 
@@ -58,7 +58,7 @@ belleğinde kalır ve yanıtta geri yüklenebilir.
 | `activeTab` | Lets the toolbar popup scan and mask text in the current tab only when you click the button. |
 | `host_permissions` (chatgpt.com, claude.ai, gemini.google.com, chat.deepseek.com, perplexity.ai, copilot.microsoft.com) | The content scripts run on exactly these AI chat sites to mask sensitive text in the prompt before it is sent. |
 | `optional_host_permissions` (`https://*/*`) | Never requested automatically; Universal Site Mode asks for one site at a time, only after the user turns it on. |
-| `content_scripts` with `world: MAIN` (`network_airlock.js`) | Inspects the outgoing prompt of the page's own `fetch`/XHR at the last moment so a secret typed or pasted by script is still masked; it sends nothing anywhere. |
+| `content_scripts` with `world: MAIN` (`network_airlock.js`) | Inspects the outgoing prompt of the page's own `fetch`/XHR/WebSocket/beacon at the last moment so a secret typed or pasted by script is still masked; it sends nothing anywhere. |
 | `web_accessible_resources` (`engine/*.js`, `adapters/*.js`, `ui/*.js`) | The content script loads these local modules into the six chat sites listed above; they are not exposed to other sites. |
 | `content_security_policy` | `script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'`: no remote script, no inline style, no network from extension pages. |
 

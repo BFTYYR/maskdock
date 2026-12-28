@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 import build_store_bundles as bundles  # noqa: E402
 import build_store_zip as store  # noqa: E402
 
-VERSION = "1.1.6"
+VERSION = "1.2.0"
 
 
 def read(rel: str) -> str:

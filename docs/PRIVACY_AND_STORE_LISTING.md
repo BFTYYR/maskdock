@@ -1,8 +1,8 @@
-# MaskDock v1.1.6 — Privacy Statement & Store Listing
+# MaskDock v1.2.0 — Privacy Statement & Store Listing
 
 Copyright (c) 2026 BFTYYR · License: [MIT](../LICENSE) · Contact: `behlulfaruk0@gmail.com`
 
-This document is verified directly against `extension/manifest.json` (`manifest_version: 3`, `version: "1.1.6"`).
+This document is verified directly against `extension/manifest.json` (`manifest_version: 3`, `version: "1.2.0"`).
 
 ## Store Metadata (Chrome Web Store / Microsoft Edge Add-ons)
 
@@ -25,7 +25,7 @@ This document is verified directly against `extension/manifest.json` (`manifest_
 | `permissions` | `storage`, `activeTab` | `storage` keeps user settings in `chrome.storage.local` and ephemeral token maps in volatile `chrome.storage.session`. `activeTab` queries/clears the active tab's counter and RAM vault only when the user opens the popup. |
 | `host_permissions` | `https://chatgpt.com/*`, `https://claude.ai/*`, `https://gemini.google.com/*`, `https://chat.deepseek.com/*`, `https://perplexity.ai/*`, `https://copilot.microsoft.com/*` | Restricts automatic redaction/re-hydration scripts strictly to these 6 AI chat hosts. No `<all_urls>`, `tabs`, `cookies`, or `history`. |
 | `optional_host_permissions` | `https://*/*` | Requested only at runtime via `chrome.permissions.request()` if a Pro user explicitly enables a custom domain. |
-| `content_scripts` | `MAIN`: `network_airlock.js` (`document_start`); `ISOLATED`: `content.js` (`document_idle`) | Inspects outgoing prompt submissions and restores masked tokens strictly on the 6 approved AI chat hosts; transmits zero data to BFTYYR or third parties. |
+| `content_scripts` | `MAIN`: `network_airlock.js` (`document_start`); `ISOLATED`: `airlock_bridge.js` (`document_start`), `content.js` (`document_idle`); all frames of the 6 hosts | Inspects outgoing prompt submissions and restores masked tokens strictly on the 6 approved AI chat hosts; transmits zero data to BFTYYR or third parties. |
 | `web_accessible_resources` | `engine/*.js`, `adapters/*.js`, `ui/*.js` (matched to the 6 AI chat hosts) | Exposes bundled local extension modules strictly to those 6 hosts; zero remote scripts are fetched or executed. |
 | `content_security_policy.extension_pages` | `script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'` | Blocks all outbound network calls (`connect-src 'none'`), inline scripts/styles, plugins, and form submissions from extension pages. |
 

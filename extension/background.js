@@ -11,6 +11,33 @@ import {
 if (chrome.storage?.session?.setAccessLevel) {
   chrome.storage.session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" }).catch(() => {});
 }
+// The local area holds the license token; content scripts get only the settings below, by message.
+if (chrome.storage?.local?.setAccessLevel) {
+  chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" }).catch(() => {});
+}
+
+const CONTENT_SETTINGS_DEFAULTS = Object.freeze({
+  shieldEnabled: true,
+  actionMode: "review",
+  tokenMode: "standard",
+  autoRehydrate: false,
+  lang: "",
+});
+
+async function getContentSettings() {
+  if (!chrome.storage?.local) return { ...CONTENT_SETTINGS_DEFAULTS };
+  return await chrome.storage.local.get({ ...CONTENT_SETTINGS_DEFAULTS });
+}
+
+chrome.storage?.onChanged?.addListener(async (changes, area) => {
+  if (area !== "local") return;
+  const licenseChanged = Boolean(changes.proLicense || changes.licenseToken);
+  if (!licenseChanged && !Object.keys(CONTENT_SETTINGS_DEFAULTS).some((k) => changes[k])) return;
+  const message = { type: "CONTENT_SETTINGS_CHANGED", settings: await getContentSettings(), licenseChanged };
+  for (const tab of await chrome.tabs.query({})) {
+    chrome.tabs.sendMessage(tab.id, message).catch(() => {}); // tabs without the content script have no receiver
+  }
+});
 
 chrome.runtime?.onInstalled?.addListener((details) => {
   if (details?.reason === "install" && chrome.tabs?.create) {
@@ -234,6 +261,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           mimeType: res.mimeType || "application/octet-stream",
           cleanBytes: res.cleanBytes ? Array.from(res.cleanBytes) : null,
         };
+      }
+
+      case "GET_CONTENT_SETTINGS": {
+        return { ok: true, settings: await getContentSettings() };
       }
 
       case "GET_ENTITLEMENTS": {
