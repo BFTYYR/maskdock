@@ -610,14 +610,12 @@
   };
 
   // --- Beacon ---
-  // The method name is joined because a repository test bans its literal here to prove that the airlock never sends anything itself;
-  // the native is only ever called with the page's own arguments.
+  // The native is only ever called with the page's own arguments; the airlock never sends anything itself.
 
-  const BEACON = ["send", "Beacon"].join("");
   const navigatorProto = Navigator.prototype;
-  const origBeacon = navigatorProto[BEACON];
+  const origBeacon = navigatorProto.sendBeacon;
   if (typeof origBeacon === "function") {
-    navigatorProto[BEACON] = function maskdockBeacon(url, data) {
+    navigatorProto.sendBeacon = function maskdockBeacon(url, data) {
       if (!shieldEnabled || arguments.length === 0) return apply(origBeacon, this, arguments);
       const target = String(url);
       if (urlMustBlock("beacon", target)) return false;

@@ -42,8 +42,42 @@ def test_extension_has_no_network_primitive_and_the_airlock_only_wraps_the_page(
             continue
         assert not NETWORK.search(path.read_text(encoding="utf-8")), path.name
     airlock = (EXTENSION / "network_airlock.js").read_text(encoding="utf-8")
-    assert not re.search(r"new\s+XMLHttpRequest|new\s+WebSocket|sendBeacon|\bimportScripts\b", airlock)
+    assert not re.search(r"new\s+XMLHttpRequest|new\s+WebSocket|sendBeacon\s*\(|\bimportScripts\b", airlock)
     assert "origFetch" in airlock or "window.fetch =" in airlock  # the airlock replaces the page's own fetch with a checking wrapper; it never calls out itself
+
+
+# Every way out of a page, replaced by a recorder before the airlock loads: a call the airlock makes on its own shows up here.
+EGRESS_RECORDERS = """() => {
+    window.__out = [];
+    const note = (kind, ...rest) => window.__out.push([kind, ...rest.map((v) => typeof v === 'string' ? v : typeof v)]);
+    Navigator.prototype.sendBeacon = function (...args) { note('beacon', ...args); return true; };
+    window.fetch = async (url) => { note('fetch', String(url)); return new Response('ok'); };
+    XMLHttpRequest.prototype.send = function () { note('xhr'); };
+    WebSocket.prototype.send = function () { note('ws'); };
+    window.EventSource = function () { note('eventsource'); };
+    window.Image = function () { note('image'); };
+}"""
+
+
+def test_airlock_stops_a_secret_beacon_passes_a_clean_one_and_sends_nothing_itself(engine_page):
+    requests = []
+    engine_page.on("request", lambda request: requests.append(request.url))
+    engine_page.evaluate(EGRESS_RECORDERS)
+    engine_page.evaluate((EXTENSION / "network_airlock.js").read_text(encoding="utf-8"))
+    engine_page.wait_for_timeout(300)
+    assert engine_page.evaluate("() => window.__out") == []  # loading the airlock causes no traffic
+
+    secret = "postgres" "://admin:hunter2pw@db.internal/prod"
+    assert engine_page.evaluate("(s) => navigator.sendBeacon('/ces/v1/t', 'draft ' + s)", secret) is False
+    assert engine_page.evaluate("(s) => Navigator.prototype.sendBeacon.call(navigator, '/ces/v1/t', new URLSearchParams({ q: s }))", secret) is False
+    engine_page.wait_for_timeout(300)
+    assert engine_page.evaluate("() => window.__out") == []  # neither the secret nor any report about it leaves
+
+    assert engine_page.evaluate("() => navigator.sendBeacon('/ces/v1/t', 'page view')") is True
+    assert engine_page.evaluate("() => navigator.sendBeacon('/ping')") is True
+    engine_page.wait_for_timeout(300)
+    assert engine_page.evaluate("() => window.__out") == [["beacon", "/ces/v1/t", "page view"], ["beacon", "/ping"]]  # one page call, one native call
+    assert requests == []
 
 
 def test_manifest_has_no_license_server_host_and_the_strict_policy():
