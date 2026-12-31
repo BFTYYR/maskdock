@@ -1,4 +1,4 @@
-# MaskDock — Zero-Cloud Bidirectional AI Privacy Airlock (`v1.2.0`)
+# MaskDock — Zero-Cloud Bidirectional AI Privacy Airlock (`v1.2.1`)
 
 MaskDock is a zero-cloud, zero-dependency Manifest V3 browser extension (Chrome / Edge) and standalone Web Playground that stops secrets, financial numbers, PII, Office files, and screenshot metadata from leaking to AI chat interfaces — and locally re-hydrates AI responses.
 
@@ -33,4 +33,4 @@ The publish directory is **`dist/site`**, not the raw `site/` folder. `site/` ho
 ## License
 Released under the [MIT License](LICENSE) (`Copyright (c) 2026 BFTYYR`).
 
-Commercial offline Pro (`$9`) and Team (`$7/seat/month`) license tokens (`MDK1.`, ECDSA P-256) are requested directly via `behlulfaruk0@gmail.com` — no telemetry, no account, and no phone-home verification.
+Commercial offline Pro (`$19`) and Team (`$7/seat/month`) license tokens (`MDK1.`, ECDSA P-256) are requested directly via `behlulfaruk0@gmail.com` — no telemetry, no account, and no phone-home verification.

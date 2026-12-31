@@ -1,4 +1,5 @@
 """Generates Chrome Web Store & Edge Add-ons 1Password-grade showcase PNGs in artifacts/store/."""
+import json
 import sys
 from pathlib import Path
 
@@ -6,6 +7,7 @@ from playwright.sync_api import sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO_ROOT / "artifacts" / "store"
+VERSION = json.loads((REPO_ROOT / "extension" / "manifest.json").read_text(encoding="utf-8"))["version"]
 
 LOGO_SVG = (REPO_ROOT / "extension" / "icons" / "logo.svg").read_text(encoding="utf-8").replace(
     "<svg ",
@@ -150,7 +152,7 @@ h1 {
 SLIDE_1_HERO = f"""<!doctype html><html><head><meta charset="utf-8"><style>{BASE_CSS}</style></head>
 <body><div class="canvas-1280">
   <div>
-    <div class="brand-row">{LOGO_SVG}<strong style="font-size:18px;">MaskDock v1.0</strong><span class="badge">Zero-Cloud MV3 · 55+ Detectors</span></div>
+    <div class="brand-row">{LOGO_SVG}<strong style="font-size:18px;">MaskDock v{VERSION}</strong><span class="badge">Zero-Cloud MV3 · 55+ Detectors</span></div>
     <h1>Stop Leaking Secrets to AI. Re-hydrate Replies Locally.</h1>
     <p class="sub">Intercepts API keys, Luhn cards, Mod-97 IBANs, and PII on ChatGPT &amp; Claude — with format-preserving Synthetic tokens.</p>
   </div>
@@ -254,7 +256,7 @@ SLIDE_3_POPUP_VAULT = f"""<!doctype html><html><head><meta charset="utf-8"><styl
 SLIDE_4_PROMO = f"""<!doctype html><html><head><meta charset="utf-8"><style>{BASE_CSS}</style></head>
 <body><div class="canvas-440">
   <div>
-    <div class="brand-row" style="margin-bottom:4px;">{LOGO_SVG}<strong style="font-size:16px;">MaskDock</strong><span class="badge" style="font-size:11px;padding:3px 9px;">v1.0 MV3</span></div>
+    <div class="brand-row" style="margin-bottom:4px;">{LOGO_SVG}<strong style="font-size:16px;">MaskDock</strong><span class="badge" style="font-size:11px;padding:3px 9px;">v{VERSION} MV3</span></div>
     <p class="sub" style="font-size:13px;margin-top:6px;">Local AI Privacy Airlock for Prompts, Office Files &amp; Screenshots.</p>
   </div>
   <div class="code-box" style="padding:10px 12px;font-size:12px;">sk-proj-... <span style="color:#94A3B8;">-&gt;</span> <span class="token">[[MD_OPENAI_KEY_01]]</span></div>

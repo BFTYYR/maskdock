@@ -1,8 +1,8 @@
-# MaskDock v1.2.0 — Privacy Statement & Store Listing
+# MaskDock v1.2.1 — Privacy Statement & Store Listing
 
 Copyright (c) 2026 BFTYYR · License: [MIT](../LICENSE) · Contact: `behlulfaruk0@gmail.com`
 
-This document is verified directly against `extension/manifest.json` (`manifest_version: 3`, `version: "1.2.0"`).
+This document is verified directly against `extension/manifest.json` (`manifest_version: 3`, `version: "1.2.1"`).
 
 ## Store Metadata (Chrome Web Store / Microsoft Edge Add-ons)
 
@@ -41,4 +41,4 @@ This document is verified directly against `extension/manifest.json` (`manifest_
 ## Free vs. Commercial Offline Tiers
 
 - **Free ($0, MIT source):** Unlimited text redaction on 6 AI sites, RAM vault, plaintext file airlock (`.env`, `.txt`, `.json`, `.csv`), up to 5 custom dictionary terms.
-- **Pro ($9 one-time) / Team ($7/seat/month) — offline `MDK1.` ECDSA P-256 key:** `.docx`/`.xlsx`/`.pdf` airlock, in-chat screenshot EXIF redactor, synthetic token mode, streaming `<pre><code>` Copy Original, Privacy Receipts, custom domains (`optional_host_permissions`), policy JSON export/import, unlimited dictionary. Request via `behlulfaruk0@gmail.com`.
+- **Pro ($19 one-time) / Team ($7/seat/month) — offline `MDK1.` ECDSA P-256 key:** `.docx`/`.xlsx`/`.pdf` airlock, in-chat screenshot EXIF redactor, synthetic token mode, streaming `<pre><code>` Copy Original, Privacy Receipts, custom domains (`optional_host_permissions`), policy JSON export/import, unlimited dictionary. Request via `behlulfaruk0@gmail.com`.

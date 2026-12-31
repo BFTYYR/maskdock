@@ -31,7 +31,7 @@ CONTACT_EMAIL_ENV = "MASKDOCK_CONTACT_EMAIL"
 DEFAULT_CONTACT_EMAIL = "behlulfaruk0@gmail.com"
 TEAM_CONTACT_EMAIL = os.environ.get(CONTACT_EMAIL_ENV, "").strip() or DEFAULT_CONTACT_EMAIL
 
-PRO_LABEL = ("Get Pro Lifetime — $9", "Pro Ömür Boyu Al — $9")
+PRO_LABEL = ("Get Pro Lifetime — $19", "Pro Ömür Boyu Al — $19")
 TEAM_LABEL = ("Request Team Pilot", "Ekip Pilotu İste")
 
 

@@ -232,7 +232,7 @@ def test_install_pro_and_team_buttons_never_share_the_payment_page(monkeypatch):
     assert '<a id="cta-hero-primary" class="md-btn" href="#playground"' in waiting
     assert '<button type="button" id="cta-pro"' in waiting
     assert '<button type="button" id="cta-team"' in waiting
-    assert "Get Pro Lifetime — $9" in waiting and "CWS Review Pending" in waiting
+    assert "Get Pro Lifetime — $19" in waiting and "CWS Review Pending" in waiting
     assert "255/255 automated tests pass" in waiting and "172/172" not in waiting
     assert "reg. $19" not in waiting and "normal $19" not in waiting
     assert 'id="nav-pricing"' not in waiting and 'id="cta-nav-install"' in waiting

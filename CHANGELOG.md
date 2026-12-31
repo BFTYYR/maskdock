@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.1] Perplexity on its real address, one Pro price
+- Perplexity: the site answers on `www.perplexity.ai`, which the manifest did not list, so the extension stayed off there. Both addresses are listed now and the adapter treats them as one site.
+- Pro is $19 one time in the extension, the studio, the site and the store texts. The studio page no longer shows a "regular" price that was never charged.
+- Browser tests wait for the content script's own ready signal instead of a fixed 350 ms pause; on a busy machine the first paste could arrive before the listener did.
+
 ## [1.2.0] Network airlock: sockets, beacons, frames and unreadable bodies
 - `WebSocket.send` (text, `ArrayBuffer`, typed arrays) throws a `SecurityError`, and `navigator.sendBeacon` returns `false`, when the data holds a secret. Request URLs are checked in `XMLHttpRequest.open` and `fetch`.
 - XHR and fetch bodies: `URLSearchParams`, `FormData` with files, `Blob`, `Document`, streams and objects that stringify are all read. Binary data was only checked up to 512 KB; it is now checked whole.

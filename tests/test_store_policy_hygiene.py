@@ -21,7 +21,7 @@ def test_manifest_mv3_schema_and_minimal_permissions():
     forbidden_perms = {"<all_urls>", "tabs", "cookies", "history", "webRequest", "declarativeNetRequest"}
     assert forbidden_perms.isdisjoint(set(data["permissions"]))
     assert "<all_urls>" not in data.get("host_permissions", [])
-    assert len(data["host_permissions"]) == 6
+    assert len(data["host_permissions"]) == 7
 
 
 def test_icons_exist_and_valid_png():

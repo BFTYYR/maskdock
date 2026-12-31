@@ -61,7 +61,8 @@ def spa_ext_page(playwright_instance, licensed_extension):
     )
     page = context.pages[0] if context.pages else context.new_page()
     page.goto("https://chatgpt.com/c/initial", wait_until="domcontentloaded")
-    page.wait_for_timeout(350)
+    # the content script says when it listens; a fixed pause loses the first paste on a busy machine
+    page.wait_for_function("() => document.documentElement.dataset.maskdockReady === '1'")
     page.pro_token = licensed_extension.token
     yield page
     context.close()
@@ -112,13 +113,13 @@ def test_streaming_chunks_and_code_block_copy_original_bracket_mode(spa_ext_page
     pre_badge = page.locator("#ai-reply pre > .maskdock-badge-host")
     pre_badge.wait_for(state="attached")
     pre_badge.locator("[data-action='copy-original']").click()
-    page.wait_for_timeout(150)
+    page.wait_for_function("async () => (await navigator.clipboard.readText()).startsWith('const k')")
 
     copied = page.evaluate("async () => await navigator.clipboard.readText()")
     assert "AKIA" "9X7K2M4P8Q1R5T3V" in copied
 
     pre_badge.locator("[data-action='rehydrate']").click()
-    page.wait_for_timeout(150)
+    page.wait_for_function("() => !document.querySelector('#ai-reply pre code').textContent.includes('[[MD_')")
     code_text = page.locator("#ai-reply pre code").text_content()
     assert code_text == "const k = 'AKIA" "9X7K2M4P8Q1R5T3V';"
 
@@ -180,7 +181,7 @@ def test_streaming_synthetic_mode_rehydrate_and_copy_original(spa_ext_page):
     pre_badge = page.locator("#ai-reply pre > .maskdock-badge-host")
     pre_badge.wait_for(state="attached")
     pre_badge.locator("[data-action='rehydrate']").click()
-    page.wait_for_timeout(150)
+    page.wait_for_function("(masked) => document.querySelector('#ai-reply pre code').textContent !== masked", arg=syn_text)
 
     restored = page.locator("#ai-reply pre code").text_content()
     assert "TR330006100519786457841326" in restored
@@ -239,7 +240,7 @@ def test_ignore_for_session_suppresses_repeated_secret_but_blocks_new_secret(spa
     page = spa_ext_page
     _paste_text(page, "#prompt-textarea", "AKIA" "9X7K2M4P8Q1R5T3V")
     page.locator("#maskdock-shadow-host [data-action='ignore-session']").click()
-    page.wait_for_timeout(150)
+    page.locator("#maskdock-shadow-host").wait_for(state="detached")
 
     # Second paste of same secret should NOT trigger prompt bar
     page.evaluate("() => { document.getElementById('prompt-textarea').value = ''; }")
@@ -266,6 +267,7 @@ def test_spa_pushstate_navigation_keeps_airlock_active(spa_ext_page):
     page.wait_for_timeout(150)
     _paste_text(page, "#prompt-textarea", "AKIA" "9X7K2M4P8Q1R5T3V")
     page.locator("#maskdock-shadow-host [data-action='mask']").click()
+    page.wait_for_function("() => document.querySelector('#prompt-textarea').value !== ''")
     assert "[[MD_AWS_KEY_01]]" in page.locator("#prompt-textarea").input_value()
 
 
@@ -273,7 +275,7 @@ def test_list_vault_tokens_zero_raw_secrets_and_reveal_single_token(spa_ext_page
     page = spa_ext_page
     _paste_text(page, "#prompt-textarea", "AKIA" "9X7K2M4P8Q1R5T3V TR330006100519786457841326")
     page.locator("#maskdock-shadow-host [data-action='mask']").click()
-    page.wait_for_timeout(150)
+    page.wait_for_function("() => document.querySelector('#prompt-textarea').value !== ''")
 
     sw = page.context.service_workers[0]
     tabs = sw.evaluate("async () => await chrome.tabs.query({})")

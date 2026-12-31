@@ -1,4 +1,4 @@
-# MaskDock 1.2.0: store submission kit (Chrome, Edge, Firefox)
+# MaskDock 1.2.1: store submission kit (Chrome, Edge, Firefox)
 
 Everything below can be pasted into the store consoles as it is. Build the three packages first:
 
@@ -31,7 +31,7 @@ can be restored in the reply.
 * Detects API keys, tokens, private keys, IBANs, card numbers, national ID numbers, e-mail addresses, phone numbers, crypto seed phrases and your own custom terms.
 * Cleans files you attach (text, CSV, JSON, DOCX, XLSX, PDF text) and can black out screenshots.
 * Works completely offline. No account, no analytics, no remote code, no server. The extension pages run under a policy that forbids network access.
-* Pro ($9) unlocks Office files, auto restore, profiles, the unlimited dictionary and a printable privacy receipt. A license is a signed
+* Pro ($19) unlocks Office files, auto restore, profiles, the unlimited dictionary and a printable privacy receipt. A license is a signed
   key checked locally on your device.
 
 Looking for company-wide, OS-level protection with signed audit reports? See VERITAS-GATE (information only; the extension never contacts it).
@@ -45,7 +45,7 @@ belleğinde kalır ve yanıtta geri yüklenebilir.
 * API anahtarı, jeton, özel anahtar, IBAN, kart numarası, T.C. kimlik no, e-posta, telefon, kripto kurtarma sözcükleri ve kendi özel terimlerinizi bulur.
 * Eklediğiniz dosyaları (metin, CSV, JSON, DOCX, XLSX, PDF metni) temizler, ekran görüntülerini karartabilir.
 * Tamamen çevrimdışı çalışır. Hesap, analitik, uzak kod, sunucu yok. Eklenti sayfaları ağ erişimini yasaklayan bir politikayla çalışır.
-* Pro (9 $): Office dosyaları, otomatik geri yükleme, profiller, sınırsız sözlük ve yazdırılabilir gizlilik makbuzu. Lisans, cihazınızda yerelde
+* Pro (19 $): Office dosyaları, otomatik geri yükleme, profiller, sınırsız sözlük ve yazdırılabilir gizlilik makbuzu. Lisans, cihazınızda yerelde
   doğrulanan imzalı bir anahtardır.
 
 Şirket çapında, işletim sistemi düzeyinde koruma ve imzalı denetim raporu mu arıyorsunuz? VERITAS-GATE'e bakın (yalnız bilgi; eklenti ona asla bağlanmaz).
@@ -56,7 +56,7 @@ belleğinde kalır ve yanıtta geri yüklenebilir.
 | --- | --- |
 | `storage` | Saves your settings, custom dictionary and license key on your own device (`chrome.storage.local`); nothing is synced or uploaded. |
 | `activeTab` | Lets the toolbar popup scan and mask text in the current tab only when you click the button. |
-| `host_permissions` (chatgpt.com, claude.ai, gemini.google.com, chat.deepseek.com, perplexity.ai, copilot.microsoft.com) | The content scripts run on exactly these AI chat sites to mask sensitive text in the prompt before it is sent. |
+| `host_permissions` (chatgpt.com, claude.ai, gemini.google.com, chat.deepseek.com, perplexity.ai, www.perplexity.ai, copilot.microsoft.com) | The content scripts run on exactly these AI chat sites to mask sensitive text in the prompt before it is sent. |
 | `optional_host_permissions` (`https://*/*`) | Never requested automatically; Universal Site Mode asks for one site at a time, only after the user turns it on. |
 | `content_scripts` with `world: MAIN` (`network_airlock.js`) | Inspects the outgoing prompt of the page's own `fetch`/XHR/WebSocket/beacon at the last moment so a secret typed or pasted by script is still masked; it sends nothing anywhere. |
 | `web_accessible_resources` (`engine/*.js`, `adapters/*.js`, `ui/*.js`) | The content script loads these local modules into the six chat sites listed above; they are not exposed to other sites. |

@@ -1,4 +1,4 @@
-# MaskDock v1.2.0 — Launch Kit
+# MaskDock v1.2.1 — Launch Kit
 
 Copyright (c) 2026 BFTYYR · License: [MIT](../LICENSE) · Contact: `behlulfaruk0@gmail.com`
 
@@ -13,10 +13,10 @@ All metrics below are directly measured from this repository on Windows 10 / Pyt
 - **Adversarial stress latency (Phase 5):** 260 KB chunked mixed Turkish PII/secrets round-trip (`roundTripExact=true`, `deterministic=true`, `findings=9`) = **`42.8 ms`**; 100 KB ReDoS worst-case (`email_dots`) = **`42.3 ms`**
 - **Security audit:** `appsec_redteam scan-frontend-f12` `100/100 PASS` (`0` CRITICAL, `0` HIGH) on `dist/site/`
 
-## 2. GitHub Release Notes Draft (`v1.2.0`)
+## 2. GitHub Release Notes Draft (`v1.2.1`)
 
 ### English
-MaskDock v1.2.0 is an MIT-licensed, zero-cloud Manifest V3 AI privacy airlock that redacts secrets, cards, IBANs, TCKNs, phones, emails, Office files, and screenshot metadata locally — and re-hydrates AI responses in the browser.
+MaskDock v1.2.1 is an MIT-licensed, zero-cloud Manifest V3 AI privacy airlock that redacts secrets, cards, IBANs, TCKNs, phones, emails, Office files, and screenshot metadata locally — and re-hydrates AI responses in the browser.
 
 - `55+` deterministic detectors with dev false-positive immunity, 3 token modes (`[[MD_TYPE_01]]`, `MD_TYPE_01`, synthetic valid checksums), `.docx`/`.xlsx`/`.pdf` sanitization, and Canvas EXIF stripping (`canvas.toBlob("image/png")`).
 - Zero-trust volatile RAM vault (`chrome.storage.session`, `TRUSTED_CONTEXTS`), `connect-src 'none'` on extension pages, and offline ECDSA P-256 (`MDK1.`) license verification via WebCrypto.
@@ -24,7 +24,7 @@ MaskDock v1.2.0 is an MIT-licensed, zero-cloud Manifest V3 AI privacy airlock th
 - Added `docs/PRIVACY_AND_STORE_LISTING.md` verified against `extension/manifest.json` and `tests/test_adversarial_stress.py` (`255` passed; 260 KB round-trip `42.8 ms`, 100 KB ReDoS `42.3 ms`).
 
 ### Türkçe
-MaskDock v1.2.0; MIT lisanslı, sıfır bulutlu bir Manifest V3 yapay zekâ gizlilik hava kilididir. Sırları, kartları, IBAN/TCKN/telefon/e-posta değerlerini, Ofis belgelerini ve ekran görüntüsü üst verilerini cihazda maskeler ve yanıtı tarayıcıda geri çözer.
+MaskDock v1.2.1; MIT lisanslı, sıfır bulutlu bir Manifest V3 yapay zekâ gizlilik hava kilididir. Sırları, kartları, IBAN/TCKN/telefon/e-posta değerlerini, Ofis belgelerini ve ekran görüntüsü üst verilerini cihazda maskeler ve yanıtı tarayıcıda geri çözer.
 
 - Geliştirici yanlış-pozitif bağışıklıklı `55+` deterministik dedektör, 3 jeton modu, `.docx`/`.xlsx`/`.pdf` temizleme ve Canvas EXIF silme.
 - Uçucu RAM kasa (`chrome.storage.session`, `TRUSTED_CONTEXTS`), eklenti sayfalarında `connect-src 'none'` ve WebCrypto tabanlı çevrimdışı `MDK1.` P-256 lisans doğrulama.
@@ -43,10 +43,10 @@ Verified numbers:
 - `255` passing tests (`0` fail, `0` skip) including a 260 KB chunked mixed Turkish PII + secret payload completing lossless round-trip in `42.8 ms` and 100 KB regex-trap worst-case in `42.3 ms`.
 - Writing the 260 KB stress test caught a real boundary gap in `e164_phone` (`TEL=+90 ...` missed `=` prefix), now fixed.
 
-MIT-licensed source; optional Pro (`$9`) and Team (`$7/seat/month`) offline `MDK1.` keys via `behlulfaruk0@gmail.com`.
+MIT-licensed source; optional Pro (`$19`) and Team (`$7/seat/month`) offline `MDK1.` keys via `behlulfaruk0@gmail.com`.
 
 ### Reddit (`r/netsec` / `r/privacy`)
-**Title:** MaskDock v1.2.0 (MIT): local-only MV3 extension that redacts secrets/PII before AI chats with `connect-src 'none'`
+**Title:** MaskDock v1.2.1 (MIT): local-only MV3 extension that redacts secrets/PII before AI chats with `connect-src 'none'`
 
 Sharing an open-source (MIT) Manifest V3 privacy airlock with zero backend, zero telemetry, and strict `connect-src 'none'` on extension pages.
 
@@ -56,6 +56,6 @@ Sharing an open-source (MIT) Manifest V3 privacy airlock with zero backend, zero
 
 ## 4. Direct License Inquiry Workflow
 
-1. Buyer sends plan (`Pro` `$9` or `Team` `$7/seat/month`), seat count, and order reference to `behlulfaruk0@gmail.com`.
+1. Buyer sends plan (`Pro` `$19` or `Team` `$7/seat/month`), seat count, and order reference to `behlulfaruk0@gmail.com`.
 2. Vendor signs an offline `MDK1.` token outside the git repo via `python -B tools/fulfill_order.py`.
 3. Buyer pastes the token into Settings -> License & Pro; WebCrypto verifies it locally with zero network calls.
