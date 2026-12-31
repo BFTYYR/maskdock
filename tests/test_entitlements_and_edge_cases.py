@@ -198,7 +198,7 @@ def test_multi_paste_preserves_existing_clean_text_in_textarea_and_prosemirror(p
         context.route("https://chatgpt.com/**", lambda r: r.fulfill(status=200, content_type="text/html", body=html))
         page = context.pages[0] if context.pages else context.new_page()
         page.goto("https://chatgpt.com/mock-multipaste", wait_until="domcontentloaded")
-        page.wait_for_timeout(300)
+        page.wait_for_function("() => document.documentElement.dataset.maskdockReady === '1'")
 
         # 1. Textarea: existing clean prefix + middle paste
         page.evaluate(
@@ -273,7 +273,7 @@ def test_e2e_free_mode_blocks_docx_upload_with_pro_toast(playwright_instance, tm
         context.route("https://chatgpt.com/**", lambda r: r.fulfill(status=200, content_type="text/html", body=html))
         page = context.pages[0] if context.pages else context.new_page()
         page.goto("https://chatgpt.com/mock-freedocx", wait_until="domcontentloaded")
-        page.wait_for_timeout(300)
+        page.wait_for_function("() => document.documentElement.dataset.maskdockReady === '1'")
 
         page.set_input_files("#file-upload", str(docx_path))
         page.wait_for_selector("#maskdock-shadow-host .md-bar .md-detail")
