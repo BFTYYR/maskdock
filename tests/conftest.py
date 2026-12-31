@@ -13,6 +13,8 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+# A page opens many connections at once; the default queue of 5 refuses the rest when the machine is busy.
+socketserver.TCPServer.request_queue_size = 128
 
 
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
