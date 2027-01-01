@@ -43,7 +43,7 @@ Verified numbers:
 - `255` passing tests (`0` fail, `0` skip) including a 260 KB chunked mixed Turkish PII + secret payload completing lossless round-trip in `42.8 ms` and 100 KB regex-trap worst-case in `42.3 ms`.
 - Writing the 260 KB stress test caught a real boundary gap in `e164_phone` (`TEL=+90 ...` missed `=` prefix), now fixed.
 
-MIT-licensed source; optional Pro (`$19`) and Team (`$7/seat/month`) offline `MDK1.` keys via `behlulfaruk0@gmail.com`.
+MIT-licensed source; optional Pro (`$19`, one-time) offline `MDK1.` keys via `behlulfaruk0@gmail.com`.
 
 ### Reddit (`r/netsec` / `r/privacy`)
 **Title:** MaskDock v1.2.1 (MIT): local-only MV3 extension that redacts secrets/PII before AI chats with `connect-src 'none'`
@@ -56,6 +56,6 @@ Sharing an open-source (MIT) Manifest V3 privacy airlock with zero backend, zero
 
 ## 4. Direct License Inquiry Workflow
 
-1. Buyer sends plan (`Pro` `$19` or `Team` `$7/seat/month`), seat count, and order reference to `behlulfaruk0@gmail.com`.
+1. Buyer sends the order reference for Pro (`$19`), or the seat count for a multi-seat quote, to `behlulfaruk0@gmail.com`.
 2. Vendor signs an offline `MDK1.` token outside the git repo via `python -B tools/fulfill_order.py`.
 3. Buyer pastes the token into Settings -> License & Pro; WebCrypto verifies it locally with zero network calls.

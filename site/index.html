@@ -199,7 +199,7 @@
 
   <section id="pricing" class="md-stack">
     <h2 id="pricing-title" class="site-section-title" data-tr="Basit, Çevrimdışı Öncelikli Fiyatlandırma">Simple, Offline-First Pricing</h2>
-    <div class="site-grid-3">
+    <div class="site-pricing-grid">
       <article id="card-free" class="md-card md-stack">
         <strong class="md-title">Free Forever</strong>
         <div class="site-price">$0</div>
@@ -228,24 +228,14 @@
         {{PRO_CTA}}
         <button type="button" id="btn-license-open" class="md-btn md-btn-ghost" data-tr="Lisans Anahtarım Var — Çevrimdışı Etkinleştir">Have a License Key? Activate Offline</button>
       </article>
-      <article class="md-card md-stack">
-        <strong class="md-title">Team</strong>
-        <div class="site-price">$7 <span class="md-subtitle" data-tr="/ kişi / ay">/ seat / month</span></div>
-        <p class="md-subtitle" data-tr="Güvenlik ekipleri için telemetrisiz yaygınlaştırma.">Zero-telemetry rollout for security teams.</p>
-        <ul class="site-list">
-          <li>All Pro features + multi-seat offline ECDSA tokens</li>
-          <li>Shared signed policy JSON bundles</li>
-          <li>Zero-network compliance &amp; Privacy Receipts</li>
-        </ul>
-        {{TEAM_CTA}}
-      </article>
     </div>
+    <p id="multi-seat-note" class="md-subtitle"><span data-tr="Ekip ya da çok kullanıcılı lisans mı gerekiyor? Yazın: ">Team / multi-seat license? Contact </span><a class="mailto-inline" href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p>
   </section>
 
   <dialog id="license-dialog" class="site-dialog" aria-labelledby="license-title">
     <div class="md-stack">
       <strong id="license-title" class="md-title" data-tr="Çevrimdışı lisans doğrulama">Offline license check</strong>
-      <p id="license-soon" class="md-subtitle" hidden><span data-tr="Çevrimdışı Pro ($19) lisans anahtarını doğrudan ">Request an offline Pro ($19) license key directly via </span><a class="mailto-inline" href="mailto:{{TEAM_EMAIL}}?subject=MaskDock%20Pro%20Offline%20License">{{TEAM_EMAIL}}</a><span data-tr=" adresinden talep edin, imzalı anahtarınızı aşağıya yapıştırın veya metin maskelemesi sınırsız Ücretsiz sürümle devam edin.">, paste your signed key below, or keep using the Free tier with zero limits on text redaction.</span></p>
+      <p id="license-soon" class="md-subtitle" hidden><span data-tr="Çevrimdışı Pro ($19) lisans anahtarını doğrudan ">Request an offline Pro ($19) license key directly via </span><a class="mailto-inline" href="mailto:{{CONTACT_EMAIL}}?subject=MaskDock%20Pro%20Offline%20License">{{CONTACT_EMAIL}}</a><span data-tr=" adresinden talep edin, imzalı anahtarınızı aşağıya yapıştırın veya metin maskelemesi sınırsız Ücretsiz sürümle devam edin.">, paste your signed key below, or keep using the Free tier with zero limits on text redaction.</span></p>
       <label class="md-subtitle" for="inp-license" data-tr="Çevrimdışı lisans jetonu (P-256). Hiçbir yere gönderilmez.">Offline license token (P-256). It is never sent anywhere.</label>
       <textarea id="inp-license" class="md-textarea" rows="4" spellcheck="false"></textarea>
       <p id="license-result" class="md-subtitle" role="status"></p>
@@ -270,33 +260,12 @@
     </div>
   </dialog>
 
-  <dialog id="team-dialog" class="site-dialog" aria-labelledby="team-title">
-    <div class="md-stack">
-      <strong id="team-title" class="md-title" data-tr="Ekip pilotu talebi">Team pilot request</strong>
-      <p class="md-subtitle" data-tr="Bu form hiçbir yere veri göndermez. Metni kopyalayın veya e-posta uygulamanızda açın.">Nothing is sent from this page. Copy the text or open it in your mail app.</p>
-      <p class="md-subtitle"><span data-tr="Alıcı:">Send to:</span> <strong id="team-email">{{TEAM_EMAIL}}</strong></p>
-      <textarea id="txt-team" class="md-textarea" rows="7" spellcheck="false">MaskDock Team pilot request
-
-Company:
-Number of seats:
-AI tools in use:
-Browsers (Edge / Chrome):
-What must never leave our machines:</textarea>
-      <p id="team-status" class="md-subtitle" role="status"></p>
-      <div class="site-cta-row">
-        <button type="button" id="btn-team-copy" class="md-btn" data-tr="E-postayı ve Şablonu Kopyala">Copy Email + Template</button>
-        <a id="lnk-team-mail" class="md-btn md-btn-ghost" href="mailto:{{TEAM_EMAIL}}" data-email="{{TEAM_EMAIL}}" data-tr="E-posta Uygulamasında Aç">Open in Mail App</a>
-        <button type="button" class="md-btn md-btn-ghost" data-close data-tr="Kapat">Close</button>
-      </div>
-    </div>
-  </dialog>
-
   <footer class="md-footer-trust">
     <span id="footer-copy" data-tr="Metin ve dosyalarınız cihazınızdan çıkmaz · © 2026 BFTYYR">Your text and files stay on your device · © 2026 BFTYYR</span>
     <a class="site-link" href="./privacy.html" data-tr="Gizlilik Politikası">Privacy Policy</a>
     <a class="site-link" href="./terms.html" data-tr="Kullanım Koşulları">Terms of Service</a>
     <a class="site-link" href="./refund.html" data-tr="İade Politikası">Refund Policy</a>
-    <a class="site-link" href="mailto:{{TEAM_EMAIL}}">{{TEAM_EMAIL}}</a>
+    <a class="site-link" href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>
   </footer>
 
   <script type="module" src="./playground.js"></script>

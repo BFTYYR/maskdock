@@ -3,6 +3,7 @@
 ## [1.2.1] Perplexity on its real address, one Pro price
 - Perplexity: the site answers on `www.perplexity.ai`, which the manifest did not list, so the extension stayed off there. Both addresses are listed now and the adapter treats them as one site.
 - Pro is $19 one time in the extension, the studio, the site and the store texts. The studio page no longer shows a "regular" price that was never charged.
+- The $7 per-seat plan is gone from the site, the terms and the refund page: it was shown but never sold. A multi-seat license is a question by e-mail.
 - Browser tests wait for the content script's own ready signal instead of a fixed 350 ms pause; on a busy machine the first paste could arrive before the listener did. Their local servers queue 128 connections instead of 5.
 
 ## [1.2.0] Network airlock: sockets, beacons, frames and unreadable bodies

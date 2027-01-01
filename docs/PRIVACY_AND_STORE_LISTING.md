@@ -36,9 +36,9 @@ This document is verified directly against `extension/manifest.json` (`manifest_
 - **Local-only processing:** Secret detection, masking, response re-hydration, `.docx`/`.xlsx`/`.pdf` sanitization, screenshot EXIF stripping (`canvas.toBlob("image/png")`), and `MDK1.` ECDSA P-256 license verification run entirely on the user's device.
 - **Ephemeral secret vault:** Token-to-secret mappings are stored only in volatile `chrome.storage.session` (`TRUSTED_CONTEXTS`) and are cleared when the browser session ends or when the user clears the vault.
 - **Data deletion:** Uninstalling the extension or clearing extension storage removes all local settings and dictionary entries immediately.
-- **Billing & Contact:** Hosted checkout (when enabled) is processed by Creem.io as Merchant of Record with a 14-day full refund policy and instant Team subscription cancellation. Contact: `behlulfaruk0@gmail.com`.
+- **Billing & Contact:** Hosted checkout (when enabled) is processed by Creem.io as Merchant of Record with a 14-day full refund policy. Pro is a single payment, not a subscription. Contact: `behlulfaruk0@gmail.com`.
 
 ## Free vs. Commercial Offline Tiers
 
 - **Free ($0, MIT source):** Unlimited text redaction on 6 AI sites, RAM vault, plaintext file airlock (`.env`, `.txt`, `.json`, `.csv`), up to 5 custom dictionary terms.
-- **Pro ($19 one-time) / Team ($7/seat/month) — offline `MDK1.` ECDSA P-256 key:** `.docx`/`.xlsx`/`.pdf` airlock, in-chat screenshot EXIF redactor, synthetic token mode, streaming `<pre><code>` Copy Original, Privacy Receipts, custom domains (`optional_host_permissions`), policy JSON export/import, unlimited dictionary. Request via `behlulfaruk0@gmail.com`.
+- **Pro ($19 one-time) — offline `MDK1.` ECDSA P-256 key:** `.docx`/`.xlsx`/`.pdf` airlock, in-chat screenshot EXIF redactor, synthetic token mode, streaming `<pre><code>` Copy Original, Privacy Receipts, custom domains (`optional_host_permissions`), policy JSON export/import, unlimited dictionary. Request via `behlulfaruk0@gmail.com`.

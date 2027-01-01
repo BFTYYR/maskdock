@@ -125,9 +125,9 @@ body.md-site {
   gap: 14px;
 }
 
-.site-grid-3 {
+.site-pricing-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -163,7 +163,7 @@ body.md-site {
   .site-hero,
   .site-split,
   .site-grid-2,
-  .site-grid-3 {
+  .site-pricing-grid {
     grid-template-columns: 1fr;
   }
 }

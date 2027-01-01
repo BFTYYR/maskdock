@@ -33,4 +33,4 @@ The publish directory is **`dist/site`**, not the raw `site/` folder. `site/` ho
 ## License
 Released under the [MIT License](LICENSE) (`Copyright (c) 2026 BFTYYR`).
 
-Commercial offline Pro (`$19`) and Team (`$7/seat/month`) license tokens (`MDK1.`, ECDSA P-256) are requested directly via `behlulfaruk0@gmail.com` — no telemetry, no account, and no phone-home verification.
+Commercial offline Pro (`$19`, one-time) license tokens (`MDK1.`, ECDSA P-256) and multi-seat licenses are requested directly via `behlulfaruk0@gmail.com` — no telemetry, no account, and no phone-home verification.
