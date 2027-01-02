@@ -60,7 +60,7 @@
       <li><strong>optional_host_permissions (https://*/*):</strong> Never requested automatically. Requested one-time via chrome.permissions.request() only when a Pro user explicitly adds a custom domain.</li>
       <li><strong>content_scripts (MAIN network_airlock.js + ISOLATED content.js):</strong> Inspects outgoing prompt submissions and restores masked tokens strictly on the 6 approved AI chat hosts without sending anything externally.</li>
       <li><strong>web_accessible_resources (engine/*.js, adapters/*.js, ui/*.js):</strong> Exposes local bundled modules strictly to the 6 approved AI chat hosts; zero remote scripts are loaded.</li>
-      <li><strong>content_security_policy.extension_pages:</strong> Enforces script-src 'self', style-src 'self', object-src 'none', base-uri 'none', form-action 'none', and connect-src 'none'.</li>
+      <li><strong>content_security_policy.extension_pages:</strong> Enforces script-src 'self', style-src 'self', object-src 'none', base-uri 'none', form-action 'none', and connect-src https://api.creem.io (the license check, see section 6).</li>
     </ul>
   </section>
 
@@ -76,10 +76,13 @@
   </section>
 
   <section class="md-card md-stack">
-    <h2 class="md-title">6. Network Use, Offline License Activation &amp; Contact</h2>
+    <h2 class="md-title">6. Network Use, License Activation &amp; Contact</h2>
     <p class="md-subtitle">
-      Secret detection and sanitization make no network requests. The extension has no network access at all: its pages run under a policy that forbids every outgoing connection (connect-src 'none'),
-      there is no license server and no telemetry. A license key is an ECDSA P-256 signed token (MDK1.) checked on your device; it is never sent anywhere.
+      Secret detection and sanitization make no network requests. There is no telemetry. The browser policy of the extension (connect-src https://api.creem.io) blocks every address but one.
+      That address is used only if you enter a Creem license key: when you activate it, about once a week to confirm it (at most once a day while Creem
+      cannot be reached), and when you clear it. The request holds the license key, the activation id of this device and the label "MaskDock browser".
+      It never holds your text, files, findings or settings. Creem sees your IP address, as any website does. Free users cause no request.
+      A signed ECDSA P-256 key (MDK1.) is checked on your device and is not sent.
       Contact BFTYYR at <a class="mailto-inline" href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>.
     </p>
   </section>

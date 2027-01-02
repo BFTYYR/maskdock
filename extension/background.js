@@ -7,6 +7,8 @@ import {
   checkFeatureGate,
   resolveEntitlements,
 } from "./engine/entitlements.js";
+import { isCheckDue } from "./engine/creem_record.js";
+import { confirmCreemRecord } from "./creem_client.js";
 
 if (chrome.storage?.session?.setAccessLevel) {
   chrome.storage.session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" }).catch(() => {});
@@ -45,6 +47,23 @@ chrome.runtime?.onInstalled?.addListener((details) => {
   }
 });
 
+// A Creem license is confirmed about once a week, in the background; nobody waits for it. One check at a time.
+let creemCheck = null;
+function confirmCreemWhenDue(record) {
+  if (creemCheck || !isCheckDue(record)) return;
+  creemCheck = confirmCreemRecord(record)
+    .then(async (next) => {
+      const { proLicense: latest } = await chrome.storage.local.get(["proLicense"]);
+      // The user may have cleared or replaced the license while Creem was answering.
+      if (latest?.source === "creem" && latest.key === record.key && latest.instanceId === record.instanceId) {
+        await chrome.storage.local.set({ proLicense: next });
+      }
+    })
+    .finally(() => {
+      creemCheck = null;
+    });
+}
+
 async function getEntitlements() {
   if (!chrome.storage?.local) {
     return await resolveEntitlements({});
@@ -53,6 +72,7 @@ async function getEntitlements() {
   const proLicense = stored.proLicense || (
     stored.licenseToken ? { source: "ecdsa", token: stored.licenseToken } : null
   );
+  confirmCreemWhenDue(proLicense);
   return await resolveEntitlements({ proLicense });
 }
 

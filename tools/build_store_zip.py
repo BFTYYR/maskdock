@@ -21,7 +21,8 @@ SUPPORTED_BROWSERS = ("chromium", "firefox")
 FIREFOX_GECKO_SETTINGS = {
     "id": "maskdock@maskdock.dev",
     "strict_min_version": "140.0",
-    "data_collection_permissions": {"required": ["none"]},
+    # A Creem license key the user types in is sent to Creem to be checked; Mozilla files that under authenticationInfo.
+    "data_collection_permissions": {"required": ["authenticationInfo"]},
 }
 
 FORBIDDEN_PERMS = {"<all_urls>", "tabs", "cookies", "history", "webRequest", "declarativeNetRequest"}

@@ -243,7 +243,7 @@ def test_site_sells_only_free_and_the_one_time_pro():
 
 def test_install_and_pro_buttons_never_share_the_payment_page(monkeypatch):
     monkeypatch.delenv("SITE_BASE_URL", raising=False)
-    waiting = build_index_html()
+    waiting = build_index_html(checkout_url="")
     assert '<a id="cta-hero-primary" class="md-btn" href="#playground"' in waiting
     assert '<button type="button" id="cta-pro"' in waiting
     assert "Get Pro Lifetime — $19" in waiting and "CWS Review Pending" in waiting

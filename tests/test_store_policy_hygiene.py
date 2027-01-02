@@ -54,10 +54,13 @@ def test_zero_unsafe_dom_and_eval_in_extension_js():
 
 def test_zero_external_network_or_cdn_calls_in_extension():
     js_files = sorted(EXT_DIR.rglob("*.js"))
-    # Only patterns.js contains regexes that match Slack/Discord webhook strings
+    # patterns.js contains regexes that match Slack/Discord webhook strings; creem_client.js names the license endpoint, once
     for js_file in js_files:
         if js_file.name == "patterns.js":
             continue
         text = js_file.read_text(encoding="utf-8")
+        if js_file.name == "creem_client.js":
+            assert text.count("https://") == text.count("https://api.creem.io/v1/client/licenses") == 1
+            continue
         assert "https://" not in text, f"External https:// URL found in {js_file}"
         assert "http://" not in text, f"External http:// URL found in {js_file}"

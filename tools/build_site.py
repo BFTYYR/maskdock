@@ -20,8 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_store_zip  # noqa: E402
 
-# Optional hosted checkout configuration; while empty, Pro opens the offline license request dialog.
-CHECKOUT_URL = ""
+# Creem checkout of MaskDock Pro ($19, one time). With an empty value Pro opens the license request dialog instead.
+CHECKOUT_URL = "https://www.creem.io/product/prod_vUQWqGqpHPacgpO5H5FbM"
 CHECKOUT_URL_ENV = "MASKDOCK_CHECKOUT_URL"  # overrides the constant above
 POLAR_URL_ENV = "MASKDOCK_POLAR_URL"  # legacy env fallback kept for backwards compatibility
 SITE_BASE_URL_ENV = "SITE_BASE_URL"

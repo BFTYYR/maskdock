@@ -17,6 +17,7 @@ MaskDock is a **100% local, zero-cloud Manifest V3 privacy airlock** that preven
 - **3 Token Modes:** Standard `[[MD_TYPE_01]]`, Code-Safe `MD_TYPE_01`, and **Format-Preserving Synthetic Mode** (valid Mod-97 IBANs, Luhn cards, `@maskdock.invalid` emails, `sk_test_maskdock_` keys) with 100% bidirectional re-hydration.
 - **Office, PDF & Screenshot EXIF Airlock:** Sanitizes `.env`, `.csv`, `.json`, `.docx` (split runs & headers), `.xlsx` (shared strings & sheet cells), `/FlateDecode` PDF text streams (producing masked `.txt` summaries + honest `SCANNED_PDF_UNSAFE` warnings), and pasted screenshots via an interactive **Canvas Redactor** that strips 100% of EXIF/GPS metadata.
 - **Streaming `<pre><code>` Copy Original & 3-Tab Cockpit:** Debounced streaming token detection on AI replies and `<pre><code>` blocks, SPA navigation resilience, `"Ignore for session"`, 3-tab Popup (`Shield | Vault | Quick Scan`) with 5-second single-token reveal, and zero-secret JSON/HTML **Local Privacy Receipts**.
+- **One network address, for licensing only:** Masking sends nothing. If you buy Pro, the extension checks your license key with Creem, the payment provider, when you activate it and about once a week. Only the key and an activation id are sent. Free users never make this request.
 - **Zero-Trust RAM Vault:** Original secrets live exclusively in volatile `chrome.storage.session` (`TRUSTED_CONTEXTS`) inside the extension Service Worker.
 
 ### Free vs. Pro

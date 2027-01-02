@@ -4,7 +4,7 @@
 MaskDock - Local AI Privacy Airlock
 
 ## Summary (max 250 chars)
-Masks API keys, tokens, IBANs, and PII locally before you paste into AI web chats, then restores real values from the reply. Zero servers, zero telemetry, works offline.
+Masks API keys, tokens, IBANs, and PII locally before you paste into AI web chats, then restores real values from the reply. Zero telemetry; masking works offline.
 
 ## Description
 MaskDock keeps sensitive keys and client identifiers out of AI prompts while letting you copy usable answers back into your workflow.
@@ -20,8 +20,8 @@ What stays on your device:
 Verify with 0-byte network proof: open DevTools Network tab, mask any sample payload, and confirm zero outbound requests leave your browser.
 
 ## Data Collection Permissions
-- Select **None** (`browser_specific_settings.gecko.data_collection_permissions.required = ["none"]`).
-- No personal data, crash telemetry, analytics, or remote API calls exist anywhere in the add-on.
+- Select **Authentication information** (`browser_specific_settings.gecko.data_collection_permissions.required = ["authenticationInfo"]`): a Creem license key the user enters is sent to Creem to be checked. Nothing else is sent.
+- No crash telemetry, analytics or page content is sent. The one remote call is the license check in `creem_client.js`.
 
 ## Reviewer Test Steps
 1. Load `maskdock-firefox-v1.2.1.zip` in Firefox or open the offline companion studio at `https://maskdock.pages.dev/`.

@@ -8,7 +8,7 @@ MaskDock is a zero-cloud, zero-dependency Manifest V3 browser extension (Chrome 
 - **Office, Pure-JS PDF & Screenshot Canvas Airlock:** Sanitizes `.env`, `.csv`, `.json`, `.docx`, `.xlsx`, `/FlateDecode` PDFs (masked `.txt` summary + honest `SCANNED_PDF_UNSAFE`), and pasted screenshots (stripping 100% of EXIF/GPS metadata via `canvas.toBlob("image/png")`).
 - **3-Tab Popup, Onboarding & Privacy Receipt:** `Shield | Vault | Quick Scan` 380px cockpit with 5-second single-token reveal, interactive 20s Onboarding sandbox, EN-first i18n (`EN|TR`), and zero-secret JSON/HTML Privacy Receipts.
 - **Zero-Trust Vault:** Secret mappings live exclusively in `background.js` `chrome.storage.session` (`TRUSTED_CONTEXTS`).
-- **Zero Egress, Offline Licenses:** Extension pages run with `connect-src 'none'` and `style-src 'self'` (no network, no inline style), with no server and no telemetry. A license is an `MDK1.<payload>.<signature>` ECDSA P-256 token verified on the device by WebCrypto; Settings, License & Pro shows plan, seats and expiry and can clear it. Orders are signed offline with `tools/fulfill_order.py`.
+- **One Allowed Address:** Masking makes no request and there is no telemetry. Extension pages run with `connect-src https://api.creem.io` and `style-src 'self'`; that address is used only to activate, confirm (about weekly) and clear a Creem license key the user enters, and it gets the key and an activation id, never text or files. An `MDK1.<payload>.<signature>` ECDSA P-256 token is verified on the device by WebCrypto without a request. Settings, License & Pro shows plan, seats and expiry and can clear it. Signed orders are made offline with `tools/fulfill_order.py`.
 
 ## Load Unpacked (Chrome / Edge)
 1. Open `chrome://extensions` and enable **Developer mode**.
@@ -33,4 +33,4 @@ The publish directory is **`dist/site`**, not the raw `site/` folder. `site/` ho
 ## License
 Released under the [MIT License](LICENSE) (`Copyright (c) 2026 BFTYYR`).
 
-Commercial offline Pro (`$19`, one-time) license tokens (`MDK1.`, ECDSA P-256) and multi-seat licenses are requested directly via `behlulfaruk0@gmail.com` — no telemetry, no account, and no phone-home verification.
+Pro is `$19`, one time, for up to 3 devices; the key comes with the Creem receipt and is confirmed with Creem about once a week. If Creem cannot be reached, Pro keeps working for 30 days after the last confirmation. Multi-seat signed tokens (`MDK1.`, ECDSA P-256) are requested via `behlulfaruk0@gmail.com`. No telemetry and no account.

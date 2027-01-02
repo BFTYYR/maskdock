@@ -51,7 +51,7 @@ def serve(site_dir):
 
 @pytest.fixture(scope="module")
 def site():
-    site_dir = build_site()
+    site_dir = build_site(checkout_url="")  # the license request dialog path; the configured link has its own tests
     httpd, url = serve(site_dir)
     yield site_dir, url
     httpd.shutdown()
@@ -219,7 +219,7 @@ def test_no_dead_cta_no_external_asset_and_pwa_bundle_is_complete(site):
 
 
 def test_airplane_mode_after_one_visit(playwright_browser):
-    site_dir = build_site()
+    site_dir = build_site(checkout_url="")
     httpd, url = serve(site_dir)
     ctx, page, problems = open_page(playwright_browser, url)
     page.wait_for_function("() => navigator.serviceWorker.controller !== null", timeout=15000)
@@ -391,7 +391,8 @@ def test_multi_seat_note_has_a_real_recipient_and_no_price(site, playwright_brow
 def test_checkout_url_comes_from_constant_or_environment(monkeypatch):
     monkeypatch.delenv("MASKDOCK_CHECKOUT_URL", raising=False)
     monkeypatch.delenv("MASKDOCK_POLAR_URL", raising=False)
-    assert '<button type="button" id="cta-pro"' in build_index_html()
+    assert '<button type="button" id="cta-pro"' in build_index_html(checkout_url="")
+    assert '<a id="cta-pro" class="md-btn md-btn-safe" href="https://www.creem.io/product/prod_vUQWqGqpHPacgpO5H5FbM"' in build_index_html()
     monkeypatch.setenv("MASKDOCK_POLAR_URL", "https://buy.polar.sh/from-env")
     page = build_index_html()
     assert ('<a id="cta-pro" class="md-btn md-btn-safe" href="https://buy.polar.sh/from-env" target="_blank" rel="noopener noreferrer"' in page)

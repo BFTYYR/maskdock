@@ -314,7 +314,7 @@ def test_options_5_tabs_exclusivity_and_100_percent_tr_en_parity(playwright_brow
     forbidden_in_tr = [
         "Optional Permission",
         "MaskDock Settings",
-        "Verify Offline Token",
+        "Activate License",
         "Screenshot Canvas Airlock",
         "(Free)",
         "(Pro Unlimited)",

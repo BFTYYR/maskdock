@@ -274,7 +274,7 @@ SLIDE_3_POPUP_VAULT = f"""<!doctype html><html><head><meta charset="utf-8"><styl
       </div>
     </div>
     <div class="card">
-      <div style="font-weight:700;font-size:19px;margin-bottom:12px;">MV3 Minimal Permissions &amp; Offline Licensing</div>
+      <div style="font-weight:700;font-size:19px;margin-bottom:12px;">MV3 Minimal Permissions</div>
       <div class="code-box" style="font-size:13.5px;">{{
   "manifest_version": 3,
   "default_locale": "en",
@@ -285,7 +285,7 @@ SLIDE_3_POPUP_VAULT = f"""<!doctype html><html><head><meta charset="utf-8"><styl
     </div>
   </div>
   <div class="footer">
-    <span>Offline ECDSA P-256 · Zero Egress · No Server</span>
+    <span>Masking runs on your device · No account · No tracking</span>
     <span>WCAG AA Contrast Verified · EN / TR</span>
   </div>
 </div></body></html>"""

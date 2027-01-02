@@ -28,7 +28,7 @@ def test_firefox_zip_injects_gecko_manifest_without_modifying_disk(tmp_path: Pat
     gecko = packaged_manifest["browser_specific_settings"]["gecko"]
     assert gecko["id"] == "maskdock@maskdock.dev"
     assert gecko["strict_min_version"] == "140.0"
-    assert gecko["data_collection_permissions"] == {"required": ["none"]}
+    assert gecko["data_collection_permissions"] == {"required": ["authenticationInfo"]}
 
     bg = packaged_manifest["background"]
     assert bg["service_worker"] == "background.js"
@@ -61,7 +61,7 @@ def test_creem_checkout_url_and_no_dead_hash_links(monkeypatch: pytest.MonkeyPat
 
     monkeypatch.delenv("MASKDOCK_CHECKOUT_URL", raising=False)
     monkeypatch.delenv("MASKDOCK_POLAR_URL", raising=False)
-    default_html = build_index_html()
+    default_html = build_index_html(checkout_url="")
     assert '<button type="button" id="cta-pro"' in default_html
     assert 'href="#"' not in default_html
 

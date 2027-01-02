@@ -1,6 +1,7 @@
 // Deterministic Free vs. Pro entitlements & two-path offline-first activation
 
 import { verifyLicenseToken } from "./license_verifier.js";
+import { evaluateCreemRecord } from "./creem_record.js";
 import { t, resolveLang } from "./i18n.js";
 
 const HTTPS_SCHEME = "https:" + "//";
@@ -24,7 +25,8 @@ export const PRO_FEATURES = Object.freeze([
 
 /**
  * Evaluates Free vs. Pro entitlements from storage data.
- * The only license source is an offline signed token (MDK1.<payload>.<signature>) verified in the browser.
+ * Two license sources: an offline signed token (MDK1.<payload>.<signature>) verified in the browser, and a Creem key whose last
+ * confirmed answer is stored. Neither path opens a connection here; creem_client.js does that.
  * `licenseCode` is VALID, NONE (nothing stored) or the stable error code of the verifier.
  */
 export async function resolveEntitlements(storageData = {}, options = {}) {
@@ -40,6 +42,14 @@ export async function resolveEntitlements(storageData = {}, options = {}) {
     if (res.valid) {
       isPro = true;
       source = "ecdsa";
+      licenseInfo = res.payload;
+    }
+  } else if (rec && typeof rec === "object" && rec.source === "creem") {
+    const res = evaluateCreemRecord(rec, options.nowMs);
+    licenseCode = res.code;
+    if (res.valid) {
+      isPro = true;
+      source = "creem";
       licenseInfo = res.payload;
     }
   }
