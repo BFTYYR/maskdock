@@ -39,7 +39,7 @@ def test_mv3_manifest_csp_and_static_script_hygiene() -> None:
     assert manifest["manifest_version"] == 3
     assert set(manifest["permissions"]) <= {"storage", "activeTab"}
     csp = manifest["content_security_policy"]["extension_pages"]
-    for required in ("script-src 'self'", "style-src 'self'", "connect-src 'none'", "object-src 'none'", "base-uri 'none'"):
+    for required in ("script-src 'self'", "style-src 'self'", "connect-src https://api.creem.io", "object-src 'none'", "base-uri 'none'"):
         assert required in csp, required
     assert "unsafe-eval" not in csp and "unsafe-inline" not in csp
 
@@ -71,7 +71,7 @@ def test_background_on_message_trust_boundary(engine_page) -> None:
                     id: "trusted-ext-id",
                     onInstalled: { addListener() {} },
                     onMessage: { addListener(fn) { listeners.push(fn); } },
-                    getManifest() { return { version: "1.1.5" }; },
+                    getManifest() { return { version: "1.2.1" }; },
                 },
                 storage: {
                     session: {

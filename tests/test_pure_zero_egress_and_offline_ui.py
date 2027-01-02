@@ -1,4 +1,4 @@
-"""The extension has no network code at all; licenses are activated, shown and cleared offline in the real options page."""
+"""One file of the extension may open a connection, to one address; signed licenses are activated, shown and cleared offline in the real options page."""
 import json
 import re
 import shutil
@@ -40,14 +40,48 @@ def test_extension_has_no_network_primitive_and_the_airlock_only_wraps_the_page(
     for path in _extension_sources():
         if path.name == "network_airlock.js":
             continue
-        assert not NETWORK.search(path.read_text(encoding="utf-8")), path.name
+        assert bool(NETWORK.search(path.read_text(encoding="utf-8"))) is (path.name == "creem_client.js"), path.name
     airlock = (EXTENSION / "network_airlock.js").read_text(encoding="utf-8")
-    assert not re.search(r"new\s+XMLHttpRequest|new\s+WebSocket|sendBeacon|\bimportScripts\b", airlock)
+    assert not re.search(r"new\s+XMLHttpRequest|new\s+WebSocket|sendBeacon\s*\(|\bimportScripts\b", airlock)
     assert "origFetch" in airlock or "window.fetch =" in airlock  # the airlock replaces the page's own fetch with a checking wrapper; it never calls out itself
 
 
+# Every way out of a page, replaced by a recorder before the airlock loads: a call the airlock makes on its own shows up here.
+EGRESS_RECORDERS = """() => {
+    window.__out = [];
+    const note = (kind, ...rest) => window.__out.push([kind, ...rest.map((v) => typeof v === 'string' ? v : typeof v)]);
+    Navigator.prototype.sendBeacon = function (...args) { note('beacon', ...args); return true; };
+    window.fetch = async (url) => { note('fetch', String(url)); return new Response('ok'); };
+    XMLHttpRequest.prototype.send = function () { note('xhr'); };
+    WebSocket.prototype.send = function () { note('ws'); };
+    window.EventSource = function () { note('eventsource'); };
+    window.Image = function () { note('image'); };
+}"""
+
+
+def test_airlock_stops_a_secret_beacon_passes_a_clean_one_and_sends_nothing_itself(engine_page):
+    requests = []
+    engine_page.on("request", lambda request: requests.append(request.url))
+    engine_page.evaluate(EGRESS_RECORDERS)
+    engine_page.evaluate((EXTENSION / "network_airlock.js").read_text(encoding="utf-8"))
+    engine_page.wait_for_timeout(300)
+    assert engine_page.evaluate("() => window.__out") == []  # loading the airlock causes no traffic
+
+    secret = "postgres" "://admin:hunter2pw@db.internal/prod"
+    assert engine_page.evaluate("(s) => navigator.sendBeacon('/ces/v1/t', 'draft ' + s)", secret) is False
+    assert engine_page.evaluate("(s) => Navigator.prototype.sendBeacon.call(navigator, '/ces/v1/t', new URLSearchParams({ q: s }))", secret) is False
+    engine_page.wait_for_timeout(300)
+    assert engine_page.evaluate("() => window.__out") == []  # neither the secret nor any report about it leaves
+
+    assert engine_page.evaluate("() => navigator.sendBeacon('/ces/v1/t', 'page view')") is True
+    assert engine_page.evaluate("() => navigator.sendBeacon('/ping')") is True
+    engine_page.wait_for_timeout(300)
+    assert engine_page.evaluate("() => window.__out") == [["beacon", "/ces/v1/t", "page view"], ["beacon", "/ping"]]  # one page call, one native call
+    assert requests == []
+
+
 def test_manifest_has_no_license_server_host_and_the_strict_policy():
-    assert CSP == "script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'"
+    assert CSP == "script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://api.creem.io"
     hosts = [*MANIFEST["host_permissions"], *MANIFEST.get("optional_host_permissions", [])]
     assert not [h for h in hosts if "polar" in h or "api." in h]
     assert set(MANIFEST["permissions"]) == {"storage", "activeTab"}
@@ -59,11 +93,14 @@ def test_privacy_policy_and_store_texts_state_the_zero_egress_truth_without_cont
         text = (REPO_ROOT / rel).read_text(encoding="utf-8")
         assert "api.polar.sh" not in text and not re.search(r"polar\s+license|activate with polar", text, re.IGNORECASE), rel
     privacy = (REPO_ROOT / "site" / "privacy.html").read_text(encoding="utf-8")
-    assert "connect-src 'none'" in privacy and "MDK1." in privacy and "polar" not in privacy.lower()
+    assert "connect-src https://api.creem.io" in privacy and "MDK1." in privacy and "polar" not in privacy.lower()
     policy = (REPO_ROOT / "docs" / "PRIVACY_POLICY.md").read_text(encoding="utf-8")
-    assert "connect-src 'none'" in policy and "MDK1." in policy
+    assert "connect-src https://api.creem.io" in policy and "MDK1." in policy
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-    assert "connect-src 'none'" in readme and "fulfill_order.py" in readme
+    assert "connect-src https://api.creem.io" in readme and "fulfill_order.py" in readme
+    for rel in ("site/privacy.html", "docs/PRIVACY_POLICY.md", "docs/PRIVACY_AND_STORE_LISTING.md", "docs/STORE_SUBMISSION_KIT.md", "docs/LAUNCH_KIT.md", "README.md"):
+        text = (REPO_ROOT / rel).read_text(encoding="utf-8")
+        assert "connect-src 'none'" not in text and "no license server" not in text and "no phone-home" not in text, rel  # no longer true
 
 
 def test_both_languages_carry_the_same_license_keys_and_no_removed_keys():
@@ -87,7 +124,7 @@ def test_every_store_bundle_is_free_of_polar_and_network_code(tmp_path):
                     text = archive.read(member).decode("utf-8")
                     assert "polar" not in text.lower(), (name, member)
                     if not member.endswith("network_airlock.js"):
-                        assert not NETWORK.search(text), (name, member)
+                        assert bool(NETWORK.search(text)) is (member == "creem_client.js"), (name, member)
 
 
 @pytest.fixture(scope="module")

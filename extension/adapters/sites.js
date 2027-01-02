@@ -46,7 +46,7 @@ export const SITE_ADAPTERS = Object.freeze({
 });
 
 export function getSiteAdapter(hostname = (typeof location !== "undefined" ? location.hostname : "")) {
-  return SITE_ADAPTERS[hostname] || SITE_ADAPTERS.default;
+  return SITE_ADAPTERS[hostname.replace(/^www\./, "")] || SITE_ADAPTERS.default;
 }
 
 export function findEditorElement(root = document, hostname) {

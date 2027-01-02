@@ -15,7 +15,7 @@ def test_firefox_zip_injects_gecko_manifest_without_modifying_disk(tmp_path: Pat
 
     zip_path, size_bytes, digest = build_zip(browser="firefox", output_dir=tmp_path)
 
-    assert zip_path.name == "maskdock-firefox-v1.1.5.zip"
+    assert zip_path.name == "maskdock-firefox-v1.2.1.zip"
     assert size_bytes > 0 and len(digest) == 64
     assert assert_clean_zip(zip_path) > 0
 
@@ -28,7 +28,7 @@ def test_firefox_zip_injects_gecko_manifest_without_modifying_disk(tmp_path: Pat
     gecko = packaged_manifest["browser_specific_settings"]["gecko"]
     assert gecko["id"] == "maskdock@maskdock.dev"
     assert gecko["strict_min_version"] == "140.0"
-    assert gecko["data_collection_permissions"] == {"required": ["none"]}
+    assert gecko["data_collection_permissions"] == {"required": ["authenticationInfo"]}
 
     bg = packaged_manifest["background"]
     assert bg["service_worker"] == "background.js"
@@ -61,7 +61,7 @@ def test_creem_checkout_url_and_no_dead_hash_links(monkeypatch: pytest.MonkeyPat
 
     monkeypatch.delenv("MASKDOCK_CHECKOUT_URL", raising=False)
     monkeypatch.delenv("MASKDOCK_POLAR_URL", raising=False)
-    default_html = build_index_html()
+    default_html = build_index_html(checkout_url="")
     assert '<button type="button" id="cta-pro"' in default_html
     assert 'href="#"' not in default_html
 
@@ -82,7 +82,7 @@ def test_chromium_default_zip_stays_unchanged(tmp_path: Path) -> None:
 
     zip_path, _, _ = build_zip(output_dir=tmp_path)
 
-    assert zip_path.name == "maskdock-edge-v1.1.5.zip"
+    assert zip_path.name == "maskdock-edge-v1.2.1.zip"
     assert assert_clean_zip(zip_path) > 0
 
     with zipfile.ZipFile(zip_path) as zf:
@@ -101,4 +101,4 @@ def test_invalid_browser_rejected_and_cli_firefox_succeeds(tmp_path: Path) -> No
 
     rc = main(["--browser", "firefox", "--out-dir", str(tmp_path)])
     assert rc == 0
-    assert (tmp_path / "maskdock-firefox-v1.1.5.zip").exists()
+    assert (tmp_path / "maskdock-firefox-v1.2.1.zip").exists()

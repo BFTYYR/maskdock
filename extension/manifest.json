@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_extName__",
-  "version": "1.1.5",
+  "version": "1.2.1",
   "description": "__MSG_extDesc__",
   "permissions": [
     "storage",
@@ -14,13 +14,14 @@
     "https://gemini.google.com/*",
     "https://chat.deepseek.com/*",
     "https://perplexity.ai/*",
+    "https://www.perplexity.ai/*",
     "https://copilot.microsoft.com/*"
   ],
   "optional_host_permissions": [
     "https://*/*"
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'"
+    "extension_pages": "script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://api.creem.io"
   },
   "background": {
     "service_worker": "background.js",
@@ -45,10 +46,13 @@
         "https://gemini.google.com/*",
         "https://chat.deepseek.com/*",
         "https://perplexity.ai/*",
+        "https://www.perplexity.ai/*",
         "https://copilot.microsoft.com/*"
       ],
       "js": ["network_airlock.js"],
       "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true,
       "world": "MAIN"
     },
     {
@@ -58,10 +62,29 @@
         "https://gemini.google.com/*",
         "https://chat.deepseek.com/*",
         "https://perplexity.ai/*",
+        "https://www.perplexity.ai/*",
+        "https://copilot.microsoft.com/*"
+      ],
+      "js": ["airlock_bridge.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true,
+      "world": "ISOLATED"
+    },
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://chat.deepseek.com/*",
+        "https://perplexity.ai/*",
+        "https://www.perplexity.ai/*",
         "https://copilot.microsoft.com/*"
       ],
       "js": ["content.js"],
       "run_at": "document_idle",
+      "all_frames": true,
+      "match_origin_as_fallback": true,
       "world": "ISOLATED"
     }
   ],
@@ -78,6 +101,7 @@
         "https://gemini.google.com/*",
         "https://chat.deepseek.com/*",
         "https://perplexity.ai/*",
+        "https://www.perplexity.ai/*",
         "https://copilot.microsoft.com/*"
       ]
     }

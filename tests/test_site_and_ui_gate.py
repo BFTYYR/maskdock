@@ -226,13 +226,27 @@ def test_wcag_aa_contrast_concentric_radius_and_no_overflow(
     assert audit["failures"] == [], f"WCAG AA contrast failures on {target} ({theme} {width}x{height}): {audit['failures']}"
 
 
-def test_install_pro_and_team_buttons_never_share_the_payment_page(monkeypatch):
+def test_site_sells_only_free_and_the_one_time_pro():
+    """A $7 per-seat plan was shown but never sold: store reviewers compare the site with the listing."""
+    out = build_site(checkout_url="https://pay.example/pro")
+    for name in ("index.html", "terms.html", "refund.html", "privacy.html"):
+        page = (out / name).read_text(encoding="utf-8")
+        assert set(re.findall(r"\$\d+(?:\.\d+)?", page)) <= {"$0", "$19"}, name
+        assert not re.search(r"7\s*/\s*(?:seat|month)|/\s*(?:seat|month|mo)\b|per seat|team plan|cta-team|team-dialog|subscriptions? can be", page, re.IGNORECASE), name
+        assert "{{" not in page, name
+    index = (out / "index.html").read_text(encoding="utf-8")
+    assert re.findall(r'class="site-price">(\$\d+)', index) == ["$0", "$19"]
+    assert index.count("Team / multi-seat license? Contact") == 1
+    assert "team" not in (out / "playground.js").read_text(encoding="utf-8").lower()
+    build_site()  # leave the default build behind for the other tests
+
+
+def test_install_and_pro_buttons_never_share_the_payment_page(monkeypatch):
     monkeypatch.delenv("SITE_BASE_URL", raising=False)
-    waiting = build_index_html()
+    waiting = build_index_html(checkout_url="")
     assert '<a id="cta-hero-primary" class="md-btn" href="#playground"' in waiting
     assert '<button type="button" id="cta-pro"' in waiting
-    assert '<button type="button" id="cta-team"' in waiting
-    assert "Get Pro Lifetime — $9" in waiting and "CWS Review Pending" in waiting
+    assert "Get Pro Lifetime — $19" in waiting and "CWS Review Pending" in waiting
     assert "255/255 automated tests pass" in waiting and "172/172" not in waiting
     assert "reg. $19" not in waiting and "normal $19" not in waiting
     assert 'id="nav-pricing"' not in waiting and 'id="cta-nav-install"' in waiting
@@ -247,10 +261,8 @@ def test_install_pro_and_team_buttons_never_share_the_payment_page(monkeypatch):
     live = build_index_html(
         checkout_url="https://buy.polar.sh/test-pro",
         store_url="https://store.example/md",
-        team_url="https://team.example/md",
     )
     assert '<a id="cta-hero-primary" class="md-btn" href="#playground"' in live
     assert 'id="cta-store" class="site-link" href="https://store.example/md"' in live
-    assert '<a id="cta-team" class="md-btn md-btn-ghost" href="https://team.example/md"' in live
     assert '<a id="cta-pro" class="md-btn md-btn-safe" href="https://buy.polar.sh/test-pro"' in live
     assert live.count('href="https://buy.polar.sh/test-pro"') == 1

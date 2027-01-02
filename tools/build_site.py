@@ -20,19 +20,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_store_zip  # noqa: E402
 
-# Optional hosted checkout configuration; while empty, Pro opens the offline license request dialog.
-CHECKOUT_URL = ""
+# Creem checkout of MaskDock Pro ($19, one time). With an empty value Pro opens the license request dialog instead.
+CHECKOUT_URL = "https://www.creem.io/product/prod_vUQWqGqpHPacgpO5H5FbM"
 CHECKOUT_URL_ENV = "MASKDOCK_CHECKOUT_URL"  # overrides the constant above
 POLAR_URL_ENV = "MASKDOCK_POLAR_URL"  # legacy env fallback kept for backwards compatibility
 SITE_BASE_URL_ENV = "SITE_BASE_URL"
 CHROME_WEB_STORE_URL = ""
-DEFAULT_TEAM_URL = ""
 CONTACT_EMAIL_ENV = "MASKDOCK_CONTACT_EMAIL"
 DEFAULT_CONTACT_EMAIL = "behlulfaruk0@gmail.com"
-TEAM_CONTACT_EMAIL = os.environ.get(CONTACT_EMAIL_ENV, "").strip() or DEFAULT_CONTACT_EMAIL
+CONTACT_EMAIL = os.environ.get(CONTACT_EMAIL_ENV, "").strip() or DEFAULT_CONTACT_EMAIL
 
-PRO_LABEL = ("Get Pro Lifetime — $9", "Pro Ömür Boyu Al — $9")
-TEAM_LABEL = ("Request Team Pilot", "Ekip Pilotu İste")
+PRO_LABEL = ("Get Pro Lifetime — $19", "Pro Ömür Boyu Al — $19")
 
 
 def _cta(element_id: str, classes: str, url: str, label: tuple) -> str:
@@ -87,12 +85,11 @@ def build_index_html(
     checkout_url: str | None = None,
     site_url: str | None = None,
     store_url: str = CHROME_WEB_STORE_URL,
-    team_url: str = DEFAULT_TEAM_URL,
     precache: int = 0,
 ) -> str:
     checkout_url = resolve_checkout_url(checkout_url)
     base_url = _resolve_base_url(site_url)
-    contact_email = os.environ.get(CONTACT_EMAIL_ENV, "").strip() or TEAM_CONTACT_EMAIL
+    contact_email = os.environ.get(CONTACT_EMAIL_ENV, "").strip() or CONTACT_EMAIL
     if store_url:
         store = f'<a id="cta-store" class="site-link" href="{html.escape(store_url)}" target="_blank" rel="noopener noreferrer">Chrome Web Store</a>'
     else:
@@ -109,8 +106,7 @@ def build_index_html(
         "ZIP_NAME": build_store_zip.package_name("chromium", extension_version()),
         "STORE_NOTE": store,
         "PRO_CTA": _cta("cta-pro", "md-btn md-btn-safe", checkout_url, PRO_LABEL),
-        "TEAM_CTA": _cta("cta-team", "md-btn md-btn-ghost", team_url, TEAM_LABEL),
-        "TEAM_EMAIL": html.escape(contact_email),
+        "CONTACT_EMAIL": html.escape(contact_email),
     }
     page = (SITE_SRC / "index.html").read_text(encoding="utf-8")
     for key, value in values.items():
@@ -126,18 +122,18 @@ def _render_legal_page(name: str, base_url: str, contact_email: str) -> str:
         ),
         "terms.html": (
             "MaskDock — Terms of Service",
-            "MIT open-source terms, commercial offline license tiers, and engineering-tooling notice for MaskDock by BFTYYR.",
+            "MIT open-source terms, the one-time Pro license, and engineering-tooling notice for MaskDock by BFTYYR.",
         ),
         "refund.html": (
             "MaskDock — Refund & Cancellation Policy",
-            "14-day full refund guarantee for Pro Lifetime and Team plans, plus instant subscription cancellation.",
+            "14-day full refund guarantee for MaskDock Pro Lifetime. One payment, no subscription.",
         ),
     }
     title, desc = meta_map[name]
     doc = (SITE_SRC / name).read_text(encoding="utf-8")
     return (
         doc.replace("{{CANONICAL_META}}", _canonical_meta(base_url, name, title, desc))
-        .replace("{{TEAM_EMAIL}}", html.escape(contact_email))
+        .replace("{{CONTACT_EMAIL}}", html.escape(contact_email))
     )
 
 
@@ -145,10 +141,9 @@ def build_site(
     site_url: str | None = None,
     checkout_url: str | None = None,
     store_url: str = CHROME_WEB_STORE_URL,
-    team_url: str = DEFAULT_TEAM_URL,
 ) -> Path:
     base_url = _resolve_base_url(site_url)
-    contact_email = os.environ.get(CONTACT_EMAIL_ENV, "").strip() or TEAM_CONTACT_EMAIL
+    contact_email = os.environ.get(CONTACT_EMAIL_ENV, "").strip() or CONTACT_EMAIL
     if DIST_SITE.exists():
         shutil.rmtree(DIST_SITE)
     for folder in ("engine", "ui", "downloads"):
@@ -179,7 +174,7 @@ def build_site(
 
     files = sorted("./" + p.relative_to(DIST_SITE).as_posix() for p in DIST_SITE.rglob("*") if p.is_file() and p.name != "_headers")
     files = ["./", *files]
-    page = build_index_html(checkout_url, base_url, store_url, team_url, precache=len(files))
+    page = build_index_html(checkout_url, base_url, store_url, precache=len(files))
     (DIST_SITE / "index.html").write_text(page, encoding="utf-8")
 
     digest = hashlib.sha256(page.encode("utf-8"))
@@ -201,11 +196,10 @@ if __name__ == "__main__":
     parser.add_argument("--base-url", "--site-url", dest="site_url", default=None, help="Optional https:// custom domain for canonical/OG metadata")
     parser.add_argument("--checkout-url", default=None, help="Pro checkout URL")
     parser.add_argument("--store-url", default=CHROME_WEB_STORE_URL, help="Chrome Web Store listing URL")
-    parser.add_argument("--team-url", default=DEFAULT_TEAM_URL, help="Team checkout URL")
     args = parser.parse_args()
     try:
         out = build_site(site_url=args.site_url, checkout_url=args.checkout_url,
-                         store_url=args.store_url, team_url=args.team_url)
+                         store_url=args.store_url)
         files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
         print(f"OK site={out} files={len(files)}")
     except (OSError, ValueError, KeyError) as exc:

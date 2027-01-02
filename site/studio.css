@@ -62,8 +62,8 @@ body.md-site .site-chip { font-size: 12.5px; gap: 8px; overflow-wrap: anywhere; 
 .site-proof-grid div { padding: 12px; background: var(--md-surface); border-radius: var(--md-r-in); }
 .site-proof-grid dt { font-size: 12px; color: var(--md-muted); }
 .site-proof-grid dd { margin: 4px 0 0; font: 700 14px var(--md-font-mono); overflow-wrap: anywhere; }
-.site-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.site-grid-3 > article > .site-list { flex: 1; }
+.site-pricing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.site-pricing-grid > article > .site-list { flex: 1; }
 .site-price { font-size: 30px; font-weight: 800; }
 .site-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .site-pro-card { border-color: var(--md-action); border-width: 2px; }
@@ -76,7 +76,7 @@ body.md-page .site-link:hover { color: var(--md-text); }
 
 @media (max-width: 1100px) { .site-nav-desktop { display: none !important; } }
 @media (max-width: 900px) {
-  .site-hero, .site-split, .site-airlock, .site-grid-3 { grid-template-columns: minmax(0, 1fr); }
+  .site-hero, .site-split, .site-airlock, .site-pricing-grid { grid-template-columns: minmax(0, 1fr); }
   .site-proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
@@ -91,6 +91,5 @@ html:not([data-plan="pro"]) .pro-only { display: none !important; }
 html[data-plan="pro"] .free-only { display: none !important; }
 .site-lock { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid currentColor; border-radius: 4px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; }
 .site-card-head .site-lock { color: var(--md-warn-text); }
-#team-email { overflow-wrap: anywhere; color: var(--md-text); }
 .mailto-inline { display: inline-flex; align-items: center; min-height: 44px; color: var(--md-text); font-weight: 600; text-decoration: underline; overflow-wrap: anywhere; }
 .site-evidence { margin: 2px 0 0; font-size: 12.5px; font-weight: 700; color: var(--md-safe-text); font-variant-numeric: tabular-nums; }

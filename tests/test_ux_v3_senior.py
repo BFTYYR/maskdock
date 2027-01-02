@@ -50,7 +50,7 @@ def test_turkish_options_copy_price_link_and_profile_summary(playwright_browser,
     assert page.text_content("#nav-advanced").strip() == "Geli\u015fmi\u015f ve Kurumsal"
     assert page.eval_on_selector("#nav-advanced", "e => e.scrollWidth <= e.clientWidth")
     assert page.text_content("#btn-clear-license").strip() == "Lisans\u0131 Temizle"
-    assert "$9" in page.text_content("#lnk-upgrade-pro")
+    assert "$19" in page.text_content("#lnk-upgrade-pro")
     assert page.get_attribute("#lnk-upgrade-pro", "href") == PRICING
     page.click("#nav-profiles")
     assert page.text_content("#profile-summary").startswith("Etkin alg\u0131lama:")
@@ -65,8 +65,8 @@ def test_receipt_version_and_no_overflow(engine_page, playwright_browser, lang):
         const receipt = r.buildPrivacyReceipt({categoryCounts: {api: 2}, engineVersion: '0.2.0', lang});
         return {receipt, html: r.renderPrivacyReceiptHtml(receipt, lang)};
     }""", lang)
-    assert res["receipt"]["engineVersion"] == "1.1.5"
-    assert "0.2.0" not in res["html"] and "1.1.5" in res["html"]
+    assert res["receipt"]["engineVersion"] == "1.2.1"
+    assert "0.2.0" not in res["html"] and "1.2.1" in res["html"]
     if lang == "tr":
         assert "TRUSTED_CONTEXTS (yaln\u0131zca RAM)" in res["html"]
     page = playwright_browser.new_page(viewport={"width": 320, "height": 640})

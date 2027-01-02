@@ -410,16 +410,6 @@ function init() {
     await refreshPlan();
     $("license-result").textContent = t().licRemoved;
   });
-  if ($("cta-team").tagName === "BUTTON") $("cta-team").addEventListener("click", () => { $("team-status").textContent = ""; $("team-dialog").showModal(); });
-  const teamEmail = $("lnk-team-mail").dataset.email;
-  const updateMail = () => { $("lnk-team-mail").href = `mailto:${teamEmail}?subject=${encodeURIComponent("MaskDock Team pilot")}&body=${encodeURIComponent($("txt-team").value)}`; };
-  $("txt-team").addEventListener("input", updateMail);
-  updateMail();
-  $("btn-team-copy").addEventListener("click", async () => {
-    const ok = await copyText(`To: ${teamEmail}\nSubject: MaskDock Team pilot\n\n${$("txt-team").value}`);
-    if (!ok) $("txt-team").select();
-    $("team-status").textContent = ok ? t().copied : t().copyFail;
-  });
 
   $("btn-proof-refresh").addEventListener("click", proof);
   if ("serviceWorker" in navigator) {

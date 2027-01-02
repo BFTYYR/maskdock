@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.2.1] Perplexity on its real address, one Pro price
+- Perplexity: the site answers on `www.perplexity.ai`, which the manifest did not list, so the extension stayed off there. Both addresses are listed now and the adapter treats them as one site.
+- Pro is $19 one time in the extension, the studio, the site and the store texts. The studio page no longer shows a "regular" price that was never charged.
+- The $7 per-seat plan is gone from the site, the terms and the refund page: it was shown but never sold. A multi-seat license is a question by e-mail.
+- Browser tests wait for the content script's own ready signal instead of a fixed 350 ms pause; on a busy machine the first paste could arrive before the listener did. Their local servers queue 128 connections instead of 5.
+
+## [1.2.0] Network airlock: sockets, beacons, frames and unreadable bodies
+- `WebSocket.send` (text, `ArrayBuffer`, typed arrays) throws a `SecurityError`, and `navigator.sendBeacon` returns `false`, when the data holds a secret. Request URLs are checked in `XMLHttpRequest.open` and `fetch`.
+- XHR and fetch bodies: `URLSearchParams`, `FormData` with files, `Blob`, `Document`, streams and objects that stringify are all read. Binary data was only checked up to 512 KB; it is now checked whole.
+- Nothing is skipped silently: more than 32 MB (`OVERSIZE_UNSCANNED`), a stalled stream (`UNSCANNABLE_STREAM`) and a `Blob` in a socket frame, beacon or synchronous XHR (`UNSCANNABLE_BLOB`) are refused.
+- Secrets hidden by form encoding, JSON escapes, invisible characters or unusual spaces and dashes are found, and so are a card followed by its expiry date and an IBAN followed by capitals.
+- The airlock runs in every frame, including `about:blank` and `srcdoc`. A new `airlock_bridge.js` signs its control messages; before, any page script could post "shield off" or "allow".
+- `chrome.storage.local`, which holds the license token, is closed to content scripts; they receive their five settings from the service worker.
+
+## [1.1.6] Network airlock: URL-object fetch bypass closed
+- `extension/network_airlock.js`: `fetch(new URL(...), init)` (and any other object fetch turns into a string) is now checked like a string URL; the page address was checked instead, so a secret could reach an AI prompt endpoint.
+- Tests cover string, `URL`, stringifiable, `Request` and `XMLHttpRequest` + `URL` inputs, both blocked with a secret and sent unchanged when clean.
+
 ## [1.1.5] Deep hardening seal & Creem.io / CWS 2026 compliance
 - Hardened MV3 sender/tabId trust boundary, extension-page sender verification, and WebCrypto `multi-kid` / `iat` clock-skew checks.
 - Added `privacy.html` (Single Purpose, Limited Use, complete `manifest.json` justifications), `terms.html`, and `refund.html`, plus optional `--base-url` / `SITE_BASE_URL` canonical/OG metadata in `tools/build_site.py`.

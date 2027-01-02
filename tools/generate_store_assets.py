@@ -1,11 +1,15 @@
 """Generates Chrome Web Store & Edge Add-ons 1Password-grade showcase PNGs in artifacts/store/."""
+import json
+import re
 import sys
+from html import escape
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO_ROOT / "artifacts" / "store"
+VERSION = json.loads((REPO_ROOT / "extension" / "manifest.json").read_text(encoding="utf-8"))["version"]
 
 LOGO_SVG = (REPO_ROOT / "extension" / "icons" / "logo.svg").read_text(encoding="utf-8").replace(
     "<svg ",
@@ -147,40 +151,75 @@ h1 {
 }
 """
 
-SLIDE_1_HERO = f"""<!doctype html><html><head><meta charset="utf-8"><style>{BASE_CSS}</style></head>
-<body><div class="canvas-1280">
-  <div>
-    <div class="brand-row">{LOGO_SVG}<strong style="font-size:18px;">MaskDock v1.0</strong><span class="badge">Zero-Cloud MV3 · 55+ Detectors</span></div>
-    <h1>Stop Leaking Secrets to AI. Re-hydrate Replies Locally.</h1>
-    <p class="sub">Intercepts API keys, Luhn cards, Mod-97 IBANs, and PII on ChatGPT &amp; Claude — with format-preserving Synthetic tokens.</p>
-  </div>
-  <div class="grid-2">
-    <div class="card">
-      <div style="margin-bottom:10px;font-weight:700;">1. Raw Paste Intercepted (Local RAM)</div>
-      <div class="code-box">AWS_ACCESS_KEY_ID=<span class="secret">AKIA""" f"""9X7K2M4P8Q1R5T3V</span>
-OPENAI_API_KEY=<span class="secret">sk-""" f"""proj-RealKey9876543210abcd</span>
-IBAN: <span class="secret">TR330006100519786457841326</span></div>
-      <div class="shadow-bar">
-        <span><strong>MaskDock Airlock:</strong> 3 sensitive items blocked</span>
-        <span class="btn">Mask &amp; Continue</span>
-      </div>
-    </div>
-    <div class="card">
-      <div style="margin-bottom:10px;font-weight:700;">2. Synthetic Mode &amp; Code-Block Re-hydration</div>
-      <div class="code-box">AWS_ACCESS_KEY_ID=<span class="token">sk_test_maskdock_000001</span>
-OPENAI_API_KEY=<span class="token">sk_test_maskdock_000002</span>
-IBAN: <span class="token">TR570006100519786457000001</span></div>
-      <div class="shadow-bar">
-        <span>Streaming &lt;pre&gt;&lt;code&gt; Reply Ready</span>
-        <span class="btn btn-safe">Copy Original</span>
-      </div>
-    </div>
-  </div>
-  <div class="footer">
-    <span>ChatGPT · Claude · Gemini · DeepSeek · Perplexity · Copilot</span>
-    <span>0 Mandatory External Hosts · 0 Telemetry</span>
-  </div>
-</div></body></html>"""
+# Slide 1: raw prompt on the left, the text the real engine returns on the right. Every value is made up.
+SAMPLE_PROMPT = "\n".join((
+    "Why does this payout fail?",
+    "key: sk-" + "proj-Vq7Lm2Xw9Rt4Yb6Zc1Hn",
+    "iban: DE89 3704 0044 0532 0130 00",
+    "mail: dana.reed@northlane.test",
+))
+ENGINE_ORIGIN = "http://maskdock.invalid"
+
+BEFORE_AFTER_CSS = """
+* { box-sizing: border-box; margin: 0; }
+body { width: 1280px; height: 800px; overflow: hidden; display: grid; grid-template-rows: 236px 1fr 92px;
+  background: #0B1120; color: #F8FAFC; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+header { padding: 28px 56px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 700; }
+h1 { margin-top: 10px; font-size: 76px; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; }
+.sub { margin-top: 18px; font-size: 34px; line-height: 1.2; color: #CBD5E1; white-space: nowrap; }
+main { display: grid; grid-template-columns: 1fr 1fr; }
+section { padding: 32px 48px 0 56px; }
+.before { background: #4A0F17; border-top: 10px solid #F87171; }
+.after { background: #E8F7EE; color: #0B1F14; border-top: 10px solid #059669; }
+h2 { font-size: 38px; line-height: 1.2; white-space: nowrap; }
+.before h2 { color: #FECACA; }
+.after h2 { color: #065F46; }
+pre { margin-top: 26px; font: 600 27px/2.4 Consolas, ui-monospace, Menlo, monospace; }
+mark { padding: 5px 8px; border-radius: 5px; }
+.before mark { background: #F87171; color: #2A0509; }
+.after mark { background: #065F46; color: #FFFFFF; }
+footer { padding: 0 56px; display: flex; align-items: center; font-size: 34px; font-weight: 700; white-space: nowrap; }
+"""
+
+
+def _marked(text: str, values: list[str]) -> str:
+    """HTML-escaped text with every listed value highlighted."""
+    if not values:
+        return escape(text)
+    parts = re.split("(" + "|".join(map(re.escape, values)) + ")", text)
+    return "".join(f"<mark>{escape(p)}</mark>" if p in values else escape(p) for p in parts)
+
+
+def mask_with_engine(browser, text: str) -> dict:
+    """Run the shipped extension engine on the text: {"maskedText", "vaultEntries": {token: value}}. No network is used."""
+    def serve(route):
+        name = route.request.url.removeprefix(ENGINE_ORIGIN + "/")
+        path = REPO_ROOT / "extension" / "engine" / name
+        if name.endswith(".js") and path.is_file():
+            route.fulfill(status=200, content_type="text/javascript; charset=utf-8", body=path.read_text(encoding="utf-8"))
+        else:
+            route.fulfill(status=200, content_type="text/html", body="<!doctype html><title>engine</title>")
+
+    page = browser.new_page()
+    try:
+        page.route("**/*", serve)
+        page.goto(ENGINE_ORIGIN + "/")
+        return page.evaluate("async (text) => { const r = (await import('/redactor.js')).redact(text); return { maskedText: r.maskedText, vaultEntries: r.vaultEntries }; }", text)
+    finally:
+        page.close()
+
+
+def before_after_html(browser) -> str:
+    result = mask_with_engine(browser, SAMPLE_PROMPT)
+    vault = result["vaultEntries"]
+    if len(vault) != 3 or any(value in result["maskedText"] for value in vault.values()):
+        raise ValueError(f"engine must mask the 3 sample values, masked {len(vault)}")
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><style>{BEFORE_AFTER_CSS}</style></head><body>
+<header><div class="brand">{LOGO_SVG}<span>MaskDock</span></div><h1>Stop Leaking Secrets to AI</h1><p class="sub">Mask locally before sending.</p></header>
+<main><section class="before"><h2>Before: raw key and IBAN</h2><pre>{_marked(SAMPLE_PROMPT, list(vault.values()))}</pre></section>
+<section class="after"><h2>After: safe masked prompt</h2><pre>{_marked(result["maskedText"], list(vault))}</pre></section></main>
+<footer><span>0 Cloud · Works on ChatGPT, Claude, Gemini, Perplexity</span></footer></body></html>"""
 
 SLIDE_2_OFFICE_CANVAS = f"""<!doctype html><html><head><meta charset="utf-8"><style>{BASE_CSS}</style></head>
 <body><div class="canvas-1280">
@@ -235,7 +274,7 @@ SLIDE_3_POPUP_VAULT = f"""<!doctype html><html><head><meta charset="utf-8"><styl
       </div>
     </div>
     <div class="card">
-      <div style="font-weight:700;font-size:19px;margin-bottom:12px;">MV3 Minimal Permissions &amp; Offline Licensing</div>
+      <div style="font-weight:700;font-size:19px;margin-bottom:12px;">MV3 Minimal Permissions</div>
       <div class="code-box" style="font-size:13.5px;">{{
   "manifest_version": 3,
   "default_locale": "en",
@@ -246,7 +285,7 @@ SLIDE_3_POPUP_VAULT = f"""<!doctype html><html><head><meta charset="utf-8"><styl
     </div>
   </div>
   <div class="footer">
-    <span>Offline ECDSA P-256 · Zero Egress · No Server</span>
+    <span>Masking runs on your device · No account · No tracking</span>
     <span>WCAG AA Contrast Verified · EN / TR</span>
   </div>
 </div></body></html>"""
@@ -254,7 +293,7 @@ SLIDE_3_POPUP_VAULT = f"""<!doctype html><html><head><meta charset="utf-8"><styl
 SLIDE_4_PROMO = f"""<!doctype html><html><head><meta charset="utf-8"><style>{BASE_CSS}</style></head>
 <body><div class="canvas-440">
   <div>
-    <div class="brand-row" style="margin-bottom:4px;">{LOGO_SVG}<strong style="font-size:16px;">MaskDock</strong><span class="badge" style="font-size:11px;padding:3px 9px;">v1.0 MV3</span></div>
+    <div class="brand-row" style="margin-bottom:4px;">{LOGO_SVG}<strong style="font-size:16px;">MaskDock</strong><span class="badge" style="font-size:11px;padding:3px 9px;">v{VERSION} MV3</span></div>
     <p class="sub" style="font-size:13px;margin-top:6px;">Local AI Privacy Airlock for Prompts, Office Files &amp; Screenshots.</p>
   </div>
   <div class="code-box" style="padding:10px 12px;font-size:12px;">sk-proj-... <span style="color:#94A3B8;">-&gt;</span> <span class="token">[[MD_OPENAI_KEY_01]]</span></div>
@@ -268,7 +307,7 @@ SLIDE_4_PROMO = f"""<!doctype html><html><head><meta charset="utf-8"><style>{BAS
 def generate_assets() -> list[Path]:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     specs = [
-        ("01_hero_airlock_1280x800.png", SLIDE_1_HERO, 1280, 800),
+        ("01_hero_airlock_1280x800.png", before_after_html, 1280, 800),
         ("02_office_canvas_pdf_1280x800.png", SLIDE_2_OFFICE_CANVAS, 1280, 800),
         ("03_popup_vault_receipt_1280x800.png", SLIDE_3_POPUP_VAULT, 1280, 800),
         ("04_promo_tile_440x280.png", SLIDE_4_PROMO, 440, 280),
@@ -278,7 +317,7 @@ def generate_assets() -> list[Path]:
         browser = p.chromium.launch(headless=True)
         for fname, html, width, height in specs:
             page = browser.new_page(viewport={"width": width, "height": height})
-            page.set_content(html, wait_until="load")
+            page.set_content(html(browser) if callable(html) else html, wait_until="load")
             out_path = OUT_DIR / fname
             page.screenshot(path=str(out_path))
             page.close()

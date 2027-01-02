@@ -5,6 +5,8 @@ import {
   checkFeatureGate,
   resolveEntitlements,
 } from "../engine/entitlements.js";
+import { isCreemKey } from "../engine/creem_record.js";
+import { activateCreemKey, releaseCreemRecord } from "../creem_client.js";
 import { t, resolveLang } from "../engine/i18n.js";
 import { buildPrivacyReceipt, renderPrivacyReceiptHtml } from "../engine/receipt.js";
 import { getEffectiveTheme, syncThemeIconButton } from "./theme_icon.js";
@@ -546,8 +548,38 @@ document.addEventListener("DOMContentLoaded", async () => {
     msgReceipt.textContent = t("msgReceiptHtmlExported", {}, lang);
   });
 
+  function showLicenseRejected(code) {
+    badgeLicense.className = "md-pill crit";
+    badgeLicense.textContent = t("badgeInvalidLicense", {}, lang);
+    msgLicense.textContent = t("msgLicenseRejected", { code, reason: licenseReason(code) }, lang);
+  }
+
+  // A refused or unreachable activation leaves the license that is already stored untouched.
+  async function activateWithCreem(key) {
+    btnVerifyLicense.disabled = true;
+    msgLicense.textContent = t("msgLicenseChecking", {}, lang);
+    try {
+      const result = await activateCreemKey(key, state.proLicense);
+      if (!result.ok) {
+        showLicenseRejected(result.code);
+        return;
+      }
+      state.licenseToken = key;
+      state.proLicense = result.record;
+      await saveOptions(state);
+      await refreshEntitlementsUI();
+      msgLicense.textContent = t("msgLicenseCreemOk", {}, lang);
+    } finally {
+      btnVerifyLicense.disabled = false;
+    }
+  }
+
   btnVerifyLicense.addEventListener("click", async () => {
     const token = txtLicense.value.trim();
+    if (isCreemKey(token)) {
+      await activateWithCreem(token);
+      return;
+    }
     state.licenseToken = token;
     state.proLicense = token ? { source: "ecdsa", token } : null;
     await saveOptions(state);
@@ -558,19 +590,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else if (currentEntitlements.isPro) {
       msgLicense.textContent = t("msgLicenseEcdsaOk", {}, lang);
     } else {
-      const code = currentEntitlements.licenseCode;
-      badgeLicense.className = "md-pill crit";
-      badgeLicense.textContent = t("badgeInvalidLicense", {}, lang);
-      msgLicense.textContent = t("msgLicenseRejected", { code, reason: licenseReason(code) }, lang);
+      showLicenseRejected(currentEntitlements.licenseCode);
     }
   });
 
   btnClearLicense.addEventListener("click", async () => {
+    const cleared = state.proLicense;
     txtLicense.value = "";
     state.licenseToken = "";
     state.proLicense = null;
     await saveOptions(state);
     await refreshEntitlementsUI();
     msgLicense.textContent = t("msgLicenseCleared", {}, lang);
+    if (cleared?.source === "creem" && !(await releaseCreemRecord(cleared))) {
+      msgLicense.textContent = t("msgLicenseClearedNotReleased", {}, lang);
+    }
   });
 });

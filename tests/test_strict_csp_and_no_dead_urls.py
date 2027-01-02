@@ -18,7 +18,7 @@ MANIFEST = json.loads((EXTENSION / "manifest.json").read_text(encoding="utf-8"))
 CSP = MANIFEST["content_security_policy"]["extension_pages"]
 VIEWPORTS = [(390, 844), (1440, 900)]
 PAGES = ["popup", "options", "onboarding"]
-EXPECTED_CSP = "script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'"
+EXPECTED_CSP = "script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://api.creem.io"
 
 
 def test_policy_text_is_exactly_the_strict_one():
@@ -48,19 +48,23 @@ def test_every_store_bundle_carries_the_strict_policy(tmp_path):
                     assert not re.search(r"\sstyle\s*=", archive.read(member).decode("utf-8")), (name, member)
 
 
-def test_extension_network_surface_is_empty():
-    """No script of the extension (apart from the airlock wrapper) calls fetch, XHR, WebSocket or a beacon."""
+def test_extension_network_surface_is_one_fetch_to_one_address():
+    """Apart from the airlock wrapper, one script calls fetch, once, and names one address: the Creem client license endpoint."""
     call = re.compile(r"\bfetchImpl\s*\(|\bfetch\s*\(|\bXMLHttpRequest\b(?!\.prototype)|new\s+WebSocket\s*\(|sendBeacon\s*\(")
     hits = {}
     for script in EXTENSION.rglob("*.js"):
         if script.name == "network_airlock.js":
             continue
         if call.search(script.read_text(encoding="utf-8")):
-            hits[script.name] = script.read_text(encoding="utf-8").count("fetchImpl(")
-    assert hits == {}
+            hits[script.name] = len(call.findall(script.read_text(encoding="utf-8")))
+    assert hits == {"creem_client.js": 1}
     literal = re.compile(r"https?://(?!chatgpt\.com|claude\.ai|gemini\.google\.com|chat\.deepseek\.com|perplexity\.ai|copilot\.microsoft\.com)[a-z0-9.-]+", re.IGNORECASE)
     for script in EXTENSION.rglob("*.js"):
-        assert not literal.search(script.read_text(encoding="utf-8")), script.name
+        text = script.read_text(encoding="utf-8")
+        expected = ["https://api.creem.io"] if script.name == "creem_client.js" else []
+        assert literal.findall(text) == expected, script.name
+    client = (EXTENSION / "creem_client.js").read_text(encoding="utf-8")
+    assert '"https://api.creem.io/v1/client/licenses"' in client and "x-api-key" not in client.lower() and "license_key" not in client
 
 
 def _serve_with_policy(context):

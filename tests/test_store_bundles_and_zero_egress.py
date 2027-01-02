@@ -62,8 +62,8 @@ def test_manifests_per_browser_and_strict_csp(tmp_path):
         assert manifest["manifest_version"] == 3
         assert set(manifest["permissions"]) <= {"storage", "activeTab"}
         csp = manifest["content_security_policy"]["extension_pages"]
-        assert "script-src 'self'" in csp and "connect-src 'none'" in csp and "object-src 'none'" in csp
-        assert not re.search(r"unsafe-eval|unsafe-inline|https?:|\*", csp)
+        assert "script-src 'self'" in csp and "connect-src https://api.creem.io" in csp and "object-src 'none'" in csp
+        assert not re.search(r"unsafe-eval|unsafe-inline|https?:|\*", csp.replace("connect-src https://api.creem.io", ""))
     assert chrome["background"]["service_worker"] == "background.js" and "browser_specific_settings" not in chrome
     assert edge == chrome
     gecko = firefox["browser_specific_settings"]["gecko"]
@@ -74,8 +74,13 @@ def test_manifests_per_browser_and_strict_csp(tmp_path):
 def test_manifest_gate_rejects_unsafe_csp_and_missing_background():
     good = json.loads((REPO_ROOT / "extension" / "manifest.json").read_text(encoding="utf-8"))
     assert bundles.check_manifest(good, "chrome") is None
-    for csp in ("script-src 'self' 'unsafe-eval'; object-src 'none'; base-uri 'none'; connect-src 'none'",
-                "script-src 'self' https://cdn.example; object-src 'none'; base-uri 'none'; connect-src 'none'",
+    api = "connect-src https://api.creem.io"
+    for csp in (f"script-src 'self' 'unsafe-eval'; style-src 'self'; object-src 'none'; base-uri 'none'; {api}",
+                f"script-src 'self' https://cdn.example; style-src 'self'; object-src 'none'; base-uri 'none'; {api}",
+                f"script-src 'self' https://api.creem.io; style-src 'self'; object-src 'none'; base-uri 'none'; {api}",
+                f"script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; {api} https://other.example",
+                f"script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; {api}; {api}",
+                "script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; connect-src *",
                 "script-src 'self'; object-src 'none'; base-uri 'none'"):
         broken = {**good, "content_security_policy": {"extension_pages": csp}}
         with pytest.raises(ValueError, match="CSP"):
@@ -86,14 +91,14 @@ def test_manifest_gate_rejects_unsafe_csp_and_missing_background():
         bundles.check_manifest(good, "firefox")
 
 
-def test_extension_source_has_no_network_primitives_and_no_remote_scripts():
+def test_only_the_creem_client_calls_out_and_no_remote_scripts():
     sources = [p for p in (REPO_ROOT / "extension").rglob("*") if p.suffix in {".js", ".html"}]
     call = re.compile(r"\bfetch\s*\(|new\s+WebSocket\s*\(|new\s+EventSource\s*\(|sendBeacon\s*\(|importScripts\s*\(")
     remote_script = re.compile(r"<script[^>]+src\s*=\s*[\"']?(https?:)?//", re.IGNORECASE)
     for path in sources:
         text = path.read_text(encoding="utf-8")
         if path.name != "network_airlock.js":  # it only wraps the host page's own fetch/XHR to inspect outgoing prompts; it sends nothing itself
-            assert not call.search(text), path.name
+            assert bool(call.search(text)) is (path.name == "creem_client.js"), path.name
         assert not remote_script.search(text), path.name
 
 

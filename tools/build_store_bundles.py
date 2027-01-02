@@ -4,7 +4,8 @@
 
 Every bundle is rebuilt byte for byte from extension/ (fixed timestamps, sorted entries), so the checksums only change when the
 extension changes. A bundle is refused when it is not clean (no .git, __pycache__, tests, key material), exceeds 250 KB, or its
-manifest breaks the zero-egress rules (strict extension-page CSP, no remote script, minimal permissions).
+manifest breaks the egress rules (strict extension-page CSP with the license check as the only connection, no remote script,
+minimal permissions).
 """
 import argparse
 import hashlib
@@ -21,7 +22,8 @@ MAX_BUNDLE_BYTES = 250 * 1024
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 BUNDLES = {"chrome": "chromium", "edge": "chromium", "firefox": "firefox"}
 CLEAN_NAME = re.compile(r"(^|/)(\.git[^/]*|__pycache__|tests?|secrets)(/|$)|\.(pem|key|p8|py|pyc)$", re.IGNORECASE)
-REQUIRED_CSP = ("script-src 'self'", "style-src 'self'", "object-src 'none'", "connect-src 'none'", "base-uri 'none'")
+REQUIRED_CSP = ("script-src 'self'", "style-src 'self'", "object-src 'none'", "base-uri 'none'")
+LICENSE_ORIGIN = "https://api.creem.io"  # the one origin the extension may contact, and only for the license check
 FORBIDDEN_CSP = ("unsafe-eval", "unsafe-inline", "wasm-unsafe-eval", "http:", "https:", "*")
 
 
@@ -34,8 +36,11 @@ def check_manifest(manifest: dict, browser: str) -> None:
     if manifest.get("manifest_version") != 3:
         raise ValueError(f"{browser}: manifest_version must be 3")
     csp = manifest.get("content_security_policy", {}).get("extension_pages", "")
+    connect = [part.split()[1:] for part in csp.split(";") if part.split()[:1] == ["connect-src"]]
+    if connect != [[LICENSE_ORIGIN]]:
+        raise ValueError(f"{browser}: extension_pages CSP connect-src must be exactly {LICENSE_ORIGIN}, got {connect}")
     missing = [part for part in REQUIRED_CSP if part not in csp]
-    bad = [part for part in FORBIDDEN_CSP if part in csp.replace("'self'", "").replace("'none'", "")]
+    bad = [part for part in FORBIDDEN_CSP if part in csp.replace("'self'", "").replace("'none'", "").replace(f"connect-src {LICENSE_ORIGIN}", "")]
     if missing or bad:
         raise ValueError(f"{browser}: extension_pages CSP missing {missing} or contains {bad}")
     if not set(manifest.get("permissions", [])) <= {"storage", "activeTab"}:
@@ -86,7 +91,7 @@ def assert_bundle_clean(zip_path: Path) -> int:
 
 
 def release_zips(out_dir: Path, version: str) -> list[Path]:
-    """Versioned store zips of the CURRENT extension version (``maskdock-edge-v1.1.5.zip``); older versions are not active releases."""
+    """Versioned store zips of the CURRENT extension version (``maskdock-edge-v1.2.1.zip``); older versions are not active releases."""
     if not re.fullmatch(r"\d+(\.\d+)*", version):
         return []
     return sorted(out_dir.glob(f"maskdock-*-v{version}.zip"))
